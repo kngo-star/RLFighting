@@ -18,7 +18,7 @@ namespace SelfDefenseRL
     /// </summary>
     public class DefenderAgent : Agent
     {
-        public const int ObservationSize = 47;
+        public const int ObservationSize = AgentCore.ObservationSize;
 
         [Header("Episode-Setup (-1 = aus Trainings-Config bzw. zufällig)")]
         [Tooltip("-1 = zufällig / Config, sonst Index aus Scenario")]
@@ -58,7 +58,7 @@ namespace SelfDefenseRL
         public float penaltyPositionWorsened = 0.3f;
         public float rewardPositionImproved = 0.1f;
         public float penaltyFail = 1.0f;
-        public float penaltyPerDecision = 0.001f;
+        public float penaltyPerDecision = 0.002f;
 
         public CombatSimulation Sim { get; private set; }
         public float LastDecisionTime { get; private set; }
@@ -135,62 +135,28 @@ namespace SelfDefenseRL
             Sim.ConsumeEvents();
         }
 
-        /// <summary>
-        /// Annahme: Kraftunterschied wächst schneller als der Masseunterschied
-        /// (Oberkörperkraft Männer/Frauen deutlich höher als das Gewichtsverhältnis).
-        /// Im Bericht begründen und per Sensitivitätsanalyse variieren!
-        /// </summary>
-        public static float DefaultStrengthRatio(float massRatio) => Mathf.Pow(massRatio, 1.3f) * 1.1f;
+        public static float DefaultStrengthRatio(float massRatio) => AgentCore.DefaultStrengthRatio(massRatio);
 
         // ================================================================== Observations
+        // Die Berechnung steckt in AgentCore (reines C#), damit das Training ohne Unity exakt dasselbe MDP benutzt.
+        readonly float[] obsBuffer = new float[AgentCore.ObservationSize];
+        float[] maskBuffer;
+
         public override void CollectObservations(VectorSensor sensor)
         {
-            var s = Sim;
-            float h = s.S.ArenaHalfSize;
-
-            sensor.AddOneHotObservation((int)s.Scenario, EnumCounts.Scenarios);          // 6
-            sensor.AddOneHotObservation((int)s.Style, EnumCounts.Styles);                // 15
-
-            sensor.AddObservation(s.MassRatio - 1f);                                     // 1
-            sensor.AddObservation((s.StrengthRatio - 1f) / 1.5f);                         // 1
-
-            sensor.AddObservation(s.DefHealth);                                          // 1
-            sensor.AddObservation(s.DefStamina);                                         // 1
-            sensor.AddObservation(s.DefGrounded);                                        // 1
-            sensor.AddObservation(Mathf.Clamp01(s.DefBusy));                              // 1
-            sensor.AddObservation(s.DefGuard > 0f);                                      // 1
-
-            sensor.AddOneHotObservation((int)s.Grip, EnumCounts.GripTypes);              // 6
-
-            sensor.AddObservation(s.GripStrength);                                       // 1
-            sensor.AddObservation(Mathf.Clamp01(s.AttStun / 3f));                         // 1
-            sensor.AddObservation(Mathf.Clamp01(s.AttBalance));                           // 1
-            sensor.AddObservation(Mathf.Clamp01(s.AttDown / 3f));                         // 1
-            sensor.AddObservation(s.AttDamage);                                          // 1
-
-            sensor.AddObservation((s.AX - s.DX) / (2f * h));                              // 1
-            sensor.AddObservation((s.AZ - s.DZ) / (2f * h));                              // 1
-            sensor.AddObservation(Mathf.Clamp01(s.Distance / s.S.EscapeDistance));        // 1
-
-            sensor.AddObservation(s.DX / h);                                             // 1
-            sensor.AddObservation(s.DZ / h);                                             // 1
-            sensor.AddObservation(Mathf.Clamp01(s.SpaceBehind() / (2f * h)));             // 1
-
-            sensor.AddObservation(Mathf.Clamp01(s.Time / s.S.MaxEpisodeTime));            // 1
-            sensor.AddObservation(Sim.S.DirtyTricksForAll);                              // 1
-            // Summe: 6 + 15 + 26 = 47
+            AgentCore.WriteObservations(Sim, obsBuffer);
+            for (int i = 0; i < obsBuffer.Length; i++) sensor.AddObservation(obsBuffer[i]);
         }
 
         // ================================================================== Action Masking
         public override void WriteDiscreteActionMask(IDiscreteActionMask actionMask)
         {
-            if (!Sim.CanMove)
-                for (int m = 1; m < EnumCounts.MoveActions; m++)
-                    actionMask.SetActionEnabled(0, m, false);
-
+            if (maskBuffer == null) maskBuffer = new float[AgentCore.MaskSize];
+            AgentCore.WriteMask(Sim, maskBuffer);
+            for (int m = 1; m < EnumCounts.MoveActions; m++)
+                if (maskBuffer[m] < 0.5f) actionMask.SetActionEnabled(0, m, false);
             for (int i = 1; i < TechniqueLibrary.Count; i++)
-                if (!Sim.IsTechniqueAvailable(i))
-                    actionMask.SetActionEnabled(1, i, false);
+                if (maskBuffer[EnumCounts.MoveActions + i] < 0.5f) actionMask.SetActionEnabled(1, i, false);
         }
 
         // ================================================================== Actions + Rewards
@@ -204,17 +170,14 @@ namespace SelfDefenseRL
             for (int i = 0; i < ticksPerDecision && !Sim.Done; i++) Sim.Tick(dt);
             LastDecisionTime = Time.time;
 
-            var e = Sim.ConsumeEvents();
-            float r = -penaltyPerDecision;
-            r -= penaltyDamagePerUnit * e.DamageTaken;
-            r += rewardGripReleased * e.GripsReleased;
-            r += rewardKnockdown * e.Knockdowns;
-            if (e.Incapacitated) r += rewardIncapacitated;
-            r -= penaltyPositionWorsened * e.PositionWorsened;
-            r += rewardPositionImproved * e.PositionImproved;
-            if (e.Success) r += rewardEscape;
-            if (e.Failed) r -= penaltyFail;
-            AddReward(r);
+            var weights = new AgentCore.RewardWeights
+            {
+                Escape = rewardEscape, GripReleased = rewardGripReleased, Knockdown = rewardKnockdown,
+                Incapacitated = rewardIncapacitated, DamagePerUnit = penaltyDamagePerUnit,
+                PositionWorsened = penaltyPositionWorsened, PositionImproved = rewardPositionImproved,
+                Fail = penaltyFail, PerDecision = penaltyPerDecision
+            };
+            AddReward(AgentCore.Reward(Sim.ConsumeEvents(), weights));
 
             if (Sim.Done)
             {
