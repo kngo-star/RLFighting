@@ -45,3 +45,4 @@ __pycache__/
 *.csv
 !analysis/example_*.csv
 analysis/output/
+!analysis/results/**/learning_curve.csv
