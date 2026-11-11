@@ -21,7 +21,7 @@ und ab welchem Grössenverhältnis ändert sich die beste Strategie?*
 Assets/SelfDefenseRL/
   Scripts/
     Enums.cs              Szenarien, Stile, Grifftypen, Bewegungen
-    TechniqueLibrary.cs   29 abstrakte Techniken (inkl. Strassen-Tricks), Stil-Tabelle (15 Kampfstile)
+    TechniqueLibrary.cs   27 abstrakte Techniken (inkl. Strassen-Tricks), Stil-Tabelle (15 Kampfstile)
     CameraFollow.cs       Demo-Kamera: folgt seitlich, wackelt bei Treffern
     CombatSimulation.cs   Kampfmodell in reinem C# (Angreifer-KI, Griffe, Schaden, Flucht)
     DefenderAgent.cs      ML-Agents-Agent: Observations, Action Masking, Rewards, Statistik
@@ -37,7 +37,9 @@ config/
   styles/style_*.yaml           ein Training pro Kampfstil (fairer Vergleich)
 scripts/make_style_configs.py   erzeugt die Stil-Configs neu
 analysis/analyze_episodes.py    Heatmaps & Tabellen aus der CSV
-tools/SimCheck.cs               Plausibilitätscheck des Modells ohne Unity
+tools/SimCheck.cs               Plausibilitätscheck und Zufalls-Baseline ohne Unity
+tools/QLearning.cs              tabellarisches Q-Learning ohne Unity (ein Q-Table pro Stil)
+analysis/plot_training.py       Lernkurve, Rangliste, Varianten aus den Q-Learning-Läufen
 docs/MODELL.md                  alle Modellannahmen + Reward-Design
 ```
 
@@ -47,7 +49,7 @@ docs/MODELL.md                  alle Modellannahmen + Reward-Design
 |---|---|
 | **Algorithmus** | PPO (ML-Agents), optional Curriculum Learning |
 | **Observations** | 47 Werte: Szenario, Stil, Masse/Kraft-Verhältnis, eigener Zustand, Grifftyp, Zustand des Angreifers, Positionen, Platz bis zur Wand, Zeit |
-| **Actions** | 2 diskrete Branches: Bewegung (5) und Technik (29) |
+| **Actions** | 2 diskrete Branches: Bewegung (5) und Technik (28: 27 Techniken + «nichts tun») |
 | **Action Masking** | nur Techniken des gewählten Stils, die in der aktuellen Lage möglich sind |
 | **Ziel** | Griff lösen → mindestens 3 m Abstand → Flucht (+1) |
 | **Episode** | max. 30 s, Entscheidung alle 0.1 s |
@@ -151,6 +153,23 @@ Die Figuren sind prozedural animiert (keine Motion-Capture-Animationen wie in EA
   in Tritt-Distanz gehen), entscheidet der RL-Agent.
 - Die Kampflogik bleibt das Modell in `CombatSimulation.cs`. Volle Ragdoll-Physik (ArticulationBody), bei der der Agent
   jedes Gelenk selbst steuert, wäre ein eigenes, viel grösseres Projekt.
+
+## Q-Learning ohne Unity (Bezug zum Kurs)
+
+`tools/QLearning.cs` lernt pro Kampfstil eine Q-Tabelle direkt auf dem Kampfmodell, mit derselben Update-Regel wie in der
+FrozenLake-Übung (ε-greedy, α fällt von 0.2 auf 0.02, γ = 0.99). Zustand: 756 diskrete Zustände, 32 Aktionen.
+
+```bash
+S=Assets/SelfDefenseRL/Scripts
+mcs -out:qlearn.exe tools/QLearning.cs $S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs
+mono qlearn.exe analysis/results/qlearning_seed1 100000 x 0 1        # Standard, Seed 1
+mono qlearn.exe analysis/results/qlearning_dirty_seed1 100000 dirty 0 1   # Strassen-Tricks für alle
+mono qlearn.exe analysis/results/qlearning_floor06_seed1 100000 x 0.6 1   # Sensitivität
+mono simcheck.exe 1.4 flee analysis/results/baseline_random.csv 0    # Zufalls-Baseline
+python analysis/plot_training.py analysis/results                     # Lernkurve, Rangliste, Varianten
+```
+
+Die Ergebnisse unserer Läufe liegen in `analysis/results/` (Grafiken, `zusammenfassung.md`, gelernte Policies als Text).
 
 ## Auswertung: Wie findet man heraus, welche Technik am besten ist?
 
