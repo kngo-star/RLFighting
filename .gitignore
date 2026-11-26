@@ -58,3 +58,4 @@ mono_crash*.json
 analysis/qlearning/
 Assets/_Recovery/
 Assets/_Recovery.meta
+!analysis/results/**/learning_curve.csv
