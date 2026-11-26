@@ -98,7 +98,7 @@ alle vier zusätzlich. So lässt sich vergleichen: Welcher Stil ist am besten *m
 Bewusste Entscheidungen, die im Bericht diskutiert werden sollten:
 - **MMA** ohne Leisten- und Augenangriffe (Sport-Regelwerk). Selbstverteidigungs-Systeme (Krav Maga, Wing Tsun, Ju-Jutsu) haben sie.
 - **Aikido** nur mit Hebeln und Würfen, **Boxen** nur mit Schlägen und Rahmen.
-- **Mixed** = alle Techniken. Das ist die Obergrenze: so gut kann ein Agent mit *allem* werden.
+- **Mixed** = alle Techniken. Das ist die Obergrenze: so gut kann ein Agent mit *allem* werden (27 Techniken).
 - „Untrained“ ist die Baseline: Deckung, Wegstossen, Hammerfaust, Aufstehen.
 
 ## 4. Angreifer (Skript, `CombatSimulation.UpdateAttacker`)
@@ -124,7 +124,7 @@ Benommenheit und Schaden machen ihn langsamer und lockern den Griff.
 | erlittener Schaden | −0.5 pro Schadenseinheit |
 | Position verschlechtert (gepackt, Takedown, Mount) | −0.3 |
 | verloren (Gesundheit 0 oder Zeit abgelaufen) | −1.0 |
-| pro Entscheidung | −0.001 |
+| pro Entscheidung | −0.002 |
 
 Die Zwischenbelohnungen (Griff gelöst, Knockdown) sind Reward Shaping. Für den Bericht lohnt sich
 ein Vergleich: Training **mit** und **ohne** Shaping.
@@ -180,3 +180,17 @@ Beobachtungen:
   deshalb ist erst *seine* Rangliste die eigentliche Antwort.
 - Stile ohne Bodentechniken (Boxen, Taekwondo, Karate, Kickboxen) haben im Szenario *Am Boden* fast 0 %.
 - Befehle: `mono simcheck.exe 1.5 flee` (Tabelle), `mono simcheck.exe 1.5 flee baseline.csv 0.6` (CSV mit Floor 0.6).
+
+## 9. Ergebnisse mit trainiertem Agenten (Q-Learning)
+
+`tools/QLearning.cs`, 100'000 Episoden pro Stil, 3 Seeds, Diskont γ = 0.98 pro 0.1 s Simulationszeit (Semi-MDP:
+eine Technik dauert mehrere Schritte), optimistische Startwerte, Lernrate max(0.03, 1/√Besuche).
+Volle Tabellen und Grafiken: `analysis/results/zusammenfassung.md`.
+
+Rangliste: JuJutsu 99 %, WingTsun 99 %, Mixed 97 %, KravMaga 95 %, MMA 91 %, MuayThai 84 %, Karate 77 %,
+Kickboxing 73 %, Taekwondo 60 %, Wrestling 58 %, Judo 56 %, BJJ 52 %, Boxing 43 %, Aikido 32 %, Untrained 30 %.
+Sensitivität (floor 0.6): Rangkorrelation 0.94. Strassen-Tricks für alle: fast alle Stile 91–100 %, Rangkorrelation −0.55.
+
+Lehre aus einem ersten Lauf: Mit Diskont und Zeitstrafe *pro Entscheidung* statt *pro Zeit* lernte der Agent teils,
+den Angreifer endlos zu schlagen statt zu fliehen (lange Techniken wurden kaum bestraft). QLearning.cs diskontiert
+deshalb nach Simulationszeit.
