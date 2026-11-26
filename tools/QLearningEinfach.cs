@@ -34,9 +34,14 @@ public static class QLearningEinfach
     // ---------------- Hyperparameter (Woche 7) ----------------
     const double Alpha = 0.1;    // Lernrate: wie stark ein neuer Wert den alten überschreibt
     const double Gamma = 0.99;   // Diskontfaktor: späte Rewards zählen weniger (gleich wie PPO in Unity)
-    const int TestEpisodes = 300; // Test pro Stil und Szenario, mit anderen Zufallszahlen als im Training
+    public static int TestEpisodes = 300; // Test pro Stil und Szenario, mit anderen Zufallszahlen als im Training
 
     static Random rng = new Random(1);
+    public static void Seed(int seed) => rng = new Random(seed); // gleiche Zufallszahlen für faire Vergleiche
+
+    // Optional: nur diese Techniken erlauben (z. B. die Techniken eines Firmenkurses, siehe tools/Kursplaner.cs).
+    // null = alle Techniken des Stils.
+    public static HashSet<int> Kurs = null;
 
     public static void Main(string[] args)
     {
@@ -61,45 +66,7 @@ public static class QLearningEinfach
             var sim = new CombatSimulation(seed: 100 + st);
             sim.S.Calibrated = calibrated;
 
-            // ---------------- 1. Q-Tabelle mit 0 initialisieren ----------------
-            var Q = new double[NumStates, TechniqueLibrary.Count];
-            var visits = new int[NumStates, TechniqueLibrary.Count]; // nur für UCB
-
-            int wins = 0;
-            for (int ep = 1; ep <= episodes; ep++)
-            {
-                // Exploration langsam abbauen: am Anfang viel ausprobieren, am Ende das Gelernte nutzen
-                double epsilon = Math.Max(0.05, 1.0 - ep / (0.8 * episodes));
-
-                StartEpisode(sim, style, (Scenario)rng.Next(EnumCounts.Scenarios));
-                int s = GetState(sim);                                         // 2. Zustand beobachten
-
-                while (!sim.Done)
-                {
-                    List<int> allowed = AllowedActions(sim);
-                    int a;                                                     // 3. Aktion wählen
-                    if (exploration == "softmax") a = ChooseSoftmax(Q, s, allowed, temperature: epsilon);
-                    else if (exploration == "ucb") a = ChooseUcb(Q, visits, s, allowed);
-                    else a = ChooseEpsilonGreedy(Q, s, allowed, epsilon);
-
-                    double r = DoAction(sim, a);                               // 4. ausführen + Reward
-                    int s2 = GetState(sim);
-
-                    // 5. Q-Wert aktualisieren (Temporal Difference)
-                    double future = sim.Done ? 0 : MaxQ(Q, s2, AllowedActions(sim));
-                    Q[s, a] = Q[s, a] + Alpha * (r + Gamma * future - Q[s, a]);
-                    visits[s, a]++;
-
-                    s = s2;
-                }
-                if (sim.Success) wins++;
-
-                if (ep % 500 == 0)                                             // Lernkurve: Erfolgsrate pro 500 Episoden
-                {
-                    curve.WriteLine($"{style},{ep},{Num(wins / 500.0)}");
-                    wins = 0;
-                }
-            }
+            var Q = Train(sim, style, episodes, exploration, curve);
 
             // ---------------- Test: Zufall vs. gelernte Policy (ohne Exploration) ----------------
             var testSim = new CombatSimulation(seed: 9999 + st);               // andere Zufallszahlen als im Training
@@ -117,6 +84,53 @@ public static class QLearningEinfach
 
         curve.Close(); results.Close();
         Console.WriteLine($"\nGespeichert in {folder}/");
+    }
+
+    // =====================================================================================
+    //  TRAINING: die Schleife aus Woche 7 (FrozenLake), eine Q-Tabelle pro Stil
+    // =====================================================================================
+    public static double[,] Train(CombatSimulation sim, Style style, int episodes, string exploration, StreamWriter curve = null)
+    {
+        // ---------------- 1. Q-Tabelle mit 0 initialisieren ----------------
+        var Q = new double[NumStates, TechniqueLibrary.Count];
+        var visits = new int[NumStates, TechniqueLibrary.Count]; // nur für UCB
+
+        int wins = 0;
+        for (int ep = 1; ep <= episodes; ep++)
+        {
+            // Exploration langsam abbauen: am Anfang viel ausprobieren, am Ende das Gelernte nutzen
+            double epsilon = Math.Max(0.05, 1.0 - ep / (0.8 * episodes));
+
+            StartEpisode(sim, style, (Scenario)rng.Next(EnumCounts.Scenarios));
+            int s = GetState(sim);                                         // 2. Zustand beobachten
+
+            while (!sim.Done)
+            {
+                List<int> allowed = AllowedActions(sim);
+                int a;                                                     // 3. Aktion wählen
+                if (exploration == "softmax") a = ChooseSoftmax(Q, s, allowed, temperature: epsilon);
+                else if (exploration == "ucb") a = ChooseUcb(Q, visits, s, allowed);
+                else a = ChooseEpsilonGreedy(Q, s, allowed, epsilon);
+
+                double r = DoAction(sim, a);                               // 4. ausführen + Reward
+                int s2 = GetState(sim);
+
+                // 5. Q-Wert aktualisieren (Temporal Difference)
+                double future = sim.Done ? 0 : MaxQ(Q, s2, AllowedActions(sim));
+                Q[s, a] = Q[s, a] + Alpha * (r + Gamma * future - Q[s, a]);
+                visits[s, a]++;
+
+                s = s2;
+            }
+            if (sim.Success) wins++;
+
+            if (ep % 500 == 0)                                             // Lernkurve: Erfolgsrate pro 500 Episoden
+            {
+                curve?.WriteLine($"{style},{ep},{Num(wins / 500.0)}");
+                wins = 0;
+            }
+        }
+        return Q;
     }
 
     // =====================================================================================
@@ -140,7 +154,7 @@ public static class QLearningEinfach
     // =====================================================================================
     //  UMWELT: Episode starten, Aktion ausführen, Reward berechnen
     // =====================================================================================
-    static void StartEpisode(CombatSimulation sim, Style style, Scenario scenario)
+    public static void StartEpisode(CombatSimulation sim, Style style, Scenario scenario)
     {
         float mass = 1.0f + 0.8f * (float)rng.NextDouble();         // Angreifer 1.0- bis 1.8-mal so schwer
         float strength = (float)Math.Pow(mass, 1.3) * 1.1f;          // gleiche Annahme wie in Unity
@@ -186,7 +200,7 @@ public static class QLearningEinfach
     {
         var list = new List<int>();
         for (int i = 0; i < TechniqueLibrary.Count; i++)
-            if (sim.IsTechniqueAvailable(i)) list.Add(i);
+            if (sim.IsTechniqueAvailable(i) && (i == 0 || Kurs == null || Kurs.Contains(i))) list.Add(i);
         return list;
     }
 
@@ -243,7 +257,7 @@ public static class QLearningEinfach
     // =====================================================================================
     //  TEST: Erfolgsrate ohne Exploration. Q = null bedeutet: zufällige erlaubte Technik (Vergleich)
     // =====================================================================================
-    static double Test(CombatSimulation sim, Style style, Scenario scenario, double[,] Q)
+    public static double Test(CombatSimulation sim, Style style, Scenario scenario, double[,] Q)
     {
         int wins = 0;
         for (int ep = 0; ep < TestEpisodes; ep++)
@@ -260,5 +274,5 @@ public static class QLearningEinfach
         return (double)wins / TestEpisodes;
     }
 
-    static string Num(double x) => x.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
+    public static string Num(double x) => x.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
 }
