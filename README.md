@@ -304,3 +304,9 @@ mono kursplaner.exe                    # alle Berufsgruppen, 5 Techniken (ca. 20
 mono kursplaner.exe Pflege 3           # eine Berufsgruppe, 3 Techniken
 mono kursplaner.exe alle 5 FaceStrike  # Sensitivität: ohne Schlag ins Gesicht
 ```
+
+## Python-Version (Gymnasium + Stable-Baselines3)
+
+Im Ordner `python/` liegt dieselbe Simulation als Gymnasium-Umgebung, mit Q-Learning, DQN und PPO aus
+Stable-Baselines3 und dem Kursplaner. So wie im Unterricht (Woche 10). Unity bleibt die Demo.
+Anleitung: `python/README.md`.

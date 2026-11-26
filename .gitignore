@@ -59,3 +59,8 @@ analysis/qlearning/
 Assets/_Recovery/
 Assets/_Recovery.meta
 !analysis/results/**/learning_curve.csv
+
+# Python-Version
+python/.venv/
+python/models/
+python/results/tensorboard/
