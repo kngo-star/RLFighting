@@ -21,7 +21,7 @@ und ab welchem Grössenverhältnis ändert sich die beste Strategie?*
 Assets/SelfDefenseRL/
   Scripts/
     Enums.cs              Szenarien, Stile, Grifftypen, Bewegungen
-    TechniqueLibrary.cs   29 abstrakte Techniken (inkl. Strassen-Tricks), Stil-Tabelle (15 Kampfstile)
+    TechniqueLibrary.cs   27 abstrakte Techniken (inkl. Strassen-Tricks), Stil-Tabelle (15 Kampfstile)
     CameraFollow.cs       Demo-Kamera: folgt seitlich, wackelt bei Treffern
     CombatSimulation.cs   Kampfmodell in reinem C# (Angreifer-KI, Griffe, Schaden, Flucht)
     DefenderAgent.cs      ML-Agents-Agent: Observations, Action Masking, Rewards, Statistik
@@ -45,6 +45,10 @@ scripts/make_style_configs.py   erzeugt die Stil-Configs neu
 analysis/analyze_episodes.py    Heatmaps & Tabellen aus der CSV
 tools/SimCheck.cs               Plausibilitätscheck des Modells ohne Unity (auch: validate, calibrated)
 tools/kalibrierung/             Skripte: UFC-Statistik und Motion Capture auswerten → CalibrationData.*.cs
+tools/QLearning.cs              Q-Learning ohne Unity, ausführliche Version (3 Seeds, Rangliste, Sensitivität)
+tools/QLearningEinfach.cs       Q-Learning ohne Unity, einfache Lernversion (epsilon-greedy, Softmax, UCB)
+analysis/plot_training.py       Lernkurve, Rangliste, Varianten aus den Q-Learning-Läufen
+analysis/plot_qlearning.py      Grafiken zu QLearningEinfach.cs
 docs/MODELL.md                  alle Modellannahmen + Reward-Design
 docs/KALIBRIERUNG.md            welche Zahlen aus echten Daten kommen, mit Quellen
 docs/VALIDIERUNG.md             Ergebnis der Prüfung gegen echte Fälle (automatisch erzeugt)
@@ -56,7 +60,7 @@ docs/VALIDIERUNG.md             Ergebnis der Prüfung gegen echte Fälle (automa
 |---|---|
 | **Algorithmus** | PPO (ML-Agents), optional Curriculum Learning |
 | **Observations** | 47 Werte: Szenario, Stil, Masse/Kraft-Verhältnis, eigener Zustand, Grifftyp, Zustand des Angreifers, Positionen, Platz bis zur Wand, Zeit |
-| **Actions** | 2 diskrete Branches: Bewegung (5) und Technik (29) |
+| **Actions** | 2 diskrete Branches: Bewegung (5) und Technik (28: 27 Techniken + «nichts tun») |
 | **Action Masking** | nur Techniken des gewählten Stils, die in der aktuellen Lage möglich sind |
 | **Ziel** | Griff lösen → mindestens 3 m Abstand → Flucht (+1) |
 | **Episode** | max. 30 s, Entscheidung alle 0.1 s |
@@ -164,6 +168,23 @@ Die Figuren sind prozedural animiert (keine Motion-Capture-Animationen wie in EA
 - Die Kampflogik bleibt das Modell in `CombatSimulation.cs`. Volle Ragdoll-Physik (ArticulationBody), bei der der Agent
   jedes Gelenk selbst steuert, wäre ein eigenes, viel grösseres Projekt.
 
+## Q-Learning ohne Unity (Bezug zum Kurs)
+
+`tools/QLearning.cs` lernt pro Kampfstil eine Q-Tabelle direkt auf dem Kampfmodell, mit derselben Update-Regel wie in der
+FrozenLake-Übung (ε-greedy, α fällt von 0.2 auf 0.02, γ = 0.99). Zustand: 756 diskrete Zustände, 32 Aktionen.
+
+```bash
+S=Assets/SelfDefenseRL/Scripts
+mcs -out:qlearn.exe tools/QLearning.cs $S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs
+mono qlearn.exe analysis/results/qlearning_seed1 100000 x 0 1        # Standard, Seed 1
+mono qlearn.exe analysis/results/qlearning_dirty_seed1 100000 dirty 0 1   # Strassen-Tricks für alle
+mono qlearn.exe analysis/results/qlearning_floor06_seed1 100000 x 0.6 1   # Sensitivität
+mono simcheck.exe 1.4 flee analysis/results/baseline_random.csv 0    # Zufalls-Baseline
+python analysis/plot_training.py analysis/results                     # Lernkurve, Rangliste, Varianten
+```
+
+Die Ergebnisse unserer Läufe liegen in `analysis/results/` (Grafiken, `zusammenfassung.md`, gelernte Policies als Text).
+
 ## Auswertung: Wie findet man heraus, welche Technik am besten ist?
 
 Es gibt drei Stellen, an denen man Ergebnisse ablesen kann:
@@ -254,16 +275,16 @@ Modellparametern (siehe `docs/MODELL.md`).
 (`GetInstanceID()` → `GetHashCode()` in `Match3ActuatorComponent.cs`). Ab Unity 6.5 ist `GetInstanceID()` ein
 Kompilierfehler, ohne die Korrektur kompiliert das Projekt nicht. Python-Seite bleibt `mlagents==1.1.0` (gleiche Kommunikations-API 1.5.0).
 
-## Q-Learning ohne Unity (wertbasiert, wie FrozenLake im Unterricht)
+## Einfache Q-Learning-Version (zum Verstehen und Erklären)
 
-`tools/QLearning.cs` lernt pro Kampfstil eine Q-Tabelle (648 Zustände) in derselben Simulation und mit denselben Rewards wie der PPO-Agent in Unity. Exploration wahlweise epsilon-greedy, Softmax oder UCB.
+`tools/QLearningEinfach.cs` lernt pro Kampfstil eine Q-Tabelle (648 Zustände) in derselben Simulation und mit denselben Rewards wie der PPO-Agent in Unity. Exploration wahlweise epsilon-greedy, Softmax oder UCB.
 
 ```bash
 S=Assets/SelfDefenseRL/Scripts
-mcs -out:qlearn.exe tools/QLearning.cs $S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs \
+mcs -out:qlearn_einfach.exe tools/QLearningEinfach.cs $S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs \
     $S/Calibration.cs $S/CalibrationData.Ufc.cs $S/CalibrationData.Mocap.cs
-mono qlearn.exe                         # 20000 Episoden pro Stil, epsilon-greedy (ca. 1-2 Min.)
-mono qlearn.exe 20000 ucb               # oder softmax
-mono qlearn.exe 20000 epsilon kalibriert
+mono qlearn_einfach.exe                 # 20000 Episoden pro Stil, epsilon-greedy (ca. 1-2 Min.)
+mono qlearn_einfach.exe 20000 ucb               # oder softmax
+mono qlearn_einfach.exe 20000 epsilon kalibriert
 python3 analysis/plot_qlearning.py analysis/qlearning/epsilon   # lernkurve.png, vergleich.png
 ```

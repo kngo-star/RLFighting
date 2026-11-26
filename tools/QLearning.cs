@@ -1,263 +1,253 @@
-// =====================================================================================
-//  Q-Learning für unsere Kampfsimulation – ohne Unity, so wie im Unterricht (FrozenLake)
-// =====================================================================================
-//  Kompilieren und starten (im Projektordner RLFighting):
+// Tabellarisches Q-Learning auf dem Kampfmodell – OHNE Unity (läuft mit Mono/.NET).
+// Bezug zum Kurs: gleiche Update-Regel wie in der FrozenLake-Übung
+//     Q(s,a) ← Q(s,a) + α · [ r + γ^τ · max Q(s',a') − Q(s,a) ]      (τ = Dauer der Aktion in 0.1 s)
+// mit ε-greedy Exploration, optimistischen Startwerten und Lernrate 1/√Besuche. Pro Kampfstil wird eine eigene Q-Tabelle gelernt.
 //
-//    S=Assets/SelfDefenseRL/Scripts
-//    mcs -out:qlearn.exe tools/QLearning.cs $S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs \
-//        $S/Calibration.cs $S/CalibrationData.Ufc.cs $S/CalibrationData.Mocap.cs
-//    mono qlearn.exe                       # 20000 Episoden pro Stil, epsilon-greedy
-//    mono qlearn.exe 20000 softmax         # andere Exploration (Woche 11)
-//    mono qlearn.exe 20000 ucb             # andere Exploration (Woche 11)
-//    mono qlearn.exe 20000 epsilon kalibriert   # mit dem kalibrierten Modell (echte Daten)
+//   mcs -out:qlearn.exe tools/QLearning.cs Assets/SelfDefenseRL/Scripts/Enums.cs \
+//       Assets/SelfDefenseRL/Scripts/TechniqueLibrary.cs Assets/SelfDefenseRL/Scripts/CombatSimulation.cs
+//   mono qlearn.exe <ausgabe-ordner> [episoden=40000] [dirty|x] [floor=0] [seed=1]
 //
-//  Was aus dem Unterricht drinsteckt:
-//    Woche 1   Agent, Umwelt, Reward, Diskontfaktor gamma
-//    Woche 6   MDP: Zustand s, Aktion a, Übergang (= Simulation), Reward r
-//    Woche 6/7 Q-Learning (Temporal Difference): Q(s,a) <- Q(s,a) + alpha * [r + gamma * max Q(s',a') - Q(s,a)]
-//    Woche 6/7 Exploration vs. Exploitation: epsilon-greedy, epsilon sinkt von 1.0 auf 0.05
-//    Woche 7   Erfolgsrate über viele Episoden, Training und Test getrennt
-//    Woche 11  andere Exploration: Softmax und UCB
-//    Woche 10  Episode endet bei Flucht/K.o. (terminated) oder nach 30 s (truncated)
+// Ausgabe:
+//   learning_curve.csv   Erfolgsrate und Reward pro 1000 Trainings-Episoden und Stil
+//   qlearning_eval.csv   Auswertung der gelernten (greedy) Policy, gleiches Format wie Unity/SimCheck
+//                        → python analysis/analyze_episodes.py <ordner>/qlearning_eval.csv
+//   policy_<Stil>.txt    die gelernte Policy in lesbarer Form (beste Aktion pro Zustand)
 //
-//  Ergebnis: analysis/qlearning/<exploration>/lernkurve.csv und ergebnisse.csv
-//            Grafik: python3 analysis/plot_qlearning.py analysis/qlearning/epsilon
-// =====================================================================================
+// Zustand (diskretisiert, 756 Zustände):
+//   Lage (7: frei stehend, Handgelenk, Clinch/Wand, Umklammerung, Würgen, Mount, frei am Boden)
+//   × Angreifer (3: normal, benommen, am Boden) × Distanz (3) × Wand im Rücken (2) × Grössenklasse (3) × eigene Gesundheit (2)
+// Aktionen (32): 28 Technik-Aktionen (0 = "nur weglaufen") + 4 reine Bewegungen (stehen, hin, links, rechts)
 using System;
-using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Text;
 using SelfDefenseRL;
 
 public static class QLearning
 {
-    // ---------------- Hyperparameter (Woche 7) ----------------
-    const double Alpha = 0.1;    // Lernrate: wie stark ein neuer Wert den alten überschreibt
-    const double Gamma = 0.99;   // Diskontfaktor: späte Rewards zählen weniger (gleich wie PPO in Unity)
-    const int TestEpisodes = 300; // Test pro Stil und Szenario, mit anderen Zufallszahlen als im Training
+    const float Dt = 0.02f;
+    const double Gamma = 0.98;      // Diskont pro 0.1 s Simulationszeit (nicht pro Entscheidung, siehe Step)
+    const double AlphaMin = 0.03;   // Lernrate = max(AlphaMin, 1/√Besuche) pro Zustand-Aktions-Paar
+    const double QInit = 1.0;       // optimistische Startwerte: jede Aktion wird mindestens ausprobiert
+    const int NStates = 7 * 3 * 3 * 2 * 3 * 2;
+    static readonly int NTech = TechniqueLibrary.Count;
+    static readonly int NActions = TechniqueLibrary.Count + 4;
+    static readonly float[] Masses = { 1.0f, 1.2f, 1.4f, 1.6f, 1.8f };
 
-    static Random rng = new Random(1);
+    // gleiche Rewards wie DefenderAgent.cs
+    const float REscape = 1f, RGrip = 0.2f, RKnock = 0.1f, RIncap = 0.3f, RImproved = 0.1f,
+                PDamage = 0.5f, PWorse = 0.3f, PFail = 1f, PStep = 0.002f;
+
+    static int ContextIndex(Context c)
+    {
+        switch (c)
+        {
+            case Context.Wrist: return 1;
+            case Context.FrontPin: return 2;
+            case Context.BearHug: return 3;
+            case Context.Choke: return 4;
+            case Context.GroundMount: return 5;
+            case Context.GroundFree: return 6;
+            default: return 0;
+        }
+    }
+    static readonly string[] ContextNames = { "frei", "Handgelenk", "Clinch", "Umklammerung", "Würgen", "Mount", "Boden frei" };
+    static readonly string[] AttNames = { "normal", "benommen", "am Boden" };
+
+    static int State(CombatSimulation s)
+    {
+        int ctx = ContextIndex(s.CurrentContext());
+        int att = s.AttDown > 0f ? 2 : (s.AttStun > 0f ? 1 : 0);
+        float d = s.Distance;
+        int dist = d < 1.0f ? 0 : (d < 2.0f ? 1 : 2);
+        int wall = s.SpaceBehind() < 0.6f ? 1 : 0;
+        int mass = s.MassRatio < 1.27f ? 0 : (s.MassRatio < 1.53f ? 1 : 2);
+        int hp = s.DefHealth < 0.5f ? 1 : 0;
+        return ((((ctx * 3 + att) * 3 + dist) * 2 + wall) * 3 + mass) * 2 + hp;
+    }
+
+    static bool Allowed(CombatSimulation s, int a)
+    {
+        if (a < NTech) return s.IsTechniqueAvailable(a);
+        return s.CanMove; // reine Bewegungen nur, wenn man sich bewegen kann
+    }
+
+    static string ActionName(int a)
+    {
+        if (a == 0) return "weglaufen";
+        if (a < NTech) return TechniqueLibrary.All[a].Name;
+        return new[] { "stehen bleiben", "auf Angreifer zu", "seitlich links", "seitlich rechts" }[a - NTech];
+    }
+
+    /// <summary>
+    /// Führt eine Aktion aus und gibt den Reward bis zum nächsten Entscheidungspunkt zurück.
+    /// units = verstrichene Zeit in Einheiten von 0.1 s. Eine Technik dauert länger als ein Schritt,
+    /// deshalb wird nach ZEIT diskontiert und bestraft (Semi-MDP), nicht pro Entscheidung.
+    /// </summary>
+    static double Step(CombatSimulation s, int a, out double units)
+    {
+        float t0 = s.Time;
+        MoveAction mv; int tech;
+        if (a < NTech) { tech = a; mv = MoveAction.AwayFromAttacker; }
+        else { tech = 0; mv = new[] { MoveAction.Stay, MoveAction.TowardAttacker, MoveAction.StrafeLeft, MoveAction.StrafeRight }[a - NTech]; }
+        s.ApplyDecision(mv, tech, Dt);
+        for (int k = 0; k < 5 && !s.Done; k++) s.Tick(Dt);
+        while (!s.Done && s.DefBusy > 0f) s.Tick(Dt); // warten, bis die Technik fertig ist
+        var e = s.ConsumeEvents();
+        units = Math.Max(1.0, (s.Time - t0) / 0.1);
+        double r = -PStep * units - PDamage * e.DamageTaken + RGrip * e.GripsReleased + RKnock * e.Knockdowns
+                   - PWorse * e.PositionWorsened + RImproved * e.PositionImproved;
+        if (e.Incapacitated) r += RIncap;
+        if (e.Success) r += REscape;
+        if (e.Failed) r -= PFail;
+        return r;
+    }
+
+    static int Greedy(double[,] q, CombatSimulation s, int state, Random rng)
+    {
+        int best = -1; double bv = double.NegativeInfinity;
+        for (int a = 0; a < NActions; a++)
+        {
+            if (!Allowed(s, a)) continue;
+            double v = q[state, a] + rng.NextDouble() * 1e-9; // Gleichstand zufällig auflösen
+            if (v > bv) { bv = v; best = a; }
+        }
+        return best < 0 ? 0 : best;
+    }
+
+    static int RandomAllowed(CombatSimulation s, Random rng)
+    {
+        int choice = 0, seen = 0;
+        for (int a = 0; a < NActions; a++)
+            if (Allowed(s, a)) { seen++; if (rng.Next(seen) == 0) choice = a; }
+        return choice;
+    }
+
+    static double MaxQ(double[,] q, CombatSimulation s, int state)
+    {
+        double bv = double.NegativeInfinity;
+        for (int a = 0; a < NActions; a++)
+            if (Allowed(s, a) && q[state, a] > bv) bv = q[state, a];
+        return double.IsNegativeInfinity(bv) ? 0.0 : bv;
+    }
 
     public static void Main(string[] args)
     {
-        int episodes = args.Length > 0 ? int.Parse(args[0]) : 20000;
-        string exploration = args.Length > 1 ? args[1] : "epsilon";        // epsilon | softmax | ucb
-        bool calibrated = args.Length > 2 && args[2] == "kalibriert";
+        var inv = CultureInfo.InvariantCulture;
+        string outDir = args.Length > 0 ? args[0] : "qlearning_out";
+        int episodes = args.Length > 1 ? int.Parse(args[1]) : 40000;
+        bool dirty = args.Length > 2 && args[2] == "dirty";
+        float floor = args.Length > 3 ? float.Parse(args[3], inv) : 0f;
+        int seed = args.Length > 4 ? int.Parse(args[4]) : 1;
+        Directory.CreateDirectory(outDir);
 
-        string folder = Path.Combine("analysis", "qlearning", exploration + (calibrated ? "_kalibriert" : ""));
-        Directory.CreateDirectory(folder);
-        var curve = new StreamWriter(Path.Combine(folder, "lernkurve.csv"));
-        var results = new StreamWriter(Path.Combine(folder, "ergebnisse.csv"));
-        curve.WriteLine("style,episode,success_rate");
-        results.WriteLine("style,scenario,random,qlearning");
+        var curve = new StringBuilder("style,episode,success_rate,avg_reward,epsilon\n");
+        var eval = new StringBuilder();
+        eval.Append("scenario,style,mass_ratio,strength_ratio,success,end_reason,time,health_left,attacker_damage,damage_taken,times_grabbed,takedowns,time_pinned_wall,first_release_time,decisive_technique,dirty_tricks");
+        foreach (var pre in new[] { "uses_", "hits_", "releases_", "knockdowns_", "wallturns_" })
+            for (int i = 1; i < NTech; i++) eval.Append(',').Append(pre).Append(TechniqueLibrary.All[i].Name);
+        eval.Append('\n');
 
-        Console.WriteLine($"Q-Learning: {episodes} Episoden pro Stil, Exploration = {exploration}, Modell = {(calibrated ? "kalibriert" : "alt")}\n");
-        Console.WriteLine("Stil          Zufall   Q-Learning");
+        Console.WriteLine($"Q-Learning: {episodes} Episoden pro Stil, α=max({AlphaMin}, 1/√n), γ={Gamma} pro 0.1 s, seed={seed}, {NStates} Zustände × {NActions} Aktionen, dirty={dirty}, floor={floor}");
+        Console.WriteLine("{0,-11}{1,10}{2,10}{3,10}", "Stil", "Start", "Ende", "Greedy");
 
-        // Für jeden Kampfstil eine eigene Q-Tabelle lernen und danach vergleichen
+        string only = Environment.GetEnvironmentVariable("QL_STYLE");   // optional: nur diesen Stil trainieren
+        bool trace = Environment.GetEnvironmentVariable("QL_TRACE") == "1"; // optional: erste gescheiterte Auswertungs-Episode ausgeben
         for (int st = 0; st < EnumCounts.Styles; st++)
         {
             var style = (Style)st;
-            var sim = new CombatSimulation(seed: 100 + st);
-            sim.S.Calibrated = calibrated;
+            if (!string.IsNullOrEmpty(only) && style.ToString() != only) continue;
+            var rng = new Random(100 * seed + st);
+            var sim = new CombatSimulation(1000 * seed + st);
+            sim.S.DirtyTricksForAll = dirty; sim.S.MassScalingFloor = floor; sim.S.StrengthScalingFloor = floor;
+            var q = new double[NStates, NActions];
+            var visits = new int[NStates, NActions];
+            for (int i = 0; i < NStates; i++) for (int j = 0; j < NActions; j++) q[i, j] = QInit;
 
-            // ---------------- 1. Q-Tabelle mit 0 initialisieren ----------------
-            var Q = new double[NumStates, TechniqueLibrary.Count];
-            var visits = new int[NumStates, TechniqueLibrary.Count]; // nur für UCB
-
-            int wins = 0;
+            int wins = 0; double rewardSum = 0; double first = -1, last = 0;
             for (int ep = 1; ep <= episodes; ep++)
             {
-                // Exploration langsam abbauen: am Anfang viel ausprobieren, am Ende das Gelernte nutzen
-                double epsilon = Math.Max(0.05, 1.0 - ep / (0.8 * episodes));
-
-                StartEpisode(sim, style, (Scenario)rng.Next(EnumCounts.Scenarios));
-                int s = GetState(sim);                                         // 2. Zustand beobachten
-
+                // ε fällt linear von 1.0 auf 0.05 über die ersten 70 % des Trainings
+                double eps = Math.Max(0.05, 1.0 - 0.95 * ep / (0.7 * episodes));
+                float m = 1.0f + 0.8f * (float)rng.NextDouble();
+                sim.Reset((Scenario)rng.Next(EnumCounts.Scenarios), style, m, (float)Math.Pow(m, 1.3) * 1.1f);
+                sim.ConsumeEvents();
+                int s = State(sim);
                 while (!sim.Done)
                 {
-                    List<int> allowed = AllowedActions(sim);
-                    int a;                                                     // 3. Aktion wählen
-                    if (exploration == "softmax") a = ChooseSoftmax(Q, s, allowed, temperature: epsilon);
-                    else if (exploration == "ucb") a = ChooseUcb(Q, visits, s, allowed);
-                    else a = ChooseEpsilonGreedy(Q, s, allowed, epsilon);
-
-                    double r = DoAction(sim, a);                               // 4. ausführen + Reward
-                    int s2 = GetState(sim);
-
-                    // 5. Q-Wert aktualisieren (Temporal Difference)
-                    double future = sim.Done ? 0 : MaxQ(Q, s2, AllowedActions(sim));
-                    Q[s, a] = Q[s, a] + Alpha * (r + Gamma * future - Q[s, a]);
-                    visits[s, a]++;
-
+                    int a = rng.NextDouble() < eps ? RandomAllowed(sim, rng) : Greedy(q, sim, s, rng);
+                    double r = Step(sim, a, out double units);
+                    rewardSum += r;
+                    int s2 = State(sim);
+                    double target = sim.Done ? r : r + Math.Pow(Gamma, units) * MaxQ(q, sim, s2);
+                    double alpha = Math.Max(AlphaMin, 1.0 / Math.Sqrt(++visits[s, a]));
+                    q[s, a] += alpha * (target - q[s, a]);
                     s = s2;
                 }
                 if (sim.Success) wins++;
-
-                if (ep % 500 == 0)                                             // Lernkurve: Erfolgsrate pro 500 Episoden
+                if (ep % 1000 == 0)
                 {
-                    curve.WriteLine($"{style},{ep},{Num(wins / 500.0)}");
-                    wins = 0;
+                    double rate = wins / 1000.0;
+                    curve.Append(style).Append(',').Append(ep).Append(',').Append(rate.ToString("0.###", inv)).Append(',')
+                         .Append((rewardSum / 1000.0).ToString("0.###", inv)).Append(',').Append(eps.ToString("0.###", inv)).Append('\n');
+                    if (first < 0) first = rate;
+                    last = rate;
+                    wins = 0; rewardSum = 0;
                 }
             }
 
-            // ---------------- Test: Zufall vs. gelernte Policy (ohne Exploration) ----------------
-            var testSim = new CombatSimulation(seed: 9999 + st);               // andere Zufallszahlen als im Training
-            testSim.S.Calibrated = calibrated;
-            double randomTotal = 0, learnedTotal = 0;
-            for (int sc = 0; sc < EnumCounts.Scenarios; sc++)
-            {
-                double random = Test(testSim, style, (Scenario)sc, null);
-                double learned = Test(testSim, style, (Scenario)sc, Q);
-                results.WriteLine($"{style},{(Scenario)sc},{Num(random)},{Num(learned)}");
-                randomTotal += random; learnedTotal += learned;
-            }
-            Console.WriteLine($"{style,-12} {randomTotal / 6,6:P0}   {learnedTotal / 6,6:P0}");
+            // ---- Auswertung der gelernten Policy (greedy, kein Lernen, keine Exploration)
+            int evalWins = 0, evalN = 0;
+            foreach (var m in Masses)
+                for (int sc = 0; sc < EnumCounts.Scenarios; sc++)
+                    for (int ep = 0; ep < 200; ep++)
+                    {
+                        float str = (float)Math.Pow(m, 1.3) * 1.1f;
+                        sim.Reset((Scenario)sc, style, m, str);
+                        sim.ConsumeEvents();
+                        var log = trace ? new StringBuilder() : null;
+                        while (!sim.Done)
+                        {
+                            int sIdx0 = State(sim), act = Greedy(q, sim, sIdx0, rng);
+                            if (log != null && log.Length < 6000)
+                                log.AppendLine($"  t={sim.Time:0.0} {ContextNames[ContextIndex(sim.CurrentContext())],-12} att={(sim.AttDown > 0f ? "Boden" : sim.AttStun > 0f ? "benommen" : "normal"),-8} d={sim.Distance:0.0} wand={sim.SpaceBehind():0.0} dmgA={sim.AttDamage:0.00} → {ActionName(act)} (Q={q[sIdx0, act]:0.00})");
+                            Step(sim, act, out _);
+                        }
+                        if (trace && !sim.Success) { Console.WriteLine($"--- gescheitert: {style} {sim.Scenario} m={m} ({sim.EndReason})"); Console.WriteLine(log); trace = false; }
+                        evalN++; if (sim.Success) evalWins++;
+                        eval.Append(sim.Scenario).Append(',').Append(sim.Style).Append(',')
+                            .Append(m.ToString("0.###", inv)).Append(',').Append(str.ToString("0.###", inv)).Append(',')
+                            .Append(sim.Success ? 1 : 0).Append(',').Append(sim.EndReason).Append(',')
+                            .Append(sim.Time.ToString("0.##", inv)).Append(',').Append(Math.Max(0f, sim.DefHealth).ToString("0.###", inv)).Append(',')
+                            .Append(sim.AttDamage.ToString("0.###", inv)).Append(',').Append(sim.DamageTakenTotal.ToString("0.###", inv)).Append(',')
+                            .Append(sim.TimesGrabbed).Append(',').Append(sim.Takedowns).Append(',')
+                            .Append(sim.TimePinnedToWall.ToString("0.##", inv)).Append(',').Append(sim.FirstReleaseTime.ToString("0.##", inv)).Append(',')
+                            .Append(sim.Success ? TechniqueLibrary.All[sim.DecisiveTechnique].Name : "").Append(',').Append(dirty ? 1 : 0);
+                        foreach (var arr in new[] { sim.TechniqueUses, sim.TechniqueHits, sim.TechniqueReleases, sim.TechniqueKnockdowns, sim.TechniqueWallTurns })
+                            for (int i = 1; i < NTech; i++) eval.Append(',').Append(arr[i]);
+                        eval.Append('\n');
+                    }
+            Console.WriteLine("{0,-11}{1,9:0}%{2,9:0}%{3,9:0}%", style, first * 100, last * 100, 100.0 * evalWins / evalN);
+
+            // ---- Policy lesbar ausgeben (mittlere Grösse, gesund, Angreifer normal, keine Wand)
+            var pol = new StringBuilder();
+            pol.AppendLine($"Gelernte Policy für {style} (beste Aktion pro Zustand; nur besuchte Zustände, Grössenklasse mittel, gesund)");
+            for (int ctx = 0; ctx < 7; ctx++)
+                for (int att = 0; att < 3; att++)
+                    for (int dist = 0; dist < 3; dist++)
+                    {
+                        int sIdx = ((((ctx * 3 + att) * 3 + dist) * 2 + 0) * 3 + 1) * 2 + 0;
+                        int best = -1; double bv = 0; bool visited = false;
+                        for (int a = 0; a < NActions; a++)
+                            if (visits[sIdx, a] > 0) { visited = true; if (best < 0 || q[sIdx, a] > bv) { bv = q[sIdx, a]; best = a; } }
+                        if (!visited) continue;
+                        pol.AppendLine($"  {ContextNames[ctx],-13} Angreifer {AttNames[att],-9} Distanz {new[] { "<1m", "1-2m", ">2m" }[dist],-5} → {ActionName(best),-18} (Q = {bv.ToString("0.00", inv)})");
+                    }
+            File.WriteAllText(Path.Combine(outDir, $"policy_{style}.txt"), pol.ToString());
         }
 
-        curve.Close(); results.Close();
-        Console.WriteLine($"\nGespeichert in {folder}/");
+        File.WriteAllText(Path.Combine(outDir, "learning_curve.csv"), curve.ToString());
+        File.WriteAllText(Path.Combine(outDir, "qlearning_eval.csv"), eval.ToString());
+        Console.WriteLine("geschrieben nach: " + outDir);
     }
-
-    // =====================================================================================
-    //  ZUSTAND (Woche 6): Die 47 Werte aus Unity sind für eine Tabelle zu viele.
-    //  Deshalb teilen wir die wichtigsten in wenige Stufen ein (Feature Engineering):
-    //  Griff (6) x Abstand (3) x Gesundheit (3) x Angreifer (3) x Rücken an der Wand (2) x am Boden (2) = 648 Zustände
-    // =====================================================================================
-    const int NumStates = 6 * 3 * 3 * 3 * 2 * 2;
-
-    static int GetState(CombatSimulation sim)
-    {
-        int grip = (int)sim.Grip;                                                 // kein Griff, Handgelenk, Wand, hinten, Würgen, Mount
-        int distance = sim.Distance < 1 ? 0 : sim.Distance < 2 ? 1 : 2;         // nah, mittel, fast frei
-        int health = sim.DefHealth > 0.66 ? 0 : sim.DefHealth > 0.33 ? 1 : 2;   // hoch, mittel, kritisch
-        int attacker = sim.AttDown > 0 ? 2 : sim.AttStun > 0 ? 1 : 0;           // normal, benommen, am Boden
-        int wall = sim.SpaceBehind() < 0.5 ? 1 : 0;
-        int grounded = sim.DefGrounded ? 1 : 0;
-        return ((((grip * 3 + distance) * 3 + health) * 3 + attacker) * 2 + wall) * 2 + grounded;
-    }
-
-    // =====================================================================================
-    //  UMWELT: Episode starten, Aktion ausführen, Reward berechnen
-    // =====================================================================================
-    static void StartEpisode(CombatSimulation sim, Style style, Scenario scenario)
-    {
-        float mass = 1.0f + 0.8f * (float)rng.NextDouble();         // Angreifer 1.0- bis 1.8-mal so schwer
-        float strength = (float)Math.Pow(mass, 1.3) * 1.1f;          // gleiche Annahme wie in Unity
-        sim.Reset(scenario, style, mass, strength);
-        sim.ConsumeEvents();
-    }
-
-    // Aktion = Technik (0 = keine Technik). Die Bewegung macht eine feste Regel: weg vom Angreifer,
-    // an der Wand seitlich ausweichen. So bleibt die Tabelle klein. (PPO in Unity lernt beides.)
-    // Ein Schritt dauert so lange, bis die Technik fertig ist (mindestens 0.1 s wie in Unity).
-    // Erst dann darf der Agent wieder entscheiden, deshalb lernt er nur aus echten Entscheidungen.
-    static double DoAction(CombatSimulation sim, int technique)
-    {
-        double r = 0;
-        do
-        {
-            var move = sim.SpaceBehind() < 0.5 ? MoveAction.StrafeLeft : MoveAction.AwayFromAttacker;
-            sim.ApplyDecision(move, technique, 0.02f);
-            technique = 0;                                           // weitere Teilschritte: Technik läuft noch
-            for (int i = 0; i < 5 && !sim.Done; i++) sim.Tick(0.02f); // 5 x 0.02 s = 0.1 s
-            r += Reward(sim.ConsumeEvents());
-        } while (!sim.Done && sim.DefBusy > 0);
-        return r;
-    }
-
-    // REWARD (Woche 1): gleiche Werte wie in DefenderAgent.cs
-    static double Reward(CombatSimulation.Events e)
-    {
-        double r = -0.001;                        // kleine Strafe pro Entscheidung -> schnell fliehen
-        r -= 0.5 * e.DamageTaken;                 // Schaden ist schlecht
-        r += 0.2 * e.GripsReleased;               // Griff gelöst
-        r += 0.1 * e.Knockdowns;                  // Angreifer zu Boden
-        if (e.Incapacitated) r += 0.3;            // Angreifer kampfunfähig
-        r -= 0.3 * e.PositionWorsened;            // gepackt oder zu Boden gebracht
-        r += 0.1 * e.PositionImproved;            // von der Wand weggedreht
-        if (e.Success) r += 1.0;                  // ZIEL: Flucht gelungen
-        if (e.Failed) r -= 1.0;                   // verloren oder Zeit abgelaufen
-        return r;
-    }
-
-    // Nur Techniken, die zum Stil gehören und in dieser Lage möglich sind (wie Action Masking in Unity)
-    static List<int> AllowedActions(CombatSimulation sim)
-    {
-        var list = new List<int>();
-        for (int i = 0; i < TechniqueLibrary.Count; i++)
-            if (sim.IsTechniqueAvailable(i)) list.Add(i);
-        return list;
-    }
-
-    // =====================================================================================
-    //  AKTION WÄHLEN: Exploration vs. Exploitation (Woche 6/7 und 11)
-    // =====================================================================================
-
-    // epsilon-greedy: mit Wahrscheinlichkeit epsilon zufällig, sonst die beste bekannte Aktion
-    static int ChooseEpsilonGreedy(double[,] Q, int s, List<int> allowed, double epsilon)
-    {
-        if (rng.NextDouble() < epsilon) return allowed[rng.Next(allowed.Count)];
-        return BestAction(Q, s, allowed);
-    }
-
-    // Softmax: gute Aktionen werden öfter gewählt, aber nicht immer (Temperatur sinkt mit der Zeit)
-    static int ChooseSoftmax(double[,] Q, int s, List<int> allowed, double temperature)
-    {
-        var weights = new double[allowed.Count];
-        double sum = 0, max = MaxQ(Q, s, allowed);
-        for (int i = 0; i < allowed.Count; i++) { weights[i] = Math.Exp((Q[s, allowed[i]] - max) / temperature); sum += weights[i]; }
-        double pick = rng.NextDouble() * sum;
-        for (int i = 0; i < allowed.Count; i++) { pick -= weights[i]; if (pick <= 0) return allowed[i]; }
-        return allowed[allowed.Count - 1];
-    }
-
-    // UCB: Aktionen, die selten ausprobiert wurden, bekommen einen Bonus ("Optimismus bei Unsicherheit")
-    static int ChooseUcb(double[,] Q, int[,] visits, int s, List<int> allowed)
-    {
-        int total = 1;
-        foreach (int a in allowed) total += visits[s, a];
-        int best = allowed[0]; double bestValue = double.NegativeInfinity;
-        foreach (int a in allowed)
-        {
-            if (visits[s, a] == 0) return a;                          // noch nie probiert -> zuerst probieren
-            double value = Q[s, a] + 0.5 * Math.Sqrt(Math.Log(total) / visits[s, a]);
-            if (value > bestValue) { bestValue = value; best = a; }
-        }
-        return best;
-    }
-
-    static int BestAction(double[,] Q, int s, List<int> allowed)
-    {
-        int best = allowed[0], ties = 1;
-        foreach (int a in allowed)
-        {
-            if (Q[s, a] > Q[s, best]) { best = a; ties = 1; }
-            else if (a != best && Q[s, a] == Q[s, best] && rng.Next(++ties) == 0) best = a; // Gleichstand zufällig
-        }
-        return best;
-    }
-
-    static double MaxQ(double[,] Q, int s, List<int> allowed) => Q[s, BestAction(Q, s, allowed)];
-
-    // =====================================================================================
-    //  TEST: Erfolgsrate ohne Exploration. Q = null bedeutet: zufällige erlaubte Technik (Vergleich)
-    // =====================================================================================
-    static double Test(CombatSimulation sim, Style style, Scenario scenario, double[,] Q)
-    {
-        int wins = 0;
-        for (int ep = 0; ep < TestEpisodes; ep++)
-        {
-            StartEpisode(sim, style, scenario);
-            while (!sim.Done)
-            {
-                var allowed = AllowedActions(sim);
-                int a = Q == null ? allowed[rng.Next(allowed.Count)] : BestAction(Q, GetState(sim), allowed);
-                DoAction(sim, a);
-            }
-            if (sim.Success) wins++;
-        }
-        return (double)wins / TestEpisodes;
-    }
-
-    static string Num(double x) => x.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture);
 }
