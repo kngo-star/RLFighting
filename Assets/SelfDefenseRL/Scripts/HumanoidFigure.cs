@@ -166,12 +166,20 @@ namespace SelfDefenseRL
             current = new Quaternion[joints.Length];
             reactAngle = new Vector3[joints.Length];
             reactVel = new Vector3[joints.Length];
+            tgtE = new Vector3[joints.Length];
+            curE = new Vector3[joints.Length];
+            velE = new Vector3[joints.Length];
             for (int i = 0; i < joints.Length; i++)
             {
                 target[i] = Quaternion.identity;
                 current[i] = joints[i] != null ? joints[i].localRotation : Quaternion.identity;
+                curE[i] = joints[i] != null ? Signed(joints[i].localEulerAngles) : Vector3.zero;
             }
+            idlePhase = Random.value * 10f;
+            paintList = null;
         }
+
+        static Vector3 Signed(Vector3 e) => new Vector3(Mathf.DeltaAngle(0f, e.x), Mathf.DeltaAngle(0f, e.y), Mathf.DeltaAngle(0f, e.z));
 
         // ================================================================== Posen
         // Reihenfolge: spine, head, shoulderL, elbowL, shoulderR, elbowR, hipL, kneeL, hipR, kneeR, pelvis
@@ -211,8 +219,8 @@ namespace SelfDefenseRL
                     return new[] { V(10), z, V(-85, 0, 10), V(-20), V(-85, 0, -10), V(-20), V(-10), V(10), V(15), V(5), z };
                 case Pose.Choke:
                     return new[] { V(10), z, V(-100, 0, 15), V(-25), V(-100, 0, -15), V(-25), V(-10), V(10), V(15), V(5), z };
-                case Pose.Kneel:
-                    return new[] { V(25), V(20), V(-70), V(-40), V(-70), V(-40), V(-20), V(110), V(-20), V(110), z };
+                case Pose.Kneel: // Mount: sitzt breitbeinig auf dem Bauch, Hände drücken auf Brust/Arme
+                    return new[] { V(22), V(25), V(-55, 0, 12), V(-25), V(-55, 0, -12), V(-25), V(-35, 0, -30), V(120), V(-35, 0, 30), V(120), z };
                 case Pose.Stunned:
                     return new[] { V(25), V(35), V(-5, 0, 15), V(-20), V(-5, 0, -15), V(-20), V(-15), V(30), V(10), V(25), z };
                 case Pose.LyingBack:
@@ -233,21 +241,156 @@ namespace SelfDefenseRL
         public void SetPose(Pose pose, bool instant = false)
         {
             if (joints == null || joints[0] == null) CacheJoints();
+            clip = null; // feste Pose beendet eine laufende Technik-Animation
             if (!instant && pose == currentPose && poseInitialized) return;
             poseInitialized = true;
             currentPose = pose;
-            var a = Angles(pose);
+            poseAngles = CachedAngles(pose);
+            if (instant)
+            {
+                ApplyTargets(pose == Pose.Guard && stance != null ? stance : poseAngles, true);
+                UpdatePelvisHeight(1f, PoseHeight(pose), 0f);
+            }
+        }
+
+        // ================================================================== Kampfstellung + Technik-Animationen
+        Vector3[] poseAngles;
+        Vector3[] stance;            // Kampfstellung des Stils (ersetzt die Pose "Guard")
+        float stanceDrop, stanceBounce;
+        TechClip clip;               // laufende Technik-Animation (null = keine)
+        float clipTime;
+        readonly Vector3[] sampled = new Vector3[11];
+        [Tooltip("Wie schnell die Figur einer Technik-Animation folgt (höher = zackiger)")]
+        public float techniqueSpeed = 30f;
+
+        static readonly Dictionary<Pose, Vector3[]> angleCache = new Dictionary<Pose, Vector3[]>();
+        static Vector3[] CachedAngles(Pose p)
+        {
+            if (!angleCache.TryGetValue(p, out var a)) { a = Angles(p); angleCache[p] = a; }
+            return a;
+        }
+
+        /// <summary>Kampfstellung setzen (pro Kampfstil verschieden). Wird statt der Pose "Guard" benutzt.</summary>
+        public void SetStance(Vector3[] angles, float drop, float bounce)
+        {
+            stance = angles; stanceDrop = drop; stanceBounce = bounce;
+        }
+
+        /// <summary>
+        /// Technik-Animation abspielen. t: 0 → 1 Ausholen bis Treffer, 1 → 2 zurück in die Stellung.
+        /// Jedes Frame aufrufen, solange die Technik läuft; SetPose beendet sie.
+        /// </summary>
+        public void PlayClip(TechClip c, float t)
+        {
+            if (joints == null || joints[0] == null) CacheJoints();
+            clip = c;
+            clipTime = Mathf.Clamp(t, 0f, 2f);
+            poseInitialized = false; // danach SetPose sicher wieder übernehmen
+            currentPose = c.Base == ClipBase.Lying ? Pose.LyingBack : c.Base == ClipBase.Kneel ? Pose.Kneel : Pose.Guard;
+        }
+
+        public bool IsPlayingClip => clip != null;
+
+        static float PoseHeight(Pose p)
+        {
+            switch (p)
+            {
+                case Pose.LyingBack:
+                case Pose.HipEscape: return 0.15f;
+                case Pose.Bridge: return 0.35f;
+                case Pose.Kneel: return 0.42f;
+                case Pose.StandUp: return 0.55f;
+                case Pose.DropWeight: return 0.7f;
+                case Pose.Stunned: return 0.88f;
+                default: return PelvisHeight;
+            }
+        }
+
+        /// <summary>Schlüsselbilder interpolieren (weich: Smoothstep). Fehlende Gelenke kommen aus der Ausgangslage.</summary>
+        Vector3[] SampleClip(out float height, out float lunge)
+        {
+            Vector3[] baseA;
+            float baseH;
+            switch (clip.Base)
+            {
+                case ClipBase.Lying: baseA = CachedAngles(Pose.LyingBack); baseH = 0.15f; break;
+                case ClipBase.Kneel: baseA = CachedAngles(Pose.Kneel); baseH = 0.42f; break;
+                default:
+                    baseA = stance ?? CachedAngles(Pose.Guard);
+                    baseH = PelvisHeight - (stance != null ? stanceDrop : 0f);
+                    break;
+            }
+            // Kinetische Kette: Becken und Hüfte gehen voraus, Rumpf folgt, Schultern, dann Ellbogen
+            // (jedes Gelenk liest die Animation zu einem leicht anderen Zeitpunkt) → Bewegung "rollt" durch den Körper
+            var lead = ChainLead;
+            for (int j = 0; j < sampled.Length; j++)
+                sampled[j] = SampleJoint(j, Mathf.Clamp(clipTime + lead[j], 0f, 2f), baseA);
+            Segment(clipTime, out var k0, out var k1, out float u);
+            height = baseH - Mathf.Lerp(k0.Drop, k1.Drop, u);
+            lunge = Mathf.Lerp(k0.Lunge, k1.Lunge, u);
+            return sampled;
+        }
+
+        // Vorlauf pro Gelenk (in Clip-Zeit): spine, head, shL, elL, shR, elR, hipL, knL, hipR, knR, pelvis
+        static readonly float[] ChainLeadModel = { 0.03f, -0.03f, 0f, -0.04f, 0f, -0.04f, 0.05f, 0.03f, 0.05f, 0.03f, 0.06f };
+
+        /// <summary>
+        /// Kinetische Kette aus Motion Capture (CMU, Frau, gerade Schläge; tools/kalibrierung/mocap_timing.py):
+        /// Das Becken dreht am schnellsten etwa 28 % der Schlagdauer vor der Hand, die Schulterachse etwa 21 % davor.
+        /// Ellbogen und Knie (Hand bzw. Fuss) bleiben der Bezug und kommen genau beim Treffer an.
+        /// </summary>
+        static readonly float[] ChainLeadMocap = BuildMocapChain();
+        static float[] BuildMocapChain()
+        {
+            const float end = -0.04f;                         // Ellbogen/Knie wie bisher: kommen zuletzt
+            float hip = CalibrationData.HipLeadFraction;      // Becken vor Hand
+            float sh = CalibrationData.ShoulderLeadFraction;  // Schulterachse vor Hand
+            return new[] { end + sh, -0.03f, end + 0.5f * sh, end, end + 0.5f * sh, end,
+                           end + 0.5f * hip, end, end + 0.5f * hip, end, end + hip };
+        }
+
+        [Tooltip("Kinetische Kette nach Motion-Capture-Messung (Becken → Rumpf → Schulter → Hand). Aus = alte Werte.")]
+        public bool mocapChain = true;
+        float[] ChainLead => mocapChain ? ChainLeadMocap : ChainLeadModel;
+
+        void Segment(float t, out ClipKey k0, out ClipKey k1, out float u)
+        {
+            var keys = clip.Keys;
+            int i = 0;
+            while (i < keys.Length - 2 && t > keys[i + 1].T) i++;
+            k0 = keys[i];
+            k1 = keys[Mathf.Min(i + 1, keys.Length - 1)];
+            float span = k1.T - k0.T;
+            u = span > 1e-4f ? Mathf.Clamp01((t - k0.T) / span) : 1f;
+            u = u * u * (3f - 2f * u); // weich anfahren und abbremsen
+        }
+
+        Vector3 SampleJoint(int j, float t, Vector3[] baseA)
+        {
+            Segment(t, out var k0, out var k1, out float u);
+            Vector3 a0 = (k0.A != null && j < k0.A.Length && k0.A[j].HasValue) ? k0.A[j].Value : baseA[j];
+            Vector3 a1 = (k1.A != null && j < k1.A.Length && k1.A[j].HasValue) ? k1.A[j].Value : baseA[j];
+            return Vector3.Lerp(a0, a1, u);
+        }
+
+        /// <summary>Zielwinkel setzen. Knöchel gleichen die Kniebeugung aus, damit die Füsse flach bleiben.</summary>
+        void ApplyTargets(Vector3[] a, bool instant)
+        {
             for (int i = 0; i < joints.Length; i++)
             {
                 Vector3 e = i < a.Length ? a[i] : Vector3.zero;
-                // Knöchel gleichen die Kniebeugung aus, damit die Füsse flach bleiben
                 if (i == 14) e = new Vector3(-(a[6].x + a[7].x) * 0.5f, 0f, 0f);
                 if (i == 15) e = new Vector3(-(a[8].x + a[9].x) * 0.5f, 0f, 0f);
+                // Kopf dreht gegen Becken- und Rumpfdrehung, damit der Blick auf dem Gegner bleibt
+                if (i == 1 && IsStandingPose && Mathf.Abs(e.y) < 1f) e.y -= 0.45f * (a[0].y + a[10].y);
                 target[i] = Quaternion.Euler(e);
-                if (instant) current[i] = target[i];
-                if (instant && joints[i] != null) joints[i].localRotation = target[i];
+                tgtE[i] = e;
+                if (instant)
+                {
+                    current[i] = target[i]; curE[i] = e; velE[i] = Vector3.zero;
+                    if (joints[i] != null) joints[i].localRotation = target[i];
+                }
             }
-            if (instant) UpdatePelvisHeight(1f);
         }
 
         // ================================================================== Treffer-Physik (Feder-Dämpfer)
@@ -402,15 +545,101 @@ namespace SelfDefenseRL
         void UpdateColors(float dt)
         {
             if (mpb == null) mpb = new MaterialPropertyBlock();
+            for (int i = 0; i < flash.Length; i++) flash[i] = Mathf.Max(0f, flash[i] - dt * 7f);
+
+            if (naturalLook)
+            {
+                // Haut, Shirt, Hose, Schuhe; Verletzungen färben die betroffene Stelle gelb bis rot
+                EnsurePaintList();
+                foreach (var e in paintList)
+                {
+                    Color c = e.part >= 0 ? Injured(e.baseColor, partDamage[e.part]) : e.baseColor;
+                    if (e.part >= 0) c = Color.Lerp(c, flashColor, flash[e.part]);
+                    Paint(e.r, c);
+                }
+            }
+            else
+            {
+                int p = 0;
+                foreach (var list in AllPartLists())
+                {
+                    Color c = Color.Lerp(HealthColor(partDamage[p], healthyColor, hurtColor, badlyHurtColor), flashColor, flash[p]);
+                    foreach (var r in list) Paint(r, c);
+                    p++;
+                }
+            }
+            foreach (var r in teamParts) Paint(r, teamColor);
+        }
+
+        // ================================================================== Natürliches Aussehen
+        [Header("Aussehen")]
+        [Tooltip("An: Haut, Kleidung, Verletzungen als gelbe/rote Stellen. Aus: ganze Körperteile grün/gelb/rot.")]
+        public bool naturalLook = true;
+        public Color skinColor = new Color(0.93f, 0.76f, 0.62f);
+        public Color shirtColor = new Color(0.25f, 0.45f, 0.85f);
+        public Color pantsColor = new Color(0.17f, 0.19f, 0.24f);
+        public Color shoeColor = new Color(0.1f, 0.1f, 0.11f);
+
+        struct PaintEntry { public Renderer r; public int part; public Color baseColor; }
+        List<PaintEntry> paintList;
+
+        /// <summary>Haut- und Kleidungsfarben setzen (von ArenaView).</summary>
+        public void SetClothing(Color skin, Color shirt, Color pants)
+        {
+            if (skin == skinColor && shirt == shirtColor && pants == pantsColor) return;
+            skinColor = skin; shirtColor = shirt; pantsColor = pants;
+            paintList = null;
+        }
+
+        Color Injured(Color baseColor, float damage)
+        {
+            damage = Mathf.Clamp01(damage);
+            if (damage < 0.08f) return baseColor;
+            // nur einfärben, nicht übermalen: Haut/Kleidung bleibt erkennbar
+            Color hurt = Color.Lerp(baseColor, hurtColor, 0.45f);
+            Color bad = Color.Lerp(baseColor, badlyHurtColor, 0.6f);
+            return damage < 0.5f ? Color.Lerp(baseColor, hurt, (damage - 0.08f) / 0.42f)
+                                 : Color.Lerp(hurt, bad, (damage - 0.5f) * 2f);
+        }
+
+        void EnsurePaintList()
+        {
+            if (paintList != null) return;
+            paintList = new List<PaintEntry>();
             int p = 0;
             foreach (var list in AllPartLists())
             {
-                flash[p] = Mathf.Max(0f, flash[p] - dt * 7f);
-                Color c = Color.Lerp(HealthColor(partDamage[p], healthyColor, hurtColor, badlyHurtColor), flashColor, flash[p]);
-                foreach (var r in list) Paint(r, c);
+                foreach (var r in list)
+                    if (r != null) paintList.Add(new PaintEntry { r = r, part = p, baseColor = BaseColorFor(r, p) });
                 p++;
             }
-            foreach (var r in teamParts) Paint(r, teamColor);
+            // Gelenkkugeln (sonst dunkle "Roboter-Gelenke") in der Farbe der Stelle, an der sie sitzen
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            {
+                if (r == null || jointMaterial == null || r.sharedMaterial != jointMaterial) continue;
+                if (r.transform.localScale.x < 0.06f) continue; // Augen bleiben dunkel
+                string n = r.transform.parent != null ? r.transform.parent.name : "";
+                int part; Color c;
+                if (n.StartsWith("Shoulder")) { part = n.EndsWith("L") ? (int)BodyPart.ArmL : (int)BodyPart.ArmR; c = shirtColor; }
+                else if (n.StartsWith("Elbow") || n.StartsWith("Wrist")) { part = n.EndsWith("L") ? (int)BodyPart.ArmL : (int)BodyPart.ArmR; c = skinColor; }
+                else if (n.StartsWith("Hip") || n.StartsWith("Knee")) { part = n.EndsWith("L") ? (int)BodyPart.LegL : (int)BodyPart.LegR; c = pantsColor; }
+                else if (n.StartsWith("Ankle")) { part = -1; c = shoeColor; }
+                else { part = (int)BodyPart.Torso; c = skinColor; } // Nacken
+                paintList.Add(new PaintEntry { r = r, part = part, baseColor = c });
+            }
+        }
+
+        Color BaseColorFor(Renderer r, int part)
+        {
+            string parent = r.transform.parent != null ? r.transform.parent.name : "";
+            switch ((BodyPart)part)
+            {
+                case BodyPart.Torso: return parent == "Neck" ? skinColor : shirtColor;
+                case BodyPart.Groin: return pantsColor;
+                case BodyPart.LegL:
+                case BodyPart.LegR: return parent.StartsWith("Ankle") ? shoeColor : pantsColor;
+                default: return skinColor; // Kopf, Arme, Hände
+            }
         }
 
         void Paint(Renderer r, Color c)
@@ -429,38 +658,259 @@ namespace SelfDefenseRL
         {
             if (joints == null || target == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.05f);
-            float k = 1f - Mathf.Exp(-poseSpeed * dt);
+
+            // Ziel bestimmen: Technik-Animation > Kampfstellung > feste Pose
+            float height, lunge = 0f, speed = poseSpeed;
+            if (clip != null)
+            {
+                ApplyTargets(SampleClip(out height, out lunge), false);
+                speed = techniqueSpeed;
+            }
+            else if (currentPose == Pose.Guard && stance != null)
+            {
+                ApplyTargets(stance, false);
+                height = PelvisHeight - stanceDrop - Mathf.Abs(Mathf.Sin(Time.time * 6f)) * 0.025f * stanceBounce;
+            }
+            else
+            {
+                ApplyTargets(poseAngles ?? CachedAngles(currentPose), false);
+                height = PoseHeight(currentPose);
+            }
+            // Schwerere Körper bewegen sich träger (Masse), leichtere schneller
+            float omega = speed * Mathf.Pow(Mathf.Max(0.5f, massFactor), -0.35f);
+            float k = 1f - Mathf.Exp(-omega * 0.8f * dt);
 
             UpdateSprings(dt);
             UpdateLocomotion(dt);
+            UpdateJointDynamics(dt, omega);
 
             for (int i = 0; i < joints.Length; i++)
             {
                 if (joints[i] == null) continue;
-                current[i] = Quaternion.Slerp(current[i], target[i], k);
-                joints[i].localRotation = current[i] * Quaternion.Euler(reactAngle[i] + StepOffset(i));
+                current[i] = Quaternion.Euler(curE[i]);
+                joints[i].localRotation = Quaternion.Euler(curE[i] + reactAngle[i] + StepOffset(i) + IdleOffset(i));
             }
-            UpdatePelvisHeight(k);
+            UpdatePelvisHeight(k, height, lunge + extraLunge);
+            ApplyMocap(dt);
             UpdateColors(dt);
         }
 
-        void UpdatePelvisHeight(float k)
+        // ================================================================== Motion Capture
+        [Header("Motion Capture")]
+        [Tooltip("Schläge und Tritte mit echten Bewegungen (CMU-Aufnahmen) statt Schlüsselbildern, wo vorhanden")]
+        public bool useMocap = true;
+        [Tooltip("Beinlänge der Figur (Hüfte bis Knöchel) für die Beckenbewegung aus der Aufnahme")]
+        public float mocapLegLength = 0.82f;
+
+        MocapClip mocap, mocapLast;
+        float mocapT, mocapLastT, mocapWeight;
+        readonly Vector3[] mocapBones = new Vector3[MocapClip.Bones];
+
+        /// <summary>
+        /// Motion-Capture-Clip abspielen (jedes Frame aufrufen, null = keiner). t wie bei PlayClip:
+        /// 0 → 1 Beginn bis Treffer, 1 → 2 zurück. Die Bewegung wird weich über die Schlüsselbilder geblendet.
+        /// </summary>
+        public void SetMocap(MocapClip c, float t)
+        {
+            mocap = useMocap ? c : null;
+            mocapT = t;
+            if (mocap != null) { mocapLast = mocap; mocapLastT = t; }
+        }
+
+        public bool IsPlayingMocap => mocapWeight > 0.01f;
+
+        static float Smooth01(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
+
+        void ApplyMocap(float dt)
+        {
+            // Gewicht: einblenden am Anfang, ausblenden beim Zurückziehen; bricht die Technik ab, kurz ausblenden
+            float want = 0f;
+            if (mocap != null)
+                want = Smooth01(mocapT / 0.18f) * (1f - Smooth01((mocapT - 1.45f) / 0.55f));
+            float rate = mocap != null ? 30f : 7f;
+            mocapWeight = Mathf.MoveTowards(mocapWeight, want, rate * dt);
+            if (mocapWeight <= 0.001f || mocapLast == null || joints == null) return;
+
+            mocapLast.Sample(mocap != null ? mocapT : mocapLastT, mocapBones, out Vector3 hips);
+            var b = mocapBones;
+            float w = mocapWeight;
+
+            Quaternion pelvisQ = Basis(b[MocapClip.PelR], b[MocapClip.PelU]);
+            Quaternion chestQ = Basis(b[MocapClip.ChR], b[MocapClip.ChU]);
+            Quaternion spineL = Quaternion.Inverse(pelvisQ) * chestQ;
+            Quaternion headL = Quaternion.FromToRotation(Vector3.up, Quaternion.Inverse(chestQ) * b[MocapClip.Head]);
+
+            Quaternion shL = Quaternion.FromToRotation(Vector3.down, Quaternion.Inverse(chestQ) * b[MocapClip.UaL]);
+            Quaternion elL = Quaternion.FromToRotation(Vector3.down, Quaternion.Inverse(chestQ * shL) * b[MocapClip.FaL]);
+            Quaternion shR = Quaternion.FromToRotation(Vector3.down, Quaternion.Inverse(chestQ) * b[MocapClip.UaR]);
+            Quaternion elR = Quaternion.FromToRotation(Vector3.down, Quaternion.Inverse(chestQ * shR) * b[MocapClip.FaR]);
+
+            Quaternion hipLq = Quaternion.FromToRotation(Vector3.down, Quaternion.Inverse(pelvisQ) * b[MocapClip.ThL]);
+            Quaternion knLq = Quaternion.FromToRotation(Vector3.down, Quaternion.Inverse(pelvisQ * hipLq) * b[MocapClip.ShL]);
+            Quaternion anLq = Quaternion.FromToRotation(Vector3.forward, Quaternion.Inverse(pelvisQ * hipLq * knLq) * b[MocapClip.FtL]);
+            Quaternion hipRq = Quaternion.FromToRotation(Vector3.down, Quaternion.Inverse(pelvisQ) * b[MocapClip.ThR]);
+            Quaternion knRq = Quaternion.FromToRotation(Vector3.down, Quaternion.Inverse(pelvisQ * hipRq) * b[MocapClip.ShR]);
+            Quaternion anRq = Quaternion.FromToRotation(Vector3.forward, Quaternion.Inverse(pelvisQ * hipRq * knRq) * b[MocapClip.FtR]);
+
+            Blend(J_PELVIS, pelvisQ, w); Blend(J_SPINE, spineL, w); Blend(J_NECK, Quaternion.identity, w); Blend(J_HEAD, headL, w);
+            Blend(J_SHL, shL, w); Blend(J_ELL, elL, w); Blend(J_SHR, shR, w); Blend(J_ELR, elR, w);
+            Blend(12, Quaternion.identity, w); Blend(13, Quaternion.identity, w);
+            Blend(J_HIPL, hipLq, w); Blend(J_KNL, knLq, w); Blend(14, anLq, w);
+            Blend(J_HIPR, hipRq, w); Blend(J_KNR, knRq, w); Blend(15, anRq, w);
+
+            // Becken: Höhe relativ zur Stellung, Schritt vor/zur Seite aus der Aufnahme (plus Treffer-Reaktion)
+            if (pelvis != null)
+            {
+                var p = new Vector3(hips.x * mocapLegLength + pelvisShift.x,
+                                    basePelvisY * hips.y + Mathf.Min(0f, pelvisShift.y),
+                                    hips.z * mocapLegLength + pelvisShift.z + 0.5f * smoothedLunge);
+                pelvis.localPosition = Vector3.Lerp(pelvis.localPosition, p, w);
+            }
+        }
+
+        /// <summary>Drehung aus "rechts"- und "oben"-Richtung (x und y der Körperachse).</summary>
+        static Quaternion Basis(Vector3 right, Vector3 up)
+        {
+            up.Normalize();
+            right = Vector3.ProjectOnPlane(right, up);
+            if (right.sqrMagnitude < 1e-6f) return Quaternion.identity;
+            return Quaternion.LookRotation(Vector3.Cross(right.normalized, up), up);
+        }
+
+        void Blend(int i, Quaternion mocapLocal, float w)
+        {
+            if (i >= joints.Length || joints[i] == null) return;
+            // Treffer-Reaktion bleibt auch während der Aufnahme sichtbar
+            var withReaction = mocapLocal * Quaternion.Euler(reactAngle[i]);
+            joints[i].localRotation = Quaternion.Slerp(joints[i].localRotation, withReaction, w);
+        }
+
+        // ================================================================== Organische Bewegung
+        [Header("Organische Bewegung")]
+        [Tooltip("Dämpfung der Gelenkfedern (1 = kein Überschwingen, kleiner = mehr Nachschwingen)")]
+        [Range(0.4f, 1f)] public float jointDamping = 0.72f;
+        [Tooltip("Masse relativ zur Verteidigerin (wird von ArenaView gesetzt): schwerer = träger")]
+        public float massFactor = 1f;
+
+        Vector3[] tgtE, curE, velE;
+        float idlePhase, extraLunge, smoothedLunge, weightShift;
+
+        // Steifigkeit pro Gelenk: Rumpf und Becken schwer und träge, Unterarme und Unterschenkel schnell
+        // spine, head, shL, elL, shR, elR, hipL, knL, hipR, knR, pelvis, neck, wristL, wristR, ankleL, ankleR
+        static readonly float[] JointFreq = { 0.8f, 0.7f, 1f, 1.15f, 1f, 1.15f, 0.95f, 1.05f, 0.95f, 1.05f, 0.75f, 0.7f, 1.1f, 1.1f, 1f, 1f };
+
+        /// <summary>
+        /// Jedes Gelenk folgt seinem Ziel wie ein gedämpfter Muskel (Feder-Dämpfer 2. Ordnung):
+        /// es beschleunigt, bremst ab und schwingt leicht nach – statt linear und steif hinüberzugleiten.
+        /// </summary>
+        void UpdateJointDynamics(float dt, float omega)
+        {
+            if (tgtE == null) return;
+            int steps = Mathf.Clamp(Mathf.CeilToInt(omega * 1.2f * dt / 0.25f), 1, 8);
+            float h = dt / steps;
+            for (int s = 0; s < steps; s++)
+                for (int i = 0; i < joints.Length; i++)
+                {
+                    float w = omega * JointFreq[i];
+                    Vector3 err = new Vector3(Mathf.DeltaAngle(curE[i].x, tgtE[i].x), Mathf.DeltaAngle(curE[i].y, tgtE[i].y), Mathf.DeltaAngle(curE[i].z, tgtE[i].z));
+                    velE[i] += (w * w * err - 2f * jointDamping * w * velE[i]) * h;
+                    curE[i] += velE[i] * h;
+                }
+        }
+
+        /// <summary>Atmung und leichtes Wippen im Stand – ein Mensch steht nie ganz still.</summary>
+        Vector3 IdleOffset(int i)
+        {
+            float t = Time.time + idlePhase;
+            float breath = Mathf.Sin(t * 1.7f);
+            switch (i)
+            {
+                case J_SPINE: return new Vector3(breath * 1.2f, Mathf.Sin(t * 0.7f) * 1.5f, 0f);
+                case J_HEAD: return new Vector3(-breath * 0.8f, Mathf.Sin(t * 0.5f) * 2f, 0f);
+                case J_SHL: return new Vector3(0f, 0f, breath * 1f);
+                case J_SHR: return new Vector3(0f, 0f, -breath * 1f);
+                default: return Vector3.zero;
+            }
+        }
+
+        /// <summary>Zusätzlicher Ausfallschritt (m), damit ein Schlag/Tritt den Gegner wirklich erreicht (von ArenaView).</summary>
+        public void SetExtraLunge(float meters) => extraLunge = meters;
+
+        /// <summary>Gliedmassen und Rumpf dünner (&lt; 1) oder kräftiger (&gt; 1) machen, ohne die Figur zu verzerren.</summary>
+        public void SetThickness(float factor)
+        {
+            if (Mathf.Approximately(factor, thickness)) return;
+            thickness = factor;
+            foreach (var list in new[] { partArmL, partArmR, partLegL, partLegR, partTorso })
+                foreach (var r in list)
+                {
+                    if (r == null) continue;
+                    var tr = r.transform;
+                    if (!baseScales.TryGetValue(tr, out var b)) { b = tr.localScale; baseScales[tr] = b; }
+                    tr.localScale = new Vector3(b.x * factor, b.y, b.z * factor);
+                }
+        }
+        float thickness = 1f;
+        readonly Dictionary<Transform, Vector3> baseScales = new Dictionary<Transform, Vector3>();
+
+        /// <summary>
+        /// Ausweichen: Kopf und Oberkörper rollen seitlich bzw. nach hinten weg, kleiner Schritt zurück.
+        /// worldDir = Richtung des Angriffs (vom Angreifer zum Ziel). block = Arme fangen ab statt ausweichen.
+        /// </summary>
+        public void Evade(Vector3 worldDir, float side, bool block)
+        {
+            if (joints == null) CacheJoints();
+            Vector3 d = transform.InverseTransformDirection(worldDir.normalized);
+            float back = -d.z;
+            if (block)
+            {
+                reactVel[J_SHL] += new Vector3(-350f, 0f, 120f);
+                reactVel[J_SHR] += new Vector3(-350f, 0f, -120f);
+                reactVel[J_ELL] += new Vector3(-250f, 0f, 0f);
+                reactVel[J_ELR] += new Vector3(-250f, 0f, 0f);
+                reactVel[J_HEAD] += new Vector3(250f, 0f, 0f);
+                reactVel[J_SPINE] += new Vector3(120f, 0f, 0f);
+                pelvisShiftVel += new Vector3(0f, -0.4f, -back * 0.4f);
+                return;
+            }
+            // Slip: Oberkörper und Kopf seitlich weg, Knie beugen leicht, Gewicht nach hinten
+            reactVel[J_SPINE] += new Vector3(-back * 200f, side * 150f, side * 420f);
+            reactVel[J_HEAD] += new Vector3(-back * 150f, 0f, side * 300f);
+            reactVel[J_KNL] += new Vector3(250f, 0f, 0f);
+            reactVel[J_KNR] += new Vector3(250f, 0f, 0f);
+            pelvisShiftVel += new Vector3(-side * 0.6f, -0.6f, -back * 0.9f);
+        }
+
+        /// <summary>Daneben geschlagen: der Schwung zieht nach vorne, kurz aus dem Gleichgewicht.</summary>
+        public void Overreach(float amount)
+        {
+            if (joints == null) CacheJoints();
+            reactVel[J_SPINE] += new Vector3(260f, 0f, 0f) * amount;
+            reactVel[J_HEAD] += new Vector3(120f, 0f, 0f) * amount;
+            pelvisShiftVel += new Vector3(0f, -0.3f, 1.1f) * amount;
+        }
+
+        void UpdatePelvisHeight(float k, float h, float lunge)
         {
             if (pelvis == null) return;
-            float h = PelvisHeight;
-            switch (currentPose)
-            {
-                case Pose.LyingBack:
-                case Pose.HipEscape: h = 0.15f; break;
-                case Pose.Bridge: h = 0.35f; break;
-                case Pose.Kneel: h = 0.55f; break;
-                case Pose.StandUp: h = 0.55f; break;
-                case Pose.DropWeight: h = 0.7f; break;
-                case Pose.Stunned: h = 0.88f; break;
-            }
             basePelvisY = Mathf.Lerp(basePelvisY, h, k);
+            smoothedLunge = Mathf.Lerp(smoothedLunge, lunge, k);
+
+            // Gewichtsverlagerung: hebt ein Bein ab (Tritt, Knie), wandert das Becken über den Standfuss
+            float shift = 0f;
+            if (IsStandingPose && curE != null)
+            {
+                float liftL = Mathf.Clamp01((Mathf.Max(-curE[J_HIPL].x, Mathf.Abs(curE[J_HIPL].z)) - 35f) / 55f);
+                float liftR = Mathf.Clamp01((Mathf.Max(-curE[J_HIPR].x, Mathf.Abs(curE[J_HIPR].z)) - 35f) / 55f);
+                shift = (liftL - liftR) * 0.075f;
+            }
+            weightShift = Mathf.Lerp(weightShift, shift, k);
+
             float bob = IsStandingPose ? -Mathf.Abs(Mathf.Sin(stepPhase)) * 0.04f * stepAmount : 0f;
-            pelvis.localPosition = new Vector3(pelvisShift.x, basePelvisY + Mathf.Min(0f, pelvisShift.y) + bob, pelvisShift.z);
+            float sway = IsStandingPose ? Mathf.Sin((Time.time + idlePhase) * 0.9f) * 0.008f : 0f;
+            pelvis.localPosition = new Vector3(pelvisShift.x + weightShift + sway,
+                                               basePelvisY + Mathf.Min(0f, pelvisShift.y) + bob,
+                                               pelvisShift.z + smoothedLunge);
         }
 
         void Awake()

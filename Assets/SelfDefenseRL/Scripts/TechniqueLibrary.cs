@@ -24,6 +24,12 @@ namespace SelfDefenseRL
     /// <summary>Getroffene Körperzone (für Schadensanzeige und Treffer-Reaktion).</summary>
     public enum HitZone { Head = 0, Body = 1, Legs = 2, Groin = 3, Arms = 4 }
 
+    /// <summary>
+    /// Welche Muskulatur eine Technik vor allem braucht. Wichtig für den kalibrierten Modus:
+    /// Der Kraftunterschied ist im Oberkörper deutlich grösser als in den Beinen (Miller et al. 1993).
+    /// </summary>
+    public enum BodyRegion { Upper = 0, Lower = 1, Whole = 2 }
+
     /// <summary>Körperteil für Schadensanzeige (grün = unverletzt, rot = schwer verletzt).</summary>
     public enum BodyPart { Head = 0, Torso = 1, Groin = 2, ArmL = 3, ArmR = 4, LegL = 5, LegR = 6 }
 
@@ -60,6 +66,7 @@ namespace SelfDefenseRL
         public bool RemovesMount;     // kann die Mount-Position auflösen (Bridge & Roll)
         public bool TurnsOffWall;     // dreht die Position: danach steht der Angreifer an der Wand (Underhook)
         public HitZone Target = HitZone.Body; // wo die Technik trifft
+        public BodyRegion Region = BodyRegion.Upper; // welche Muskulatur vor allem arbeitet (kalibrierter Modus)
         public bool IsDirty;          // "schmutziger" Strassen-Trick (beissen, Augen, Hoden, Kopfstoss)
         public float SelfDamage;      // Schaden an sich selbst (z. B. Kopfstoss)
     }
@@ -123,7 +130,7 @@ namespace SelfDefenseRL
             });
             t.Add(new Technique
             {
-                Name = "ReversePunch", Target = HitZone.Body, Description = "Karate-Fauststoss (Gyaku-Zuki) mit Hüfteinsatz",
+                Name = "ReversePunch", Region = BodyRegion.Whole, Target = HitZone.Body, Description = "Karate-Fauststoss (Gyaku-Zuki) mit Hüfteinsatz",
                 Contexts = Context.StandingFree | Context.Wrist | Context.FrontPin | Context.Choke,
                 Duration = 0.3f, Accuracy = 0.7f, Damage = 0.12f, MassScaling = 0.85f, StunFactor = 0.45f,
                 Exposure = 0.15f, StaminaCost = 0.04f
@@ -146,7 +153,7 @@ namespace SelfDefenseRL
             // ---- Ziele mit hoher Wirkung (wenig abhängig von der eigenen Masse) ----
             t.Add(new Technique
             {
-                Name = "KneeGroin", Target = HitZone.Groin, Description = "Kniestoss in Leiste/Körper",
+                Name = "KneeGroin", Region = BodyRegion.Lower, Target = HitZone.Groin, Description = "Kniestoss in Leiste/Körper",
                 Contexts = Context.Wrist | Context.FrontPin | Context.Choke,
                 Duration = 0.4f, Accuracy = 0.55f, Damage = 0.30f, MassScaling = 0.15f, StunFactor = 1.5f,
                 GripBreak = 0.10f, StrengthScaling = 0.3f, Exposure = 0.15f, StaminaCost = 0.05f
@@ -162,7 +169,7 @@ namespace SelfDefenseRL
             // ---- Tritte ----
             t.Add(new Technique
             {
-                Name = "KickKnee", Target = HitZone.Legs, Description = "Tritt gegen Knie/Schienbein, Fussstampfer",
+                Name = "KickKnee", Region = BodyRegion.Lower, Target = HitZone.Legs, Description = "Tritt gegen Knie/Schienbein, Fussstampfer",
                 Contexts = Context.StandingFree | Context.Wrist | Context.FrontPin | Context.BearHug | Context.Choke,
                 MinRange = 0.4f, MaxRange = 1.4f,
                 Duration = 0.4f, Accuracy = 0.6f, Damage = 0.15f, MassScaling = 0.4f, StunFactor = 0.6f,
@@ -170,21 +177,21 @@ namespace SelfDefenseRL
             });
             t.Add(new Technique
             {
-                Name = "FrontKick", Target = HitZone.Body, Description = "Frontaltritt / Teep (stösst weg)",
+                Name = "FrontKick", Region = BodyRegion.Lower, Target = HitZone.Body, Description = "Frontaltritt / Teep (stösst weg)",
                 Contexts = Context.StandingFree | Context.Wrist, MinRange = 0.7f, MaxRange = 1.5f,
                 Duration = 0.4f, Accuracy = 0.65f, Damage = 0.10f, MassScaling = 0.6f, StunFactor = 0.4f,
                 Push = 0.9f, Exposure = 0.25f, StaminaCost = 0.06f
             });
             t.Add(new Technique
             {
-                Name = "SideKick", Target = HitZone.Body, Description = "Seitwärtstritt (Yop Chagi / Yoko-Geri)",
+                Name = "SideKick", Region = BodyRegion.Lower, Target = HitZone.Body, Description = "Seitwärtstritt (Yop Chagi / Yoko-Geri)",
                 Contexts = Context.StandingFree, MinRange = 0.9f, MaxRange = 1.8f,
                 Duration = 0.5f, Accuracy = 0.55f, Damage = 0.14f, MassScaling = 0.6f, StunFactor = 0.5f,
                 Push = 1.1f, Balance = 0.2f, Exposure = 0.35f, StaminaCost = 0.08f
             });
             t.Add(new Technique
             {
-                Name = "RoundKickThigh", Target = HitZone.Legs, Description = "Halbkreistritt auf den Oberschenkel (Low Kick)",
+                Name = "RoundKickThigh", Region = BodyRegion.Lower, Target = HitZone.Legs, Description = "Halbkreistritt auf den Oberschenkel (Low Kick)",
                 Contexts = Context.StandingFree, MinRange = 0.9f, MaxRange = 1.8f,
                 Duration = 0.5f, Accuracy = 0.6f, Damage = 0.15f, MassScaling = 0.7f, StunFactor = 0.4f,
                 Balance = 0.15f, Exposure = 0.35f, StaminaCost = 0.07f
@@ -212,7 +219,7 @@ namespace SelfDefenseRL
             });
             t.Add(new Technique
             {
-                Name = "DropWeight", Description = "Gewicht senken, Hüfte raus",
+                Name = "DropWeight", Region = BodyRegion.Lower, Description = "Gewicht senken, Hüfte raus",
                 Contexts = Context.BearHug,
                 Duration = 0.5f, GripBreak = 0.35f, StrengthScaling = 0.35f, Balance = 0.1f, StaminaCost = 0.06f
             });
@@ -220,7 +227,7 @@ namespace SelfDefenseRL
             // ---- Clinch, Rahmen und Distanz ----
             t.Add(new Technique
             {
-                Name = "Underhook", Description = "Unterhaken und von der Wand wegdrehen",
+                Name = "Underhook", Region = BodyRegion.Whole, Description = "Unterhaken und von der Wand wegdrehen",
                 Contexts = Context.FrontPin | Context.Choke,
                 Duration = 0.6f, Accuracy = 0.55f, GripBreak = 0.15f, StrengthScaling = 0.5f,
                 Exposure = 0.1f, StaminaCost = 0.08f, TurnsOffWall = true
@@ -234,7 +241,7 @@ namespace SelfDefenseRL
             });
             t.Add(new Technique
             {
-                Name = "PushOff", Description = "Wegstossen (ohne Training)",
+                Name = "PushOff", Region = BodyRegion.Whole, Description = "Wegstossen (ohne Training)",
                 Contexts = Context.StandingFree | Context.FrontPin | Context.Wrist,
                 Duration = 0.4f, GripBreak = 0.25f, StrengthScaling = 0.8f, Push = 1.2f, MassScaling = 0.8f,
                 Exposure = 0.15f, StaminaCost = 0.06f
@@ -243,7 +250,7 @@ namespace SelfDefenseRL
             // ---- Würfe ----
             t.Add(new Technique
             {
-                Name = "HipThrow", Target = HitZone.Body, Description = "Hüftwurf (O-Goshi)",
+                Name = "HipThrow", Region = BodyRegion.Whole, Target = HitZone.Body, Description = "Hüftwurf (O-Goshi)",
                 Contexts = Context.FrontPin | Context.Wrist | Context.StandingFree, MaxRange = 0.9f,
                 Duration = 0.7f, Accuracy = 0.5f, Balance = 1.2f, MassScaling = 0.5f,
                 Exposure = 0.4f, StaminaCost = 0.12f
@@ -252,21 +259,21 @@ namespace SelfDefenseRL
             // ---- Boden ----
             t.Add(new Technique
             {
-                Name = "BridgeRoll", Target = HitZone.Body, Description = "Brücke und Rolle aus dem Mount (Upa)",
+                Name = "BridgeRoll", Region = BodyRegion.Lower, Target = HitZone.Body, Description = "Brücke und Rolle aus dem Mount (Upa)",
                 Contexts = Context.GroundMount,
                 Duration = 0.8f, Accuracy = 0.6f, Balance = 1.3f, MassScaling = 0.45f,
                 Exposure = 0.2f, StaminaCost = 0.12f, RemovesMount = true
             });
             t.Add(new Technique
             {
-                Name = "HipEscape", Description = "Hüftflucht (Shrimp)",
+                Name = "HipEscape", Region = BodyRegion.Lower, Description = "Hüftflucht (Shrimp)",
                 Contexts = Context.GroundMount | Context.GroundFree,
                 Duration = 0.7f, GripBreak = 0.35f, StrengthScaling = 0.4f, Push = 0.5f, MassScaling = 0.3f,
                 StaminaCost = 0.1f
             });
             t.Add(new Technique
             {
-                Name = "StandUp", Description = "Technisch aufstehen", Contexts = Context.GroundFree,
+                Name = "StandUp", Region = BodyRegion.Lower, Description = "Technisch aufstehen", Contexts = Context.GroundFree,
                 Duration = 0.8f, Exposure = 0.3f, StaminaCost = 0.08f, IsStandUp = true
             });
 
@@ -287,14 +294,14 @@ namespace SelfDefenseRL
             });
             t.Add(new Technique
             {
-                Name = "GroinKick", Target = HitZone.Groin, IsDirty = true, Description = "Tritt in die Hoden",
+                Name = "GroinKick", Region = BodyRegion.Lower, Target = HitZone.Groin, IsDirty = true, Description = "Tritt in die Hoden",
                 Contexts = Context.StandingFree | Context.Wrist | Context.Choke, MinRange = 0.5f, MaxRange = 1.3f,
                 Duration = 0.35f, Accuracy = 0.5f, Damage = 0.3f, MassScaling = 0.1f, StunFactor = 1.6f,
                 GripBreak = 0.15f, StrengthScaling = 0.3f, Exposure = 0.25f, StaminaCost = 0.05f
             });
             t.Add(new Technique
             {
-                Name = "Headbutt", Target = HitZone.Head, IsDirty = true, Description = "Kopfstoss (nach vorne oder hinten)",
+                Name = "Headbutt", Region = BodyRegion.Whole, Target = HitZone.Head, IsDirty = true, Description = "Kopfstoss (nach vorne oder hinten)",
                 Contexts = Context.FrontPin | Context.Choke | Context.BearHug,
                 Duration = 0.3f, Accuracy = 0.6f, Damage = 0.15f, MassScaling = 0.5f, StunFactor = 0.9f,
                 GripBreak = 0.1f, StrengthScaling = 0.5f, Exposure = 0.1f, StaminaCost = 0.04f, SelfDamage = 0.02f
