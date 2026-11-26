@@ -17,6 +17,9 @@ Arena: 8 × 8 m mit Wänden. Zeitschritt 0.02 s, Entscheidung alle 0.1 s, Episod
 - `massRatio` = Masse Angreifer / Masse Verteidigerin (Training: zufällig 1.0–1.8)
 - `strengthRatio` = Kraft Angreifer / Kraft Verteidigerin, Standard: `massRatio^1.3 × 1.1`
   (Annahme: Kraftunterschied wächst schneller als der Gewichtsunterschied, v. a. Oberkörperkraft)
+- **Kalibrierter Modus** (`calibrated: 1`): Arme und Beine getrennt, aus Kraftstudien statt angenommen
+  (z. B. bei gleichem Gewicht Arme 1.66x, Beine 1.31x; bei 1.8x Gewicht 2.47x bzw. 1.94x).
+  Trefferquoten und Dauer der Techniken kommen dann aus UFC-Statistik und Motion Capture. → `docs/KALIBRIERUNG.md`
 
 Wirkung einer Technik:
 

@@ -1,0 +1,2776 @@
+{
+  "quelle": "CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), BVH von cgspeed",
+  "erstellt": "2026-11-26",
+  "arten": {
+    "punch": {
+      "bis_treffer_s": {
+        "median": 0.2417,
+        "iqr": [
+          0.2333,
+          0.2583
+        ],
+        "n": 45
+      },
+      "zurueck_s": {
+        "median": 0.1667,
+        "iqr": [
+          0.1583,
+          0.1833
+        ],
+        "n": 45
+      },
+      "huefte_vorlauf_s": {
+        "median": 0.0667,
+        "iqr": [
+          0.0417,
+          0.0771
+        ],
+        "n": 44
+      },
+      "schulter_vorlauf_s": {
+        "median": 0.05,
+        "iqr": [
+          0.0333,
+          0.0583
+        ],
+        "n": 45
+      },
+      "spitzengeschw_koerpergroessen_pro_s": {
+        "median": 2.142,
+        "iqr": [
+          1.997,
+          2.255
+        ],
+        "n": 45
+      },
+      "becken_drehung_grad": {
+        "median": 38.6,
+        "iqr": [
+          28.8,
+          49.8
+        ],
+        "n": 45
+      },
+      "schulter_drehung_grad": {
+        "median": 60.6,
+        "iqr": [
+          46.4,
+          66.9
+        ],
+        "n": 45
+      },
+      "aufnahmen": [
+        "144_13",
+        "144_20"
+      ]
+    },
+    "front_kick": {
+      "bis_treffer_s": {
+        "median": 0.5333,
+        "iqr": [
+          0.5209,
+          0.55
+        ],
+        "n": 27
+      },
+      "zurueck_s": {
+        "median": 0.2917,
+        "iqr": [
+          0.2709,
+          0.3167
+        ],
+        "n": 27
+      },
+      "huefte_vorlauf_s": {
+        "median": 0.3334,
+        "iqr": [
+          0.2041,
+          0.4688
+        ],
+        "n": 12
+      },
+      "spitzengeschw_koerpergroessen_pro_s": {
+        "median": 3.646,
+        "iqr": [
+          3.485,
+          4.0935
+        ],
+        "n": 27
+      },
+      "huefte_beugung_grad": {
+        "median": 131.3,
+        "iqr": [
+          110.05,
+          147.8
+        ],
+        "n": 27
+      },
+      "knie_beugung_grad": {
+        "median": 84.1,
+        "iqr": [
+          79.65,
+          89.7
+        ],
+        "n": 27
+      },
+      "knie_beugung_treffer_grad": {
+        "median": 32.6,
+        "iqr": [
+          26.1,
+          35.25
+        ],
+        "n": 27
+      },
+      "aufnahmen": [
+        "135_04",
+        "144_05",
+        "144_09"
+      ]
+    },
+    "karate_punch": {
+      "bis_treffer_s": {
+        "median": 0.5,
+        "iqr": [
+          0.4625,
+          0.5687
+        ],
+        "n": 6
+      },
+      "huefte_vorlauf_s": {
+        "median": 0.0625,
+        "iqr": [
+          0.0459,
+          0.0729
+        ],
+        "n": 6
+      },
+      "schulter_vorlauf_s": {
+        "median": 0.0542,
+        "iqr": [
+          0.0187,
+          0.0583
+        ],
+        "n": 6
+      },
+      "spitzengeschw_koerpergroessen_pro_s": {
+        "median": 3.887,
+        "iqr": [
+          2.5782,
+          3.9883
+        ],
+        "n": 6
+      },
+      "becken_drehung_grad": {
+        "median": 48.7,
+        "iqr": [
+          45.8,
+          52.8
+        ],
+        "n": 6
+      },
+      "schulter_drehung_grad": {
+        "median": 49.0,
+        "iqr": [
+          45.35,
+          51.45
+        ],
+        "n": 6
+      },
+      "aufnahmen": [
+        "135_09"
+      ]
+    },
+    "round_kick": {
+      "bis_treffer_s": {
+        "median": 0.4167,
+        "iqr": [
+          0.4146,
+          0.4188
+        ],
+        "n": 4
+      },
+      "zurueck_s": {
+        "median": 0.3167,
+        "iqr": [
+          0.3105,
+          0.3229
+        ],
+        "n": 4
+      },
+      "huefte_vorlauf_s": {
+        "median": 0.1167,
+        "iqr": [
+          0.1084,
+          0.1188
+        ],
+        "n": 4
+      },
+      "spitzengeschw_koerpergroessen_pro_s": {
+        "median": 6.2365,
+        "iqr": [
+          6.211,
+          6.3283
+        ],
+        "n": 4
+      },
+      "huefte_beugung_grad": {
+        "median": 113.9,
+        "iqr": [
+          113.275,
+          114.175
+        ],
+        "n": 4
+      },
+      "knie_beugung_grad": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.85
+        ],
+        "n": 4
+      },
+      "knie_beugung_treffer_grad": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          0.85
+        ],
+        "n": 4
+      },
+      "aufnahmen": [
+        "135_07"
+      ]
+    },
+    "side_kick": {
+      "bis_treffer_s": {
+        "median": 0.3167,
+        "iqr": [
+          0.2979,
+          0.3188
+        ],
+        "n": 8
+      },
+      "zurueck_s": {
+        "median": 0.6458,
+        "iqr": [
+          0.602,
+          0.675
+        ],
+        "n": 8
+      },
+      "huefte_vorlauf_s": {
+        "median": 0.025,
+        "iqr": [
+          0.0125,
+          0.025
+        ],
+        "n": 7
+      },
+      "spitzengeschw_koerpergroessen_pro_s": {
+        "median": 6.1315,
+        "iqr": [
+          5.9615,
+          6.3373
+        ],
+        "n": 8
+      },
+      "huefte_beugung_grad": {
+        "median": 101.75,
+        "iqr": [
+          95.1,
+          103.875
+        ],
+        "n": 8
+      },
+      "knie_beugung_grad": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          3.6
+        ],
+        "n": 8
+      },
+      "knie_beugung_treffer_grad": {
+        "median": 0.0,
+        "iqr": [
+          0.0,
+          10.65
+        ],
+        "n": 8
+      },
+      "aufnahmen": [
+        "135_11"
+      ]
+    },
+    "box_punch": {
+      "bis_treffer_s": {
+        "median": 0.25,
+        "iqr": [
+          0.2083,
+          0.3417
+        ],
+        "n": 92
+      },
+      "zurueck_s": {
+        "median": 0.25,
+        "iqr": [
+          0.2041,
+          0.35
+        ],
+        "n": 87
+      },
+      "huefte_vorlauf_s": {
+        "median": 0.1,
+        "iqr": [
+          0.0667,
+          0.1417
+        ],
+        "n": 90
+      },
+      "schulter_vorlauf_s": {
+        "median": 0.0583,
+        "iqr": [
+          0.0333,
+          0.0833
+        ],
+        "n": 85
+      },
+      "spitzengeschw_koerpergroessen_pro_s": {
+        "median": 3.877,
+        "iqr": [
+          3.2118,
+          4.4112
+        ],
+        "n": 92
+      },
+      "becken_drehung_grad": {
+        "median": 30.6,
+        "iqr": [
+          15.875,
+          47.95
+        ],
+        "n": 92
+      },
+      "schulter_drehung_grad": {
+        "median": 51.9,
+        "iqr": [
+          34.4,
+          71.8
+        ],
+        "n": 92
+      },
+      "aufnahmen": [
+        "13_17",
+        "14_01",
+        "14_02"
+      ]
+    }
+  },
+  "einzelne_bewegungen": [
+    {
+      "becken_drehung_grad": 0.3,
+      "schulter_drehung_grad": 1.5,
+      "aufnahme": "144_20",
+      "seite": "Left",
+      "beginn_s": 0.117,
+      "bis_treffer_s": 0.1833,
+      "zurueck_s": 0.5083,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": 0.1167,
+      "spitzengeschw_koerpergroessen_pro_s": 1.105,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 54.5,
+      "schulter_drehung_grad": 77.5,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 1.367,
+      "bis_treffer_s": 0.3083,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.0917,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 1.997,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 29.2,
+      "schulter_drehung_grad": 44.8,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 1.933,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.0333,
+      "schulter_vorlauf_s": 0.0167,
+      "spitzengeschw_koerpergroessen_pro_s": 1.698,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 35.2,
+      "schulter_drehung_grad": 47.6,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 2.442,
+      "bis_treffer_s": 0.2417,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.2417,
+      "schulter_vorlauf_s": 0.025,
+      "spitzengeschw_koerpergroessen_pro_s": 1.81,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 40.4,
+      "schulter_drehung_grad": 54.9,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 3.483,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.0417,
+      "schulter_vorlauf_s": 0.0333,
+      "spitzengeschw_koerpergroessen_pro_s": 2.069,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 50.6,
+      "schulter_drehung_grad": 71.9,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 3.992,
+      "bis_treffer_s": 0.2583,
+      "zurueck_s": 0.1833,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 2.147,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 44.9,
+      "schulter_drehung_grad": 70.0,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 4.542,
+      "bis_treffer_s": 0.275,
+      "zurueck_s": 0.1917,
+      "huefte_vorlauf_s": 0.0833,
+      "schulter_vorlauf_s": 0.0417,
+      "spitzengeschw_koerpergroessen_pro_s": 2.286,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 45.0,
+      "schulter_drehung_grad": 70.3,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 5.108,
+      "bis_treffer_s": 0.275,
+      "zurueck_s": 0.1833,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.126,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 38.6,
+      "schulter_drehung_grad": 61.7,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 5.675,
+      "bis_treffer_s": 0.275,
+      "zurueck_s": 0.2,
+      "huefte_vorlauf_s": 0.0833,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 2.255,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 37.9,
+      "schulter_drehung_grad": 62.5,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 6.242,
+      "bis_treffer_s": 0.275,
+      "zurueck_s": 0.1917,
+      "huefte_vorlauf_s": 0.0583,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.245,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 28.8,
+      "schulter_drehung_grad": 42.8,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 6.817,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.1833,
+      "huefte_vorlauf_s": 0.0417,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 2.164,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 45.6,
+      "schulter_drehung_grad": 59.4,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 7.35,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.15,
+      "huefte_vorlauf_s": 0.0333,
+      "schulter_vorlauf_s": 0.025,
+      "spitzengeschw_koerpergroessen_pro_s": 2.195,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 20.3,
+      "schulter_drehung_grad": 35.2,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 7.842,
+      "bis_treffer_s": 0.2417,
+      "zurueck_s": 0.225,
+      "huefte_vorlauf_s": 0.025,
+      "schulter_vorlauf_s": 0.2333,
+      "spitzengeschw_koerpergroessen_pro_s": 1.74,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 28.8,
+      "schulter_drehung_grad": 45.1,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 11.033,
+      "bis_treffer_s": 0.2167,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.025,
+      "schulter_vorlauf_s": 0.0167,
+      "spitzengeschw_koerpergroessen_pro_s": 2.035,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 29.1,
+      "schulter_drehung_grad": 47.5,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 11.533,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.1583,
+      "huefte_vorlauf_s": 0.0417,
+      "schulter_vorlauf_s": 0.025,
+      "spitzengeschw_koerpergroessen_pro_s": 2.142,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 16.4,
+      "schulter_drehung_grad": 44.8,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 12.017,
+      "bis_treffer_s": 0.2417,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.0917,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 1.966,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 33.2,
+      "schulter_drehung_grad": 62.6,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 12.508,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.0417,
+      "spitzengeschw_koerpergroessen_pro_s": 2.243,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 31.0,
+      "schulter_drehung_grad": 60.6,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 13.017,
+      "bis_treffer_s": 0.2417,
+      "zurueck_s": 0.15,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.136,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 23.4,
+      "schulter_drehung_grad": 45.9,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 13.517,
+      "bis_treffer_s": 0.225,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.05,
+      "schulter_vorlauf_s": 0.0417,
+      "spitzengeschw_koerpergroessen_pro_s": 1.945,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 27.4,
+      "schulter_drehung_grad": 46.4,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 14.017,
+      "bis_treffer_s": 0.2083,
+      "zurueck_s": 0.15,
+      "huefte_vorlauf_s": 0.0333,
+      "schulter_vorlauf_s": 0.0167,
+      "spitzengeschw_koerpergroessen_pro_s": 1.981,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 57.4,
+      "schulter_drehung_grad": 74.3,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 14.525,
+      "bis_treffer_s": 0.2583,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.268,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 27.4,
+      "schulter_drehung_grad": 54.6,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 15.05,
+      "bis_treffer_s": 0.2417,
+      "zurueck_s": 0.1833,
+      "huefte_vorlauf_s": 0.0833,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.224,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 36.5,
+      "schulter_drehung_grad": 64.7,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 15.542,
+      "bis_treffer_s": 0.2583,
+      "zurueck_s": 0.15,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.118,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 24.8,
+      "schulter_drehung_grad": 47.5,
+      "aufnahme": "144_20",
+      "seite": "Right",
+      "beginn_s": 16.058,
+      "bis_treffer_s": 0.2417,
+      "zurueck_s": 0.2333,
+      "huefte_vorlauf_s": 0.0583,
+      "schulter_vorlauf_s": 0.0333,
+      "spitzengeschw_koerpergroessen_pro_s": 2.055,
+      "beschreibung": "Frau, Schlagserie"
+    },
+    {
+      "becken_drehung_grad": 71.5,
+      "schulter_drehung_grad": 81.7,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 1.6,
+      "bis_treffer_s": 0.35,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.1333,
+      "schulter_vorlauf_s": 0.0917,
+      "spitzengeschw_koerpergroessen_pro_s": 1.751,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 49.8,
+      "schulter_drehung_grad": 60.6,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 2.275,
+      "bis_treffer_s": 0.2417,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 2.081,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 57.0,
+      "schulter_drehung_grad": 67.7,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 2.817,
+      "bis_treffer_s": 0.2667,
+      "zurueck_s": 0.15,
+      "huefte_vorlauf_s": 0.0833,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 2.083,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 56.0,
+      "schulter_drehung_grad": 68.5,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 3.367,
+      "bis_treffer_s": 0.2917,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.0583,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 1.913,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 43.6,
+      "schulter_drehung_grad": 56.4,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 3.983,
+      "bis_treffer_s": 0.2667,
+      "zurueck_s": 0.1583,
+      "huefte_vorlauf_s": 0.0333,
+      "schulter_vorlauf_s": 0.025,
+      "spitzengeschw_koerpergroessen_pro_s": 1.816,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 61.0,
+      "schulter_drehung_grad": 66.9,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 4.633,
+      "bis_treffer_s": 0.2167,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.05,
+      "schulter_vorlauf_s": 0.025,
+      "spitzengeschw_koerpergroessen_pro_s": 2.24,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 52.1,
+      "schulter_drehung_grad": 66.9,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 5.167,
+      "bis_treffer_s": 0.2583,
+      "zurueck_s": 0.1583,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 2.233,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 47.4,
+      "schulter_drehung_grad": 65.8,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 5.708,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.1833,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.347,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 47.8,
+      "schulter_drehung_grad": 66.5,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 6.242,
+      "bis_treffer_s": 0.2583,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.0917,
+      "schulter_vorlauf_s": 0.0667,
+      "spitzengeschw_koerpergroessen_pro_s": 2.107,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 39.0,
+      "schulter_drehung_grad": 61.6,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 6.85,
+      "bis_treffer_s": 0.2583,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.0333,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.415,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 34.8,
+      "schulter_drehung_grad": 58.3,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 7.4,
+      "bis_treffer_s": 0.2417,
+      "zurueck_s": 0.1583,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 2.264,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 35.9,
+      "schulter_drehung_grad": 65.2,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 7.908,
+      "bis_treffer_s": 0.2583,
+      "zurueck_s": 0.2083,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.0333,
+      "spitzengeschw_koerpergroessen_pro_s": 2.24,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 35.6,
+      "schulter_drehung_grad": 57.9,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 8.483,
+      "bis_treffer_s": 0.2167,
+      "zurueck_s": 0.1417,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.0333,
+      "spitzengeschw_koerpergroessen_pro_s": 2.465,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 28.3,
+      "schulter_drehung_grad": 41.0,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 9.6,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.0417,
+      "schulter_vorlauf_s": 0.2583,
+      "spitzengeschw_koerpergroessen_pro_s": 2.088,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 23.8,
+      "schulter_drehung_grad": 44.3,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 10.108,
+      "bis_treffer_s": 0.225,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.521,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 26.9,
+      "schulter_drehung_grad": 41.1,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 10.583,
+      "bis_treffer_s": 0.2167,
+      "zurueck_s": 0.1583,
+      "huefte_vorlauf_s": 0.0417,
+      "schulter_vorlauf_s": 0.0167,
+      "spitzengeschw_koerpergroessen_pro_s": 2.214,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 40.4,
+      "schulter_drehung_grad": 47.4,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 11.133,
+      "bis_treffer_s": 0.1833,
+      "zurueck_s": 0.1417,
+      "huefte_vorlauf_s": 0.0333,
+      "schulter_vorlauf_s": 0.0,
+      "spitzengeschw_koerpergroessen_pro_s": 2.35,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 45.7,
+      "schulter_drehung_grad": 42.2,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 11.725,
+      "bis_treffer_s": 0.2,
+      "zurueck_s": 0.1417,
+      "huefte_vorlauf_s": 0.0,
+      "schulter_vorlauf_s": 0.0333,
+      "spitzengeschw_koerpergroessen_pro_s": 1.26,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 61.1,
+      "schulter_drehung_grad": 76.6,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 12.317,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.15,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.0417,
+      "spitzengeschw_koerpergroessen_pro_s": 2.418,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 64.8,
+      "schulter_drehung_grad": 91.3,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 12.917,
+      "bis_treffer_s": 0.275,
+      "zurueck_s": 0.1583,
+      "huefte_vorlauf_s": 0.1083,
+      "schulter_vorlauf_s": 0.075,
+      "spitzengeschw_koerpergroessen_pro_s": 2.55,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "becken_drehung_grad": 57.9,
+      "schulter_drehung_grad": 71.0,
+      "aufnahme": "144_13",
+      "seite": "Left",
+      "beginn_s": 13.558,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.125,
+      "huefte_vorlauf_s": 0.0833,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.326,
+      "beschreibung": "Frau, Schlagserie links"
+    },
+    {
+      "huefte_beugung_grad": 102.2,
+      "knie_beugung_grad": 81.1,
+      "knie_beugung_treffer_grad": 37.9,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 0.692,
+      "bis_treffer_s": 0.5333,
+      "zurueck_s": 0.3083,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.023,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 129.4,
+      "knie_beugung_grad": 84.1,
+      "knie_beugung_treffer_grad": 33.6,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 2.475,
+      "bis_treffer_s": 0.525,
+      "zurueck_s": 0.275,
+      "huefte_vorlauf_s": 0.45,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.703,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 148.5,
+      "knie_beugung_grad": 76.2,
+      "knie_beugung_treffer_grad": 27.4,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 4.283,
+      "bis_treffer_s": 0.5583,
+      "zurueck_s": 0.2833,
+      "huefte_vorlauf_s": 0.275,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.864,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 154.8,
+      "knie_beugung_grad": 77.7,
+      "knie_beugung_treffer_grad": 27.3,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 6.15,
+      "bis_treffer_s": 0.5333,
+      "zurueck_s": 0.2833,
+      "huefte_vorlauf_s": 0.475,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 4.13,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 147.1,
+      "knie_beugung_grad": 87.1,
+      "knie_beugung_treffer_grad": 36.7,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 7.967,
+      "bis_treffer_s": 0.5667,
+      "zurueck_s": 0.2667,
+      "huefte_vorlauf_s": 0.4833,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.417,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 111.9,
+      "knie_beugung_grad": 89.8,
+      "knie_beugung_treffer_grad": 34.6,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 9.775,
+      "bis_treffer_s": 0.5583,
+      "zurueck_s": 0.275,
+      "huefte_vorlauf_s": 0.4667,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.199,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 92.8,
+      "knie_beugung_grad": 80.1,
+      "knie_beugung_treffer_grad": 40.7,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 11.508,
+      "bis_treffer_s": 0.5,
+      "zurueck_s": 0.2583,
+      "huefte_vorlauf_s": 0.2333,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.516,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 96.2,
+      "knie_beugung_grad": 77.5,
+      "knie_beugung_treffer_grad": 37.8,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 13.15,
+      "bis_treffer_s": 0.5083,
+      "zurueck_s": 0.2333,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.429,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 132.2,
+      "knie_beugung_grad": 90.0,
+      "knie_beugung_treffer_grad": 37.9,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 14.85,
+      "bis_treffer_s": 0.5333,
+      "zurueck_s": 0.2667,
+      "huefte_vorlauf_s": 0.3667,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.472,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 128.9,
+      "knie_beugung_grad": 91.7,
+      "knie_beugung_treffer_grad": 32.0,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 16.625,
+      "bis_treffer_s": 0.525,
+      "zurueck_s": 0.2833,
+      "huefte_vorlauf_s": 0.475,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.646,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 147.8,
+      "knie_beugung_grad": 74.2,
+      "knie_beugung_treffer_grad": 32.6,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 18.375,
+      "bis_treffer_s": 0.525,
+      "zurueck_s": 0.2917,
+      "huefte_vorlauf_s": 0.3,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 4.14,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 158.4,
+      "knie_beugung_grad": 86.4,
+      "knie_beugung_treffer_grad": 33.9,
+      "aufnahme": "144_05",
+      "seite": "Right",
+      "beginn_s": 20.267,
+      "bis_treffer_s": 0.55,
+      "zurueck_s": 0.2833,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.65,
+      "beschreibung": "Frau, Frontaltritte"
+    },
+    {
+      "huefte_beugung_grad": 99.7,
+      "knie_beugung_grad": 89.9,
+      "knie_beugung_treffer_grad": 34.9,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 0.833,
+      "bis_treffer_s": 0.5417,
+      "zurueck_s": 0.3667,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.022,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 136.5,
+      "knie_beugung_grad": 84.5,
+      "knie_beugung_treffer_grad": 26.9,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 2.742,
+      "bis_treffer_s": 0.55,
+      "zurueck_s": 0.35,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.504,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 148.6,
+      "knie_beugung_grad": 80.0,
+      "knie_beugung_treffer_grad": 20.1,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 4.758,
+      "bis_treffer_s": 0.55,
+      "zurueck_s": 0.3167,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.942,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 151.1,
+      "knie_beugung_grad": 79.3,
+      "knie_beugung_treffer_grad": 23.5,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 6.975,
+      "bis_treffer_s": 0.5417,
+      "zurueck_s": 0.3083,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 4.186,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 100.6,
+      "knie_beugung_grad": 89.6,
+      "knie_beugung_treffer_grad": 34.4,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 9.225,
+      "bis_treffer_s": 0.5333,
+      "zurueck_s": 0.4,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.478,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 121.2,
+      "knie_beugung_grad": 84.0,
+      "knie_beugung_treffer_grad": 27.7,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 11.458,
+      "bis_treffer_s": 0.5417,
+      "zurueck_s": 0.3333,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.546,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 143.7,
+      "knie_beugung_grad": 93.0,
+      "knie_beugung_treffer_grad": 17.8,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 13.542,
+      "bis_treffer_s": 0.55,
+      "zurueck_s": 0.3583,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.703,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 150.3,
+      "knie_beugung_grad": 78.4,
+      "knie_beugung_treffer_grad": 8.6,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 15.817,
+      "bis_treffer_s": 0.525,
+      "zurueck_s": 0.3,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 4.439,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 147.8,
+      "knie_beugung_grad": 83.1,
+      "knie_beugung_treffer_grad": 19.1,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 18.025,
+      "bis_treffer_s": 0.55,
+      "zurueck_s": 0.3,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 4.057,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 127.2,
+      "knie_beugung_grad": 85.7,
+      "knie_beugung_treffer_grad": 28.3,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 20.275,
+      "bis_treffer_s": 0.5583,
+      "zurueck_s": 0.3167,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.585,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 108.2,
+      "knie_beugung_grad": 85.2,
+      "knie_beugung_treffer_grad": 34.5,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 22.592,
+      "bis_treffer_s": 0.5167,
+      "zurueck_s": 0.3083,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.622,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 98.5,
+      "knie_beugung_grad": 96.5,
+      "knie_beugung_treffer_grad": 37.4,
+      "aufnahme": "144_09",
+      "seite": "Left",
+      "beginn_s": 24.8,
+      "bis_treffer_s": 0.4917,
+      "zurueck_s": 0.4083,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.492,
+      "beschreibung": "Frau, Frontaltritte links"
+    },
+    {
+      "huefte_beugung_grad": 125.2,
+      "knie_beugung_grad": 25.3,
+      "knie_beugung_treffer_grad": 25.3,
+      "aufnahme": "135_04",
+      "seite": "Left",
+      "beginn_s": 4.475,
+      "bis_treffer_s": 0.3833,
+      "zurueck_s": 0.2,
+      "huefte_vorlauf_s": 0.1,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 7.472,
+      "beschreibung": "Karate Mae-Geri (Frontaltritt)"
+    },
+    {
+      "huefte_beugung_grad": 131.3,
+      "knie_beugung_grad": 80.4,
+      "knie_beugung_treffer_grad": 35.6,
+      "aufnahme": "135_04",
+      "seite": "Right",
+      "beginn_s": 2.75,
+      "bis_treffer_s": 0.375,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.1,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 7.147,
+      "beschreibung": "Karate Mae-Geri (Frontaltritt)"
+    },
+    {
+      "huefte_beugung_grad": 136.8,
+      "knie_beugung_grad": 89.9,
+      "knie_beugung_treffer_grad": 23.1,
+      "aufnahme": "135_04",
+      "seite": "Right",
+      "beginn_s": 6.358,
+      "bis_treffer_s": 0.4083,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.1167,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 6.78,
+      "beschreibung": "Karate Mae-Geri (Frontaltritt)"
+    },
+    {
+      "becken_drehung_grad": 45.4,
+      "schulter_drehung_grad": 44.7,
+      "aufnahme": "135_09",
+      "seite": "Left",
+      "beginn_s": 3.892,
+      "bis_treffer_s": 0.525,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.0583,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 3.935,
+      "beschreibung": "Karate Oi-Zuki (Fauststoss mit Schritt)"
+    },
+    {
+      "becken_drehung_grad": 53.6,
+      "schulter_drehung_grad": 51.7,
+      "aufnahme": "135_09",
+      "seite": "Left",
+      "beginn_s": 7.758,
+      "bis_treffer_s": 0.5833,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 3.839,
+      "beschreibung": "Karate Oi-Zuki (Fauststoss mit Schritt)"
+    },
+    {
+      "becken_drehung_grad": 21.0,
+      "schulter_drehung_grad": 37.2,
+      "aufnahme": "135_09",
+      "seite": "Left",
+      "beginn_s": 12.492,
+      "bis_treffer_s": 0.3167,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.15,
+      "schulter_vorlauf_s": 0.1,
+      "spitzengeschw_koerpergroessen_pro_s": 2.158,
+      "beschreibung": "Karate Oi-Zuki (Fauststoss mit Schritt)"
+    },
+    {
+      "becken_drehung_grad": 50.4,
+      "schulter_drehung_grad": 50.7,
+      "aufnahme": "135_09",
+      "seite": "Right",
+      "beginn_s": 2.075,
+      "bis_treffer_s": 0.4583,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.0417,
+      "schulter_vorlauf_s": 0.0,
+      "spitzengeschw_koerpergroessen_pro_s": 4.006,
+      "beschreibung": "Karate Oi-Zuki (Fauststoss mit Schritt)"
+    },
+    {
+      "becken_drehung_grad": 47.0,
+      "schulter_drehung_grad": 47.3,
+      "aufnahme": "135_09",
+      "seite": "Right",
+      "beginn_s": 5.867,
+      "bis_treffer_s": 0.475,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.0417,
+      "schulter_vorlauf_s": 0.0083,
+      "spitzengeschw_koerpergroessen_pro_s": 4.008,
+      "beschreibung": "Karate Oi-Zuki (Fauststoss mit Schritt)"
+    },
+    {
+      "becken_drehung_grad": 58.2,
+      "schulter_drehung_grad": 55.1,
+      "aufnahme": "135_09",
+      "seite": "Right",
+      "beginn_s": 13.533,
+      "bis_treffer_s": 0.75,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 1.9,
+      "beschreibung": "Karate Oi-Zuki (Fauststoss mit Schritt)"
+    },
+    {
+      "huefte_beugung_grad": 114.1,
+      "knie_beugung_grad": 3.4,
+      "knie_beugung_treffer_grad": 3.4,
+      "aufnahme": "135_07",
+      "seite": "Left",
+      "beginn_s": 3.267,
+      "bis_treffer_s": 0.4167,
+      "zurueck_s": 0.2917,
+      "huefte_vorlauf_s": 0.1167,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 6.212,
+      "beschreibung": "Karate Mawashi-Geri (Halbkreistritt)"
+    },
+    {
+      "huefte_beugung_grad": 114.4,
+      "knie_beugung_grad": 0.0,
+      "knie_beugung_treffer_grad": 0.0,
+      "aufnahme": "135_07",
+      "seite": "Left",
+      "beginn_s": 8.967,
+      "bis_treffer_s": 0.4083,
+      "zurueck_s": 0.3167,
+      "huefte_vorlauf_s": 0.0833,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 6.53,
+      "beschreibung": "Karate Mawashi-Geri (Halbkreistritt)"
+    },
+    {
+      "huefte_beugung_grad": 112.0,
+      "knie_beugung_grad": 0.0,
+      "knie_beugung_treffer_grad": 0.0,
+      "aufnahme": "135_07",
+      "seite": "Right",
+      "beginn_s": 0.567,
+      "bis_treffer_s": 0.4167,
+      "zurueck_s": 0.3417,
+      "huefte_vorlauf_s": 0.1167,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 6.261,
+      "beschreibung": "Karate Mawashi-Geri (Halbkreistritt)"
+    },
+    {
+      "huefte_beugung_grad": 113.7,
+      "knie_beugung_grad": 0.0,
+      "knie_beugung_treffer_grad": 0.0,
+      "aufnahme": "135_07",
+      "seite": "Right",
+      "beginn_s": 6.008,
+      "bis_treffer_s": 0.425,
+      "zurueck_s": 0.3167,
+      "huefte_vorlauf_s": 0.125,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 6.208,
+      "beschreibung": "Karate Mawashi-Geri (Halbkreistritt)"
+    },
+    {
+      "huefte_beugung_grad": 65.7,
+      "knie_beugung_grad": 93.2,
+      "knie_beugung_treffer_grad": 63.1,
+      "aufnahme": "135_11",
+      "seite": "Left",
+      "beginn_s": 6.692,
+      "bis_treffer_s": 0.2417,
+      "zurueck_s": 0.075,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 1.968,
+      "beschreibung": "Karate Yoko-Geri (Seitwärtstritt)"
+    },
+    {
+      "huefte_beugung_grad": 93.0,
+      "knie_beugung_grad": 14.4,
+      "knie_beugung_treffer_grad": 14.4,
+      "aufnahme": "135_11",
+      "seite": "Left",
+      "beginn_s": 10.6,
+      "bis_treffer_s": 0.2917,
+      "zurueck_s": 0.7,
+      "huefte_vorlauf_s": 0.025,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 6.26,
+      "beschreibung": "Karate Yoko-Geri (Seitwärtstritt)"
+    },
+    {
+      "huefte_beugung_grad": 95.8,
+      "knie_beugung_grad": 0.0,
+      "knie_beugung_treffer_grad": 9.4,
+      "aufnahme": "135_11",
+      "seite": "Left",
+      "beginn_s": 12.825,
+      "bis_treffer_s": 0.3167,
+      "zurueck_s": 0.6333,
+      "huefte_vorlauf_s": 0.0083,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 5.918,
+      "beschreibung": "Karate Yoko-Geri (Seitwärtstritt)"
+    },
+    {
+      "huefte_beugung_grad": 101.0,
+      "knie_beugung_grad": 0.0,
+      "knie_beugung_treffer_grad": 0.0,
+      "aufnahme": "135_11",
+      "seite": "Left",
+      "beginn_s": 15.1,
+      "bis_treffer_s": 0.3167,
+      "zurueck_s": 0.6667,
+      "huefte_vorlauf_s": 0.025,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 5.976,
+      "beschreibung": "Karate Yoko-Geri (Seitwärtstritt)"
+    },
+    {
+      "huefte_beugung_grad": 103.7,
+      "knie_beugung_grad": 0.0,
+      "knie_beugung_treffer_grad": 0.0,
+      "aufnahme": "135_11",
+      "seite": "Left",
+      "beginn_s": 17.425,
+      "bis_treffer_s": 0.3333,
+      "zurueck_s": 0.6083,
+      "huefte_vorlauf_s": 0.025,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 6.109,
+      "beschreibung": "Karate Yoko-Geri (Seitwärtstritt)"
+    },
+    {
+      "huefte_beugung_grad": 102.5,
+      "knie_beugung_grad": 0.0,
+      "knie_beugung_treffer_grad": 0.0,
+      "aufnahme": "135_11",
+      "seite": "Right",
+      "beginn_s": 2.583,
+      "bis_treffer_s": 0.3,
+      "zurueck_s": 0.6583,
+      "huefte_vorlauf_s": 0.0,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 6.154,
+      "beschreibung": "Karate Yoko-Geri (Seitwärtstritt)"
+    },
+    {
+      "huefte_beugung_grad": 105.6,
+      "knie_beugung_grad": 0.0,
+      "knie_beugung_treffer_grad": 0.0,
+      "aufnahme": "135_11",
+      "seite": "Right",
+      "beginn_s": 4.75,
+      "bis_treffer_s": 0.325,
+      "zurueck_s": 0.7333,
+      "huefte_vorlauf_s": 0.0167,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 6.583,
+      "beschreibung": "Karate Yoko-Geri (Seitwärtstritt)"
+    },
+    {
+      "huefte_beugung_grad": 104.4,
+      "knie_beugung_grad": 0.0,
+      "knie_beugung_treffer_grad": 0.0,
+      "aufnahme": "135_11",
+      "seite": "Right",
+      "beginn_s": 7.05,
+      "bis_treffer_s": 0.3167,
+      "zurueck_s": 0.5833,
+      "huefte_vorlauf_s": 0.025,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 6.569,
+      "beschreibung": "Karate Yoko-Geri (Seitwärtstritt)"
+    },
+    {
+      "becken_drehung_grad": 10.7,
+      "schulter_drehung_grad": 34.4,
+      "aufnahme": "13_17",
+      "seite": "Left",
+      "beginn_s": 2.608,
+      "bis_treffer_s": 0.425,
+      "zurueck_s": 0.525,
+      "huefte_vorlauf_s": 0.0,
+      "schulter_vorlauf_s": 0.0917,
+      "spitzengeschw_koerpergroessen_pro_s": 3.26,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 11.7,
+      "schulter_drehung_grad": 10.9,
+      "aufnahme": "13_17",
+      "seite": "Left",
+      "beginn_s": 9.867,
+      "bis_treffer_s": 0.225,
+      "zurueck_s": 0.45,
+      "huefte_vorlauf_s": 0.1833,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 2.681,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 6.0,
+      "schulter_drehung_grad": 8.3,
+      "aufnahme": "13_17",
+      "seite": "Left",
+      "beginn_s": 16.633,
+      "bis_treffer_s": 0.5167,
+      "zurueck_s": 0.85,
+      "huefte_vorlauf_s": 0.0,
+      "schulter_vorlauf_s": 0.0667,
+      "spitzengeschw_koerpergroessen_pro_s": 3.175,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 34.9,
+      "schulter_drehung_grad": 16.1,
+      "aufnahme": "13_17",
+      "seite": "Left",
+      "beginn_s": 21.342,
+      "bis_treffer_s": 0.3,
+      "zurueck_s": 0.4083,
+      "huefte_vorlauf_s": 0.0,
+      "schulter_vorlauf_s": 0.0,
+      "spitzengeschw_koerpergroessen_pro_s": 3.092,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 24.8,
+      "schulter_drehung_grad": 8.3,
+      "aufnahme": "13_17",
+      "seite": "Left",
+      "beginn_s": 32.5,
+      "bis_treffer_s": 0.1917,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.2167,
+      "schulter_vorlauf_s": 0.1917,
+      "spitzengeschw_koerpergroessen_pro_s": 2.865,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 22.9,
+      "schulter_drehung_grad": 6.6,
+      "aufnahme": "13_17",
+      "seite": "Left",
+      "beginn_s": 36.8,
+      "bis_treffer_s": 0.25,
+      "zurueck_s": 0.4333,
+      "huefte_vorlauf_s": 0.0,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 2.669,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 67.8,
+      "schulter_drehung_grad": 92.9,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 1.783,
+      "bis_treffer_s": 0.2,
+      "zurueck_s": 0.3,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 5.291,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 44.5,
+      "schulter_drehung_grad": 77.2,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 3.017,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.2417,
+      "huefte_vorlauf_s": 0.1417,
+      "schulter_vorlauf_s": 0.075,
+      "spitzengeschw_koerpergroessen_pro_s": 4.177,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 66.9,
+      "schulter_drehung_grad": 87.9,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 4.9,
+      "bis_treffer_s": 0.3,
+      "zurueck_s": 0.3833,
+      "huefte_vorlauf_s": 0.1083,
+      "schulter_vorlauf_s": 0.0667,
+      "spitzengeschw_koerpergroessen_pro_s": 4.102,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 85.5,
+      "schulter_drehung_grad": 108.2,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 8.592,
+      "bis_treffer_s": 0.3417,
+      "zurueck_s": 0.25,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 4.302,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 49.0,
+      "schulter_drehung_grad": 76.0,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 10.1,
+      "bis_treffer_s": 0.2167,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.0667,
+      "spitzengeschw_koerpergroessen_pro_s": 4.397,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 66.3,
+      "schulter_drehung_grad": 95.7,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 14.35,
+      "bis_treffer_s": 0.2583,
+      "zurueck_s": 0.4167,
+      "huefte_vorlauf_s": 0.0917,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 4.529,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 82.1,
+      "schulter_drehung_grad": 100.5,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 16.808,
+      "bis_treffer_s": 0.6167,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.1583,
+      "schulter_vorlauf_s": 0.075,
+      "spitzengeschw_koerpergroessen_pro_s": 4.719,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 60.7,
+      "schulter_drehung_grad": 97.3,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 21.575,
+      "bis_treffer_s": 0.2583,
+      "zurueck_s": 0.225,
+      "huefte_vorlauf_s": 0.15,
+      "schulter_vorlauf_s": 0.0667,
+      "spitzengeschw_koerpergroessen_pro_s": 4.981,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 52.8,
+      "schulter_drehung_grad": 82.2,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 27.842,
+      "bis_treffer_s": 0.225,
+      "zurueck_s": 0.225,
+      "huefte_vorlauf_s": 0.1167,
+      "schulter_vorlauf_s": 0.0333,
+      "spitzengeschw_koerpergroessen_pro_s": 4.884,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 9.3,
+      "schulter_drehung_grad": 0.9,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 28.825,
+      "bis_treffer_s": 0.7,
+      "zurueck_s": 0.3167,
+      "huefte_vorlauf_s": 0.1667,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 4.105,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 39.1,
+      "schulter_drehung_grad": 42.6,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 32.183,
+      "bis_treffer_s": 0.5833,
+      "zurueck_s": 0.5333,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.025,
+      "spitzengeschw_koerpergroessen_pro_s": 2.274,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 50.8,
+      "schulter_drehung_grad": 87.4,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 37.042,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.2667,
+      "huefte_vorlauf_s": 0.1583,
+      "schulter_vorlauf_s": 0.075,
+      "spitzengeschw_koerpergroessen_pro_s": 4.623,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 10.7,
+      "schulter_drehung_grad": 2.9,
+      "aufnahme": "13_17",
+      "seite": "Right",
+      "beginn_s": 38.242,
+      "bis_treffer_s": 0.3,
+      "zurueck_s": 0.6167,
+      "huefte_vorlauf_s": 0.05,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 1.526,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 28.9,
+      "schulter_drehung_grad": 43.5,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 2.125,
+      "bis_treffer_s": 0.2833,
+      "zurueck_s": 0.2417,
+      "huefte_vorlauf_s": 0.125,
+      "schulter_vorlauf_s": 0.0917,
+      "spitzengeschw_koerpergroessen_pro_s": 2.361,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 27.8,
+      "schulter_drehung_grad": 41.9,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 4.817,
+      "bis_treffer_s": 0.2667,
+      "zurueck_s": 0.2667,
+      "huefte_vorlauf_s": 0.1583,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 2.894,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 31.9,
+      "schulter_drehung_grad": 64.2,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 8.058,
+      "bis_treffer_s": 0.2417,
+      "zurueck_s": 0.2917,
+      "huefte_vorlauf_s": 0.0417,
+      "schulter_vorlauf_s": 0.0167,
+      "spitzengeschw_koerpergroessen_pro_s": 3.464,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 66.9,
+      "schulter_drehung_grad": 95.3,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 12.908,
+      "bis_treffer_s": 0.7083,
+      "zurueck_s": 0.5,
+      "huefte_vorlauf_s": 0.3083,
+      "schulter_vorlauf_s": 0.2583,
+      "spitzengeschw_koerpergroessen_pro_s": 1.816,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 52.5,
+      "schulter_drehung_grad": 71.4,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 15.083,
+      "bis_treffer_s": 0.2083,
+      "zurueck_s": 0.2667,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 4.117,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 50.7,
+      "schulter_drehung_grad": 60.5,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 17.225,
+      "bis_treffer_s": 0.575,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.3083,
+      "schulter_vorlauf_s": 0.3917,
+      "spitzengeschw_koerpergroessen_pro_s": 3.054,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 56.8,
+      "schulter_drehung_grad": 84.2,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 24.033,
+      "bis_treffer_s": 0.2667,
+      "zurueck_s": 0.3083,
+      "huefte_vorlauf_s": 0.15,
+      "schulter_vorlauf_s": 0.1083,
+      "spitzengeschw_koerpergroessen_pro_s": 4.582,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 6.1,
+      "schulter_drehung_grad": 40.0,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 25.375,
+      "bis_treffer_s": 0.1667,
+      "zurueck_s": 0.4333,
+      "huefte_vorlauf_s": 0.1417,
+      "schulter_vorlauf_s": 0.0667,
+      "spitzengeschw_koerpergroessen_pro_s": 3.943,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 23.1,
+      "schulter_drehung_grad": 15.7,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 29.008,
+      "bis_treffer_s": 0.1917,
+      "zurueck_s": 0.2583,
+      "huefte_vorlauf_s": 0.0,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.227,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 3.5,
+      "schulter_drehung_grad": 10.2,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 32.2,
+      "bis_treffer_s": 0.425,
+      "zurueck_s": 0.225,
+      "huefte_vorlauf_s": 0.2917,
+      "schulter_vorlauf_s": 0.3,
+      "spitzengeschw_koerpergroessen_pro_s": 2.816,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 14.6,
+      "schulter_drehung_grad": 29.4,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 36.825,
+      "bis_treffer_s": 0.2083,
+      "zurueck_s": 0.1167,
+      "huefte_vorlauf_s": 0.2,
+      "schulter_vorlauf_s": 0.0833,
+      "spitzengeschw_koerpergroessen_pro_s": 3.168,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 27.6,
+      "schulter_drehung_grad": 55.3,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 41.025,
+      "bis_treffer_s": 0.1833,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.0,
+      "spitzengeschw_koerpergroessen_pro_s": 3.461,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 7.4,
+      "schulter_drehung_grad": 34.2,
+      "aufnahme": "14_01",
+      "seite": "Left",
+      "beginn_s": 44.3,
+      "bis_treffer_s": 0.175,
+      "zurueck_s": 0.4,
+      "huefte_vorlauf_s": 0.15,
+      "schulter_vorlauf_s": 0.225,
+      "spitzengeschw_koerpergroessen_pro_s": 4.167,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 32.8,
+      "schulter_drehung_grad": 42.7,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 1.15,
+      "bis_treffer_s": 0.2667,
+      "zurueck_s": 0.1917,
+      "huefte_vorlauf_s": 0.1333,
+      "schulter_vorlauf_s": 0.0833,
+      "spitzengeschw_koerpergroessen_pro_s": 3.029,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 41.7,
+      "schulter_drehung_grad": 67.5,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 2.533,
+      "bis_treffer_s": 0.275,
+      "zurueck_s": 0.2333,
+      "huefte_vorlauf_s": 0.0583,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 2.996,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 52.7,
+      "schulter_drehung_grad": 76.0,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 5.15,
+      "bis_treffer_s": 0.2833,
+      "zurueck_s": 0.275,
+      "huefte_vorlauf_s": 0.125,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 3.354,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 41.4,
+      "schulter_drehung_grad": 62.9,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 6.133,
+      "bis_treffer_s": 0.6667,
+      "zurueck_s": 0.4167,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 4.565,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 13.7,
+      "schulter_drehung_grad": 37.3,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 7.817,
+      "bis_treffer_s": 0.2167,
+      "zurueck_s": 0.3,
+      "huefte_vorlauf_s": 0.1167,
+      "schulter_vorlauf_s": 0.0917,
+      "spitzengeschw_koerpergroessen_pro_s": 3.525,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 31.7,
+      "schulter_drehung_grad": 57.6,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 8.4,
+      "bis_treffer_s": 0.25,
+      "zurueck_s": 0.1833,
+      "huefte_vorlauf_s": 0.0833,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 3.424,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 44.8,
+      "schulter_drehung_grad": 56.1,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 10.975,
+      "bis_treffer_s": 0.3417,
+      "zurueck_s": 0.1917,
+      "huefte_vorlauf_s": 0.1583,
+      "schulter_vorlauf_s": 0.0917,
+      "spitzengeschw_koerpergroessen_pro_s": 3.544,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 48.4,
+      "schulter_drehung_grad": 50.6,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 13.05,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.375,
+      "huefte_vorlauf_s": 0.0417,
+      "schulter_vorlauf_s": 0.0,
+      "spitzengeschw_koerpergroessen_pro_s": 3.123,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 50.1,
+      "schulter_drehung_grad": 90.8,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 13.617,
+      "bis_treffer_s": 0.375,
+      "zurueck_s": 0.2667,
+      "huefte_vorlauf_s": 0.1333,
+      "schulter_vorlauf_s": 0.1667,
+      "spitzengeschw_koerpergroessen_pro_s": 2.427,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 51.4,
+      "schulter_drehung_grad": 89.3,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 15.408,
+      "bis_treffer_s": 0.2667,
+      "zurueck_s": 0.2333,
+      "huefte_vorlauf_s": 0.05,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 4.177,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 49.9,
+      "schulter_drehung_grad": 78.6,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 17.833,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.2,
+      "huefte_vorlauf_s": 0.1,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 4.509,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 51.7,
+      "schulter_drehung_grad": 80.1,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 18.958,
+      "bis_treffer_s": 0.425,
+      "zurueck_s": 0.8167,
+      "huefte_vorlauf_s": 0.1417,
+      "schulter_vorlauf_s": 0.0833,
+      "spitzengeschw_koerpergroessen_pro_s": 4.989,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 47.8,
+      "schulter_drehung_grad": 70.6,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 21.5,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.2167,
+      "huefte_vorlauf_s": 0.1083,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 4.933,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 15.0,
+      "schulter_drehung_grad": 11.5,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 23.008,
+      "bis_treffer_s": 0.65,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.0333,
+      "schulter_vorlauf_s": 0.0,
+      "spitzengeschw_koerpergroessen_pro_s": 3.224,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 1.1,
+      "schulter_drehung_grad": 15.2,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 25.217,
+      "bis_treffer_s": 0.1417,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.0333,
+      "spitzengeschw_koerpergroessen_pro_s": 4.101,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 16.0,
+      "schulter_drehung_grad": 47.7,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 25.55,
+      "bis_treffer_s": 0.2167,
+      "zurueck_s": 0.2667,
+      "huefte_vorlauf_s": 0.0917,
+      "schulter_vorlauf_s": 0.025,
+      "spitzengeschw_koerpergroessen_pro_s": 3.942,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 36.1,
+      "schulter_drehung_grad": 53.2,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 27.475,
+      "bis_treffer_s": 0.225,
+      "zurueck_s": 0.25,
+      "huefte_vorlauf_s": 0.1,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 4.215,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 69.4,
+      "schulter_drehung_grad": 99.0,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 29.117,
+      "bis_treffer_s": 0.2833,
+      "zurueck_s": 0.2417,
+      "huefte_vorlauf_s": 0.15,
+      "schulter_vorlauf_s": 0.0833,
+      "spitzengeschw_koerpergroessen_pro_s": 4.501,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 45.4,
+      "schulter_drehung_grad": 59.2,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 31.15,
+      "bis_treffer_s": 0.3667,
+      "zurueck_s": 0.2083,
+      "huefte_vorlauf_s": 0.225,
+      "schulter_vorlauf_s": 0.0833,
+      "spitzengeschw_koerpergroessen_pro_s": 4.565,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 30.9,
+      "schulter_drehung_grad": 52.9,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 32.158,
+      "bis_treffer_s": 0.2083,
+      "zurueck_s": 0.1333,
+      "huefte_vorlauf_s": 0.05,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 4.085,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 7.2,
+      "schulter_drehung_grad": 35.7,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 32.75,
+      "bis_treffer_s": 0.1833,
+      "zurueck_s": 0.3417,
+      "huefte_vorlauf_s": 0.1333,
+      "schulter_vorlauf_s": 0.0417,
+      "spitzengeschw_koerpergroessen_pro_s": 2.95,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 52.6,
+      "schulter_drehung_grad": 77.1,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 35.042,
+      "bis_treffer_s": 0.2833,
+      "zurueck_s": 0.2083,
+      "huefte_vorlauf_s": 0.125,
+      "schulter_vorlauf_s": 0.1167,
+      "spitzengeschw_koerpergroessen_pro_s": 5.403,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 17.2,
+      "schulter_drehung_grad": 3.2,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 36.858,
+      "bis_treffer_s": 0.35,
+      "zurueck_s": 0.7083,
+      "huefte_vorlauf_s": 0.0,
+      "schulter_vorlauf_s": 0.0,
+      "spitzengeschw_koerpergroessen_pro_s": 2.251,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 30.3,
+      "schulter_drehung_grad": 54.0,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 38.7,
+      "bis_treffer_s": 0.2667,
+      "zurueck_s": 0.3583,
+      "huefte_vorlauf_s": 0.1,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 3.265,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 52.9,
+      "schulter_drehung_grad": 70.5,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 40.55,
+      "bis_treffer_s": 0.4083,
+      "zurueck_s": 0.175,
+      "huefte_vorlauf_s": 0.1167,
+      "schulter_vorlauf_s": 0.0667,
+      "spitzengeschw_koerpergroessen_pro_s": 4.178,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 43.8,
+      "schulter_drehung_grad": 74.6,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 42.791,
+      "bis_treffer_s": 0.2667,
+      "zurueck_s": 0.1667,
+      "huefte_vorlauf_s": 0.1,
+      "schulter_vorlauf_s": 0.075,
+      "spitzengeschw_koerpergroessen_pro_s": 4.094,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 7.0,
+      "schulter_drehung_grad": 38.0,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 44.025,
+      "bis_treffer_s": 0.2833,
+      "zurueck_s": 0.1083,
+      "huefte_vorlauf_s": 0.0,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 4.017,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 8.0,
+      "schulter_drehung_grad": 43.7,
+      "aufnahme": "14_01",
+      "seite": "Right",
+      "beginn_s": 44.475,
+      "bis_treffer_s": 0.225,
+      "zurueck_s": 0.225,
+      "huefte_vorlauf_s": 0.1833,
+      "schulter_vorlauf_s": 0.2667,
+      "spitzengeschw_koerpergroessen_pro_s": 3.719,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 21.8,
+      "schulter_drehung_grad": 42.2,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 2.067,
+      "bis_treffer_s": 0.15,
+      "zurueck_s": 0.225,
+      "huefte_vorlauf_s": 0.0833,
+      "schulter_vorlauf_s": 0.0167,
+      "spitzengeschw_koerpergroessen_pro_s": 3.044,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 49.4,
+      "schulter_drehung_grad": 68.2,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 6.092,
+      "bis_treffer_s": 0.1833,
+      "zurueck_s": 0.2,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.0083,
+      "spitzengeschw_koerpergroessen_pro_s": 3.963,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 9.2,
+      "schulter_drehung_grad": 38.1,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 13.108,
+      "bis_treffer_s": 0.1667,
+      "zurueck_s": 0.2583,
+      "huefte_vorlauf_s": 0.05,
+      "schulter_vorlauf_s": 0.0,
+      "spitzengeschw_koerpergroessen_pro_s": 3.329,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 24.9,
+      "schulter_drehung_grad": 61.8,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 16.392,
+      "bis_treffer_s": 0.1833,
+      "zurueck_s": 0.3333,
+      "huefte_vorlauf_s": 0.175,
+      "schulter_vorlauf_s": 0.0417,
+      "spitzengeschw_koerpergroessen_pro_s": 5.249,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 23.3,
+      "schulter_drehung_grad": 15.5,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 20.55,
+      "bis_treffer_s": 0.6417,
+      "zurueck_s": 0.2667,
+      "huefte_vorlauf_s": 0.2917,
+      "schulter_vorlauf_s": 0.2333,
+      "spitzengeschw_koerpergroessen_pro_s": 3.286,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 22.0,
+      "schulter_drehung_grad": 33.9,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 23.058,
+      "bis_treffer_s": 0.2083,
+      "zurueck_s": 0.3083,
+      "huefte_vorlauf_s": 0.0917,
+      "schulter_vorlauf_s": 0.0083,
+      "spitzengeschw_koerpergroessen_pro_s": 3.715,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 42.3,
+      "schulter_drehung_grad": 58.3,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 25.175,
+      "bis_treffer_s": 0.2917,
+      "zurueck_s": 0.2333,
+      "huefte_vorlauf_s": 0.0333,
+      "schulter_vorlauf_s": 0.025,
+      "spitzengeschw_koerpergroessen_pro_s": 4.454,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 25.9,
+      "schulter_drehung_grad": 39.9,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 29.025,
+      "bis_treffer_s": 0.175,
+      "zurueck_s": 0.2667,
+      "huefte_vorlauf_s": 0.05,
+      "schulter_vorlauf_s": 0.0083,
+      "spitzengeschw_koerpergroessen_pro_s": 3.748,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 43.4,
+      "schulter_drehung_grad": 50.2,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 31.05,
+      "bis_treffer_s": 0.4,
+      "zurueck_s": 0.2,
+      "huefte_vorlauf_s": 0.3583,
+      "schulter_vorlauf_s": 0.0,
+      "spitzengeschw_koerpergroessen_pro_s": 3.698,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 38.6,
+      "schulter_drehung_grad": 58.0,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 38.6,
+      "bis_treffer_s": 0.2667,
+      "zurueck_s": 0.2083,
+      "huefte_vorlauf_s": 0.125,
+      "schulter_vorlauf_s": 0.0167,
+      "spitzengeschw_koerpergroessen_pro_s": 3.755,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 11.1,
+      "schulter_drehung_grad": 19.8,
+      "aufnahme": "14_02",
+      "seite": "Left",
+      "beginn_s": 42.95,
+      "bis_treffer_s": 0.4667,
+      "zurueck_s": 0.1333,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.025,
+      "spitzengeschw_koerpergroessen_pro_s": 3.591,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 17.9,
+      "schulter_drehung_grad": 34.4,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 1.258,
+      "bis_treffer_s": 0.1583,
+      "zurueck_s": 0.1917,
+      "huefte_vorlauf_s": 0.0833,
+      "schulter_vorlauf_s": 0.0417,
+      "spitzengeschw_koerpergroessen_pro_s": 3.888,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 4.2,
+      "schulter_drehung_grad": 8.4,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 1.683,
+      "bis_treffer_s": 0.1417,
+      "zurueck_s": 0.8,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 3.238,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 29.8,
+      "schulter_drehung_grad": 47.7,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 5.492,
+      "bis_treffer_s": 0.4667,
+      "zurueck_s": 0.4,
+      "huefte_vorlauf_s": 0.0917,
+      "schulter_vorlauf_s": 0.0333,
+      "spitzengeschw_koerpergroessen_pro_s": 4.376,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 44.9,
+      "schulter_drehung_grad": 75.9,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 6.367,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.15,
+      "huefte_vorlauf_s": 0.0667,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 4.354,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 44.3,
+      "schulter_drehung_grad": 43.0,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 7.733,
+      "bis_treffer_s": 0.4417,
+      "zurueck_s": null,
+      "huefte_vorlauf_s": 0.1917,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 2.087,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 34.5,
+      "schulter_drehung_grad": 51.8,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 12.808,
+      "bis_treffer_s": 0.25,
+      "zurueck_s": 0.1167,
+      "huefte_vorlauf_s": 0.1,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 4.579,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 26.6,
+      "schulter_drehung_grad": 42.2,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 14.475,
+      "bis_treffer_s": 0.325,
+      "zurueck_s": 0.5167,
+      "huefte_vorlauf_s": 0.1083,
+      "schulter_vorlauf_s": 0.0917,
+      "spitzengeschw_koerpergroessen_pro_s": 3.432,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 0.7,
+      "schulter_drehung_grad": 21.8,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 16.15,
+      "bis_treffer_s": 0.2167,
+      "zurueck_s": 0.15,
+      "huefte_vorlauf_s": 0.0,
+      "schulter_vorlauf_s": 0.0833,
+      "spitzengeschw_koerpergroessen_pro_s": 3.329,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 15.5,
+      "schulter_drehung_grad": 16.2,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 18.017,
+      "bis_treffer_s": 0.3917,
+      "zurueck_s": 0.5417,
+      "huefte_vorlauf_s": 0.1333,
+      "schulter_vorlauf_s": 0.1167,
+      "spitzengeschw_koerpergroessen_pro_s": 2.769,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 23.5,
+      "schulter_drehung_grad": 47.6,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 20.75,
+      "bis_treffer_s": 0.25,
+      "zurueck_s": 0.1333,
+      "huefte_vorlauf_s": 0.0917,
+      "schulter_vorlauf_s": 0.0333,
+      "spitzengeschw_koerpergroessen_pro_s": 4.524,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 43.4,
+      "schulter_drehung_grad": 73.0,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 23.325,
+      "bis_treffer_s": 0.1833,
+      "zurueck_s": 0.2667,
+      "huefte_vorlauf_s": 0.05,
+      "schulter_vorlauf_s": 0.0417,
+      "spitzengeschw_koerpergroessen_pro_s": 5.221,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 6.9,
+      "schulter_drehung_grad": 20.0,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 25.058,
+      "bis_treffer_s": 0.2167,
+      "zurueck_s": 0.1167,
+      "huefte_vorlauf_s": 0.1333,
+      "schulter_vorlauf_s": 0.0833,
+      "spitzengeschw_koerpergroessen_pro_s": 3.656,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 12.4,
+      "schulter_drehung_grad": 38.8,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 28.017,
+      "bis_treffer_s": 0.1833,
+      "zurueck_s": 0.1833,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.0667,
+      "spitzengeschw_koerpergroessen_pro_s": 4.002,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 34.2,
+      "schulter_drehung_grad": 64.1,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 29.258,
+      "bis_treffer_s": 0.1917,
+      "zurueck_s": 0.25,
+      "huefte_vorlauf_s": 0.1167,
+      "schulter_vorlauf_s": 0.0583,
+      "spitzengeschw_koerpergroessen_pro_s": 4.458,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 19.6,
+      "schulter_drehung_grad": 38.1,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 30.933,
+      "bis_treffer_s": 0.2333,
+      "zurueck_s": 0.2333,
+      "huefte_vorlauf_s": 0.1,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 3.986,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 29.1,
+      "schulter_drehung_grad": 65.0,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 31.567,
+      "bis_treffer_s": 0.2167,
+      "zurueck_s": 0.2333,
+      "huefte_vorlauf_s": 0.25,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 4.041,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 1.8,
+      "schulter_drehung_grad": 10.6,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 36.492,
+      "bis_treffer_s": 0.5,
+      "zurueck_s": 0.4333,
+      "huefte_vorlauf_s": null,
+      "schulter_vorlauf_s": null,
+      "spitzengeschw_koerpergroessen_pro_s": 2.225,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 24.0,
+      "schulter_drehung_grad": 56.4,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 38.925,
+      "bis_treffer_s": 0.1833,
+      "zurueck_s": 0.3167,
+      "huefte_vorlauf_s": 0.0583,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 4.699,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 47.0,
+      "schulter_drehung_grad": 76.4,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 41.083,
+      "bis_treffer_s": 0.1833,
+      "zurueck_s": 0.25,
+      "huefte_vorlauf_s": 0.05,
+      "schulter_vorlauf_s": 0.05,
+      "spitzengeschw_koerpergroessen_pro_s": 5.128,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 25.0,
+      "schulter_drehung_grad": 52.0,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 42.95,
+      "bis_treffer_s": 0.2083,
+      "zurueck_s": 0.2583,
+      "huefte_vorlauf_s": 0.075,
+      "schulter_vorlauf_s": 0.0667,
+      "spitzengeschw_koerpergroessen_pro_s": 4.553,
+      "beschreibung": "Boxen"
+    },
+    {
+      "becken_drehung_grad": 28.0,
+      "schulter_drehung_grad": 60.8,
+      "aufnahme": "14_02",
+      "seite": "Right",
+      "beginn_s": 43.533,
+      "bis_treffer_s": 0.1917,
+      "zurueck_s": 0.2333,
+      "huefte_vorlauf_s": 0.0833,
+      "schulter_vorlauf_s": 0.025,
+      "spitzengeschw_koerpergroessen_pro_s": 3.866,
+      "beschreibung": "Boxen"
+    }
+  ]
+}

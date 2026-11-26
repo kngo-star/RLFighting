@@ -26,19 +26,28 @@ Assets/SelfDefenseRL/
     CombatSimulation.cs   Kampfmodell in reinem C# (Angreifer-KI, Griffe, Schaden, Flucht)
     DefenderAgent.cs      ML-Agents-Agent: Observations, Action Masking, Rewards, Statistik
     ArenaView.cs          Darstellung (Figuren, Posen, Farben, Griff-Linie, Text)
-    StatsHUD.cs           Live-Statistik im Game-Fenster (Taste H)
+    StatsHUD.cs           Dashboard im Game-Fenster (Taste H): Kennzahlen, Lernkurve, Rangliste, Heatmap, Techniken, Live-Kampf
+    SceneLook.cs          Optik: Licht/Schatten, Himmel, Matten-Boden, Fluchtradius (startet automatisch)
     HumanoidFigure.cs     menschliche Figur: Gelenke, Posen, Treffer-Physik, Schritte, Schadensfarben
     EpisodeCsvLogger.cs   CSV-Log jeder Episode für die Auswertung
+    Calibration.cs        kalibrierter Modus: Kraft, Trefferquoten, Dauer aus echten Daten (docs/KALIBRIERUNG.md)
+    CalibrationData.*.cs  automatisch erzeugte Messwerte (UFC, Motion Capture) – nicht von Hand ändern
+    SimValidation.cs      Prüfung gegen echte Fälle: Gegenwehr vs. Nichtstun
   Editor/
     SceneBuilder.cs       Menü "SelfDefenseRL" → baut die Szenen automatisch
+    ValidationMenu.cs     Menü "SelfDefenseRL → Validierung" → schreibt docs/VALIDIERUNG.md
 config/
   selfdefense_ppo.yaml          Basis-Training (alles zufällig gemischt)
+  selfdefense_ppo_kalibriert.yaml  wie oben, aber mit echten Daten kalibriert (calibrated: 1)
   selfdefense_curriculum.yaml   Curriculum: Gegner wird schrittweise grösser
   styles/style_*.yaml           ein Training pro Kampfstil (fairer Vergleich)
 scripts/make_style_configs.py   erzeugt die Stil-Configs neu
 analysis/analyze_episodes.py    Heatmaps & Tabellen aus der CSV
-tools/SimCheck.cs               Plausibilitätscheck des Modells ohne Unity
+tools/SimCheck.cs               Plausibilitätscheck des Modells ohne Unity (auch: validate, calibrated)
+tools/kalibrierung/             Skripte: UFC-Statistik und Motion Capture auswerten → CalibrationData.*.cs
 docs/MODELL.md                  alle Modellannahmen + Reward-Design
+docs/KALIBRIERUNG.md            welche Zahlen aus echten Daten kommen, mit Quellen
+docs/VALIDIERUNG.md             Ergebnis der Prüfung gegen echte Fälle (automatisch erzeugt)
 ```
 
 ## RL-Design in Kürze
@@ -109,6 +118,9 @@ mlagents-learn config/selfdefense_curriculum.yaml --run-id=curriculum_v1
 # Optional: ein eigener Agent pro Stil (15 Läufe, dauert lange)
 mlagents-learn config/styles/style_MMA.yaml --run-id=style_MMA
 
+# Mit echten Daten kalibriert (Kraft aus Studien, Trefferquoten aus UFC, Dauer aus Motion Capture)
+mlagents-learn config/selfdefense_ppo_kalibriert.yaml --run-id=alle_stile_kalibriert
+
 # Sensitivitätsanalyse: in der Config mass_scaling_floor: 0.6 setzen und neu trainieren/auswerten
 
 # Fortschritt ansehen
@@ -156,6 +168,15 @@ Die Figuren sind prozedural animiert (keine Motion-Capture-Animationen wie in EA
 
 Es gibt drei Stellen, an denen man Ergebnisse ablesen kann:
 
+**Dashboard (Taste H):** Tabs *Übersicht* (Kennzahlen, Lernkurve, Erfolg pro Szenario/Grösse, letzte Episoden),
+*Kampfstile* (Rangliste + wie stark jeder Stil von 1.0x zu 1.8x verliert), *Heatmap* (Stil × Szenario oder Stil × Grösse)
+und *Techniken* (Spaltenkopf anklicken = sortieren).
+Tab *RL live* zeigt die Begriffe aus den Kursfolien mit echten Werten der gewählten Arena: Agent-Umwelt-Schleife (a_t, s_t+1, r_t+1),
+das MDP (S, A mit Action Masking, P, R, γ), Reward-Zerlegung der Episode, Return G_t pro Schritt, Lernkurve des Ø Return,
+Exploration (Vielfalt der gewählten Techniken), Algorithmus/Modus (Training, Inference, Heuristik) und Erfolgsrate mit 95 %-Konfidenzintervall. Rechts das *Live-Panel* mit dem laufenden Kampf einer Arena
+(`<` `>` wechselt die Arena, „Kamera auf diese Arena“ zoomt hinein). Maus über Balken/Zellen zeigt Details.
+Über den Figuren: Lebensbalken. Auf dem Boden: Fluchtradius (Ring um den Angreifer, ausserhalb = Flucht gelungen).
+
 **1. Live in Unity (StatsHUD):** In jeder Szene oben links im Game-Fenster. Taste **H** blendet ein/aus.
 - *Übersicht*: Erfolgsrate pro Stil, pro Szenario und pro Grössenverhältnis
 - *Stil × Szenario*: Tabelle, welcher Stil in welcher Lage funktioniert
@@ -185,13 +206,36 @@ Die Antwort hat zwei Teile: *im Durchschnitt* (Rangliste) und *gegen sehr viel G
 Eine Technik ist „am besten“, wenn sie oft **entscheidend** ist *und* eine hohe **löst-Griff-Rate** hat.
 Immer mit der Baseline (ohne RL) vergleichen und die Modellannahmen in `docs/MODELL.md` mitdiskutieren.
 
+## Kalibrierung mit echten Daten
+
+Ein Teil der Modellzahlen lässt sich mit echten Daten belegen (Details und Quellen: `docs/KALIBRIERUNG.md`):
+
+- **Kraft:** Arme und Beine getrennt (Studie: Frauen ≈ 52 % Oberkörper-, 66 % Unterkörperkraft), Grösse über Masse^0.67
+- **Trefferquoten:** 8 722 UFC-Kämpfe, nach Ziel (Kopf 37 %, Körper 69 %, Beine 81 %) und Lage (Distanz 40 %, Clinch 70 %, Boden 69 %)
+- **Dauer der Techniken:** Motion Capture (gerader Schlag 0.24 s, Frontaltritt 0.53 s bis zum Treffer), kinetische Kette Becken → Schulter → Hand
+- **Prüfung:** Wie in der US-Opferbefragung (Kleck & Tark) muss Gegenwehr besser abschneiden als Nichtstun → `docs/VALIDIERUNG.md`
+
+**Echte Bewegungen (Motion Capture):** Gerade Schläge, Frontaltritt, Teep und Seitwärtstritt der kleineren Person
+kommen aus Aufnahmen einer Frau bzw. eines Karateka, die Schläge der grösseren Person aus Box-Aufnahmen (CMU-Datenbank).
+Übertragen wird über Knochenrichtungen auf das Skelett der Figur (`MocapLibrary.cs`, `HumanoidFigure.ApplyMocap`,
+Clips in `Resources/Mocap/clips.json`, erzeugt mit `tools/kalibrierung/mocap_clips.py`). Alle anderen Techniken
+(Ellbogen, Knie, Würfe, Befreiungen, Boden) laufen weiter über Schlüsselbilder. Knopf **„Mocap (M)“**: Vorschau aller
+Aufnahmen in Zeitlupe. Abschalten pro Figur: `HumanoidFigure → useMocap`.
+
+Umschalten: Config `calibrated: 1` oder im Dashboard der Knopf **„Daten: Annahmen / echt“**. Standard bleibt das alte
+Modell, damit bereits trainierte Modelle gültig bleiben. Daten neu auswerten: `python tools/kalibrierung/ufc_kalibrierung.py`
+und `python tools/kalibrierung/mocap_timing.py`.
+
 ## Modell ohne Unity testen
 
 ```bash
-mcs -out:simcheck.exe tools/SimCheck.cs Assets/SelfDefenseRL/Scripts/Enums.cs \
-    Assets/SelfDefenseRL/Scripts/TechniqueLibrary.cs Assets/SelfDefenseRL/Scripts/CombatSimulation.cs
+S=Assets/SelfDefenseRL/Scripts
+mcs -out:simcheck.exe tools/SimCheck.cs $S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs \
+    $S/Calibration.cs $S/CalibrationData.Ufc.cs $S/CalibrationData.Mocap.cs $S/SimValidation.cs
 mono simcheck.exe 1.5 flee
+mono simcheck.exe 1.5 flee - 0 x calibrated   # dasselbe mit dem kalibrierten Modell
 mono simcheck.exe 1.5 flee baseline.csv   # Baseline-CSV für analysis/analyze_episodes.py
+mono simcheck.exe validate                # Gegenwehr vs. Nichtstun → docs/VALIDIERUNG.md
 ```
 
 Zeigt die Erfolgsrate einfacher Baseline-Politiken. Nützlich nach jeder Änderung an den
@@ -209,3 +253,17 @@ Modellparametern (siehe `docs/MODELL.md`).
 `Packages/com.unity.ml-agents` ist eine Kopie von ML-Agents 4.0.0 (Release 23) mit einer Ein-Zeilen-Korrektur
 (`GetInstanceID()` → `GetHashCode()` in `Match3ActuatorComponent.cs`). Ab Unity 6.5 ist `GetInstanceID()` ein
 Kompilierfehler, ohne die Korrektur kompiliert das Projekt nicht. Python-Seite bleibt `mlagents==1.1.0` (gleiche Kommunikations-API 1.5.0).
+
+## Q-Learning ohne Unity (wertbasiert, wie FrozenLake im Unterricht)
+
+`tools/QLearning.cs` lernt pro Kampfstil eine Q-Tabelle (648 Zustände) in derselben Simulation und mit denselben Rewards wie der PPO-Agent in Unity. Exploration wahlweise epsilon-greedy, Softmax oder UCB.
+
+```bash
+S=Assets/SelfDefenseRL/Scripts
+mcs -out:qlearn.exe tools/QLearning.cs $S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs \
+    $S/Calibration.cs $S/CalibrationData.Ufc.cs $S/CalibrationData.Mocap.cs
+mono qlearn.exe                         # 20000 Episoden pro Stil, epsilon-greedy (ca. 1-2 Min.)
+mono qlearn.exe 20000 ucb               # oder softmax
+mono qlearn.exe 20000 epsilon kalibriert
+python3 analysis/plot_qlearning.py analysis/qlearning/epsilon   # lernkurve.png, vergleich.png
+```
