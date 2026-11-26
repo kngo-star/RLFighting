@@ -47,6 +47,7 @@ tools/SimCheck.cs               Plausibilitätscheck des Modells ohne Unity (auc
 tools/kalibrierung/             Skripte: UFC-Statistik und Motion Capture auswerten → CalibrationData.*.cs
 tools/QLearning.cs              Q-Learning ohne Unity, ausführliche Version (3 Seeds, Rangliste, Sensitivität)
 tools/QLearningEinfach.cs       Q-Learning ohne Unity, einfache Lernversion (epsilon-greedy, Softmax, UCB)
+tools/Kursplaner.cs             Business-Anwendung: Selbstschutz-Kurs pro Berufsgruppe (nutzt QLearningEinfach.cs)
 analysis/plot_training.py       Lernkurve, Rangliste, Varianten aus den Q-Learning-Läufen
 analysis/plot_qlearning.py      Grafiken zu QLearningEinfach.cs
 docs/MODELL.md                  alle Modellannahmen + Reward-Design
@@ -287,4 +288,19 @@ mono qlearn_einfach.exe                 # 20000 Episoden pro Stil, epsilon-greed
 mono qlearn_einfach.exe 20000 ucb               # oder softmax
 mono qlearn_einfach.exe 20000 epsilon kalibriert
 python3 analysis/plot_qlearning.py analysis/qlearning/epsilon   # lernkurve.png, vergleich.png
+```
+
+## Business-Anwendung: Kursplaner
+
+Ein Arbeitgeber (Pflege, ÖV, Security, Detailhandel) hat nur wenig Kurszeit für Selbstschutz. `tools/Kursplaner.cs` stellt pro Berufsgruppe
+Schritt für Schritt die Techniken zusammen, mit denen der RL-Agent in den Notlagen dieser Berufsgruppe am häufigsten entkommt.
+Augen stechen, Beissen und Kopfstoss sind ausgeschlossen (Verhältnismässigkeit). Ergebnisse: `analysis/kursplan/`.
+
+```bash
+S=Assets/SelfDefenseRL/Scripts
+mcs -main:Kursplaner -out:kursplaner.exe tools/Kursplaner.cs tools/QLearningEinfach.cs $S/Enums.cs $S/TechniqueLibrary.cs \
+    $S/CombatSimulation.cs $S/Calibration.cs $S/CalibrationData.Ufc.cs $S/CalibrationData.Mocap.cs
+mono kursplaner.exe                    # alle Berufsgruppen, 5 Techniken (ca. 20-30 Min.)
+mono kursplaner.exe Pflege 3           # eine Berufsgruppe, 3 Techniken
+mono kursplaner.exe alle 5 FaceStrike  # Sensitivität: ohne Schlag ins Gesicht
 ```
