@@ -1,0 +1,57 @@
+# RLFighting in Python (Gymnasium + Stable-Baselines3)
+
+Die gleiche Kampfsimulation wie in Unity, als Gymnasium-Umgebung. Hier entstehen die Ergebnisse,
+Unity zeigt sie als Demo. So wie in der Coding-Session (Woche 10): `reset()`, `step()`, `terminated`, `truncated`.
+
+## Installation
+
+```bash
+cd ~/RLFighting/python
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+## Was wo liegt
+
+| Datei | Inhalt | Kurs |
+|---|---|---|
+| `selfdefense/techniques.py` | 6 Notlagen, 15 Stile, 28 Techniken (Modellannahmen) | – |
+| `selfdefense/simulation.py` | die Umgebung: Kampfmodell mit skriptgesteuertem Angreifer | MDP (Woche 6) |
+| `selfdefense/calibration.py` | Zahlen aus echten Daten (Kraftstudien, UFC, Motion Capture) | – |
+| `selfdefense/env.py` | Gymnasium-Umgebung: Beobachtung, Aktion, Reward, Action Masking | Woche 1, 6, 10 |
+| `qlearning.py` | tabellarisches Q-Learning, epsilon-greedy / Softmax / UCB | Woche 6, 7, 11 |
+| `train.py` | PPO (MaskablePPO) und DQN mit Stable-Baselines3 | Woche 9, 11 |
+| `selfdefense/masked_dqn.py` | DQN mit Action Masking und Double-DQN-Ziel | Woche 9 |
+| `vergleich.py` | Grafiken: Zufall vs. Q-Learning vs. DQN vs. PPO | Woche 7 |
+| `kursplaner.py` | Business-Anwendung: Selbstschutz-Kurs pro Berufsgruppe | Business Case |
+
+## Befehle
+
+```bash
+python qlearning.py --style KravMaga                 # Q-Learning für einen Stil (ca. 1 Min.)
+python qlearning.py --style alle                     # alle 15 Stile
+python qlearning.py --style Karate --explore ucb     # Exploration: epsilon | softmax | ucb
+python train.py --algo ppo --style KravMaga          # PPO (ca. 2-3 Min.)
+python train.py --algo dqn --style KravMaga          # DQN
+python train.py --algo ppo --style alle              # alle Stile (ca. 30-40 Min.)
+python vergleich.py                                  # Grafiken in results/
+python kursplaner.py --ohne FaceStrike               # Kursplan pro Berufsgruppe
+tensorboard --logdir results/tensorboard             # Lernkurve live (optional)
+```
+
+Alle Skripte haben `--calibrated` für das Modell mit echten Daten und `--help` für alle Optionen.
+
+## Die Umgebung in Kürze
+
+- **Episode:** startet in einer Notlage (Handgelenk, Wand, Umklammerung, Würgen, Boden, Ecke). Endet mit
+  Flucht (≥ 3 m frei) oder Niederlage (`terminated`) oder nach 30 s (`truncated`).
+- **Aktion:** eine von 28 Techniken. Die Bewegung macht eine feste Regel (weg vom Angreifer).
+  Ein Schritt dauert, bis die Technik fertig ist.
+- **Beobachtung:** 59 Zahlen (Szenario, Griff, eigener Zustand, Angreifer, Abstand, Wand, Zeit, Maske).
+- **Action Masking:** Ein Stil ist eine Teilmenge der Techniken. `env.action_masks()` sagt, was erlaubt ist.
+- **Reward:** Flucht +1, Griff gelöst +0.2, Angreifer kampfunfähig +0.3, zu Boden +0.1, Position verbessert +0.1,
+  Position verschlechtert −0.3, Schaden −0.5 pro Einheit, verloren −1, pro Entscheidung −0.001.
+
+Die Simulation ist eine 1:1-Übersetzung von `Assets/SelfDefenseRL/Scripts/CombatSimulation.cs`. Mit derselben
+Zufallsstrategie liegen die Fluchtquoten von Python und C# für alle 90 Kombinationen aus Stil und Notlage innerhalb
+weniger Prozentpunkte. Wer am Modell etwas ändert, muss es an beiden Orten ändern.
