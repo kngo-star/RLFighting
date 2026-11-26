@@ -32,6 +32,13 @@ namespace SelfDefenseRL
             /// <summary>true = jeder Stil darf zusätzlich beissen, Augen stechen, in die Hoden treten, Kopfstoss.</summary>
             public bool DirtyTricksForAll = false;
             public float WallDriveSpeed = 0.6f; // m/s, mit der der Angreifer im Clinch zur Wand drückt
+            /// <summary>
+            /// true = Zahlen aus echten Daten (Kraft aus Studien, Trefferquoten aus UFC, Dauer aus Motion Capture).
+            /// false = ursprüngliches Modell (ältere trainierte Modelle bleiben damit gültig). Siehe Calibration.cs.
+            /// </summary>
+            public bool Calibrated = false;
+            /// <summary>Nur kalibriert: 1 = typischer Körperbau-Unterschied Frau/Mann, 0 = nur Grössenunterschied.</summary>
+            public float StrengthComposition = 1f;
         }
 
         public Settings S = new Settings();
@@ -40,7 +47,14 @@ namespace SelfDefenseRL
         public Scenario Scenario { get; private set; }
         public Style Style { get; private set; }
         public float MassRatio { get; private set; }     // Angreifer / Verteidigerin (>= 1)
-        public float StrengthRatio { get; private set; } // Angreifer / Verteidigerin (>= 1)
+        public float StrengthRatio { get; private set; } // Angreifer / Verteidigerin (>= 1); kalibriert = Oberkörper
+        public float StrengthUpper { get; private set; } // Oberkörper (Arme, Griffe, Schläge)
+        public float StrengthLower { get; private set; } // Beine und Hüfte (Tritte, Gewicht senken, Brücke)
+
+        /// <summary>Kraftverhältnis für eine Körperregion. Im alten Modus überall gleich.</summary>
+        public float StrengthFor(BodyRegion r) =>
+            r == BodyRegion.Upper ? StrengthUpper : r == BodyRegion.Lower ? StrengthLower
+            : (float)Math.Sqrt(StrengthUpper * StrengthLower);
         public float Time { get; private set; }
 
         // ------------------------------------------------------------------ Verteidigerin
@@ -79,6 +93,12 @@ namespace SelfDefenseRL
         public int[] TechniqueWallTurns = new int[TechniqueLibrary.Count];  // wie oft sie die Position an der Wand gedreht hat
 
         // Auswertung pro Episode
+        // Für die Darstellung: Treffer nur zeigen, wenn wirklich getroffen wurde
+        public float PendingHitRoll = 1f;      // Zufallszahl für den Treffer der laufenden Technik (beim Start gezogen)
+        public bool LastDefWasAttack;           // letzte ausgewertete Technik war ein Angriff (Schlag/Tritt/Wurf)
+        public bool LastDefHit;                 // ... und hat getroffen
+        public bool LastAttackerStrikeHit;      // letzter Schlag des Angreifers hat getroffen
+
         public int DecisiveTechnique;      // letzte wirksame Technik vor der Flucht (0 = nur Bewegung)
         public float DamageTakenTotal;
         public int TimesGrabbed;
@@ -148,7 +168,17 @@ namespace SelfDefenseRL
             Scenario = scenario;
             Style = style;
             MassRatio = Math.Max(1f, massRatio);
-            StrengthRatio = Math.Max(1f, strengthRatio);
+            if (S.Calibrated)
+            {
+                StrengthUpper = Calibration.StrengthRatio(MassRatio, BodyRegion.Upper, S.StrengthComposition);
+                StrengthLower = Calibration.StrengthRatio(MassRatio, BodyRegion.Lower, S.StrengthComposition);
+                StrengthRatio = StrengthUpper;
+            }
+            else
+            {
+                StrengthRatio = Math.Max(1f, strengthRatio);
+                StrengthUpper = StrengthLower = StrengthRatio;
+            }
             Time = 0f;
             Done = false;
             Success = false;
@@ -171,6 +201,7 @@ namespace SelfDefenseRL
             AttStun = 0f; AttBalance = 1f; AttDown = 0f; AttDamage = 0f; AttIncapacitated = false;
             attDecisionTimer = R(0.3f, 0.7f);
             LastAttackerStrikeTime = -10f; LastDefTechnique = 0; LastDefTechniqueTime = -10f;
+            PendingHitRoll = 1f; LastDefWasAttack = false; LastDefHit = false; LastAttackerStrikeHit = false;
 
             float h = S.ArenaHalfSize;
             float jx = R(-1f, 1f), jz = R(-1f, 1f);
@@ -280,9 +311,10 @@ namespace SelfDefenseRL
             {
                 var t = TechniqueLibrary.All[technique];
                 DefTechnique = technique;
-                DefBusy = Math.Max(0.05f, t.Duration);
+                DefBusy = DurationOf(technique);
                 DefStamina = Clamp01(DefStamina - t.StaminaCost);
                 TechniqueUses[technique]++;
+                PendingHitRoll = R(); // Treffer wird schon jetzt ausgelost, damit die Darstellung ihn vorhersehen kann
                 if (t.IsGuard) DefGuard = t.Duration + 0.3f;
             }
 
@@ -290,6 +322,39 @@ namespace SelfDefenseRL
         }
 
         MoveAction pendingMove = MoveAction.Stay;
+
+        /// <summary>Dauer einer Technik bis zur Wirkung (kalibriert: aus Motion Capture, sonst Modellannahme).</summary>
+        public float DurationOf(int index)
+        {
+            var t = TechniqueLibrary.All[index];
+            return Math.Max(0.05f, S.Calibrated ? Calibration.Duration(t) : t.Duration);
+        }
+
+        /// <summary>Basis-Trefferquote einer Technik in der aktuellen Lage (kalibriert: aus UFC-Daten).</summary>
+        public float BaseAccuracy(Technique t) =>
+            S.Calibrated ? Calibration.Accuracy(t, CurrentContext(), MassRatio) : t.Accuracy;
+
+        /// <summary>
+        /// Für die Darstellung: trifft die laufende Technik voraussichtlich? (gleiche Rechnung wie bei der Auswertung,
+        /// mit dem schon gezogenen Zufallswert). So kann der Angreifer bei einem Fehlschlag rechtzeitig ausweichen.
+        /// </summary>
+        public bool PredictDefenderHit()
+        {
+            if (DefTechnique <= 0) return false;
+            var t = TechniqueLibrary.All[DefTechnique];
+            if (!(t.Damage > 0f || t.Balance > 0f)) return true;
+            float eff = 0.5f + 0.5f * DefStamina;
+            bool stunned = AttStun > 0f || AttDown > 0f;
+            float acc = BaseAccuracy(t) * eff * (stunned ? 1.3f : 1f);
+            return PendingHitRoll < Math.Min(0.95f, acc);
+        }
+
+        public bool IsAttackTechnique(int index)
+        {
+            if (index <= 0 || index >= TechniqueLibrary.Count) return false;
+            var t = TechniqueLibrary.All[index];
+            return t.Damage > 0f || t.Balance > 0f;
+        }
 
         // ================================================================== Simulationsschritt
         public void Tick(float dt)
@@ -363,6 +428,7 @@ namespace SelfDefenseRL
         {
             var t = TechniqueLibrary.All[index];
             var ctx = CurrentContext();
+            LastDefWasAttack = false; LastDefHit = false;
             if ((t.Contexts & ctx) == 0) return; // Lage hat sich geändert → verpufft
 
             float eff = 0.5f + 0.5f * DefStamina;
@@ -377,8 +443,10 @@ namespace SelfDefenseRL
             bool hit = true;
             if (isAttack)
             {
-                float acc = t.Accuracy * eff * (stunned ? 1.3f : 1f);
-                hit = R() < Math.Min(0.95f, acc);
+                float acc = BaseAccuracy(t) * eff * (stunned ? 1.3f : 1f);
+                hit = PendingHitRoll < Math.Min(0.95f, acc);
+                LastDefWasAttack = true;
+                LastDefHit = hit;
                 if (hit)
                 {
                     TechniqueHits[index]++;
@@ -421,7 +489,7 @@ namespace SelfDefenseRL
             if (hit && t.GripBreak > 0f && Grip != GripType.None)
             {
                 float chance = t.GripBreak
-                               * (float)Math.Pow(1.0 / StrengthRatio, Math.Max(t.StrengthScaling, S.StrengthScalingFloor))
+                               * (float)Math.Pow(1.0 / StrengthFor(t.Region), Math.Max(t.StrengthScaling, S.StrengthScalingFloor))
                                * (1.5f - GripStrength) * eff * (stunned ? 1.8f : 1f);
                 if (R() < Math.Min(0.95f, chance)) ReleaseGrip();
             }
@@ -429,7 +497,7 @@ namespace SelfDefenseRL
             // Unterhaken: Position drehen, danach steht der Angreifer an der Wand
             if (t.TurnsOffWall && (Grip == GripType.FrontPin || Grip == GripType.Choke))
             {
-                float chance = t.Accuracy * (float)Math.Pow(1.0 / StrengthRatio, 0.5) * eff * (1.3f - 0.5f * GripStrength);
+                float chance = t.Accuracy * (float)Math.Pow(1.0 / StrengthFor(BodyRegion.Whole), 0.5) * eff * (1.3f - 0.5f * GripStrength);
                 if (R() < Math.Min(0.9f, chance)) TurnOffWall(index);
             }
 
@@ -523,7 +591,7 @@ namespace SelfDefenseRL
             // Würgen = kontinuierlicher Schaden
             if (Grip == GripType.Choke)
             {
-                float c = S.ChokeDamagePerSecond * (float)Math.Sqrt(StrengthRatio) * GripStrength * dt;
+                float c = S.ChokeDamagePerSecond * (float)Math.Sqrt(StrengthFor(BodyRegion.Upper)) * GripStrength * dt;
                 Hurt(c);
                 DefPartDamage[0] = Clamp01(DefPartDamage[0] + c * 1.5f); // Hals/Kopf
             }
@@ -545,9 +613,13 @@ namespace SelfDefenseRL
             AttackerDecide();
         }
 
+        /// <summary>Takedown-Wahrscheinlichkeit pro Entscheidung im Clinch (kalibriert: Versuchsrate × UFC-Erfolgsquote).</summary>
+        float TakedownChance => S.Calibrated ? Calibration.TakedownChance(MassRatio) : S.TakedownChance;
+
         void AttackerDecide()
         {
             float r = R();
+            float td = TakedownChance;
             switch (Grip)
             {
                 case GripType.Mount:
@@ -556,10 +628,10 @@ namespace SelfDefenseRL
                     break;
                 case GripType.Choke:
                     GripStrength = Math.Min(1f, GripStrength + 0.08f);
-                    if (r < 0.1f) Takedown();
+                    if (r < (S.Calibrated ? td * (0.1f / 0.12f) : 0.1f)) Takedown();
                     break;
                 case GripType.BearHug:
-                    if (r < S.TakedownChance * 1.3f) Takedown();
+                    if (r < td * 1.3f) Takedown();
                     else GripStrength = Math.Min(1f, GripStrength + 0.08f);
                     break;
                 case GripType.Wrist:
@@ -567,7 +639,7 @@ namespace SelfDefenseRL
                     else if (r < 0.65f) AttackerStrike(1f, 0f);
                     break;
                 case GripType.FrontPin:
-                    if (r < S.TakedownChance) Takedown();
+                    if (r < td) Takedown();
                     else if (r < 0.6f) AttackerStrike(1f, 0.05f);
                     break;
                 default: // frei
@@ -620,9 +692,13 @@ namespace SelfDefenseRL
             float exposure = DefBusy > 0f ? TechniqueLibrary.All[DefTechnique].Exposure : 0f;
             float guard = DefGuard > 0f ? 0.25f : 0f;
             LastAttackerStrikeTime = Time;
-            float hitChance = S.AttackerBaseHitChance + hitBonus + exposure - guard;
+            LastAttackerStrikeHit = false;
+            float baseChance = S.Calibrated ? Calibration.AttackerHitChance(Grip, DefGrounded, MassRatio)
+                                            : S.AttackerBaseHitChance + hitBonus;
+            float hitChance = baseChance + exposure - guard;
             if (R() >= hitChance) return;
-            float dmg = S.AttackerStrikeDamage * damageMult * (float)Math.Sqrt(StrengthRatio)
+            LastAttackerStrikeHit = true;
+            float dmg = S.AttackerStrikeDamage * damageMult * (float)Math.Sqrt(StrengthFor(BodyRegion.Upper))
                         * (1f - 0.5f * AttDamage) * (DefGuard > 0f ? 0.4f : 1f) * R(0.7f, 1.3f);
             Hurt(dmg);
             // Deckung: Schlag landet auf den Armen statt am Kopf
@@ -658,7 +734,7 @@ namespace SelfDefenseRL
             // Zur Wand drücken (nur stehend, Clinch oder Würgen)
             if (!DefGrounded && (Grip == GripType.FrontPin || Grip == GripType.Choke))
             {
-                float drive = S.WallDriveSpeed * (float)Math.Sqrt(StrengthRatio) * GripStrength * dt;
+                float drive = S.WallDriveSpeed * (float)Math.Sqrt(StrengthFor(BodyRegion.Whole)) * GripStrength * dt;
                 DX -= gripDirX * drive;
                 DZ -= gripDirZ * drive;
             }

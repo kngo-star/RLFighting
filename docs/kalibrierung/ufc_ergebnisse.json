@@ -1,0 +1,151 @@
+{
+  "quelle": "ufcstats.com via github.com/Greco1899/scrape_ufc_stats",
+  "erstellt": "2026-11-26",
+  "zeitraum": [
+    "2001-09-28",
+    "2026-11-21"
+  ],
+  "kaempfe": 8722,
+  "runden": 20761,
+  "signifikante_schlaege": {
+    "quote": 0.4489,
+    "ci95": [
+      0.4481,
+      0.4497
+    ],
+    "treffer": 661576,
+    "versuche": 1473772
+  },
+  "ziel": {
+    "kopf": {
+      "quote": 0.3652,
+      "ci95": [
+        0.3643,
+        0.366
+      ],
+      "treffer": 417261,
+      "versuche": 1142672
+    },
+    "koerper": {
+      "quote": 0.6924,
+      "ci95": [
+        0.6904,
+        0.6944
+      ],
+      "treffer": 136715,
+      "versuche": 197447
+    },
+    "beine": {
+      "quote": 0.8051,
+      "ci95": [
+        0.8029,
+        0.8072
+      ],
+      "treffer": 107600,
+      "versuche": 133653
+    }
+  },
+  "lage": {
+    "distanz": {
+      "quote": 0.3998,
+      "ci95": [
+        0.3989,
+        0.4007
+      ],
+      "treffer": 491452,
+      "versuche": 1229243
+    },
+    "clinch": {
+      "quote": 0.6993,
+      "ci95": [
+        0.6968,
+        0.7019
+      ],
+      "treffer": 86373,
+      "versuche": 123508
+    },
+    "boden": {
+      "quote": 0.692,
+      "ci95": [
+        0.6894,
+        0.6946
+      ],
+      "treffer": 83751,
+      "versuche": 121021
+    }
+  },
+  "takedown": {
+    "quote": 0.3727,
+    "ci95": [
+      0.3685,
+      0.3769
+    ],
+    "treffer": 18687,
+    "versuche": 50141
+  },
+  "streuung_personen": {
+    "n_personen": 1637,
+    "quantile": {
+      "p10": 0.3465,
+      "p25": 0.3996,
+      "p50": 0.4504,
+      "p75": 0.5009,
+      "p90": 0.5457
+    }
+  },
+  "koerperbau": {
+    "groesse_gewicht_exponent": 0.1915,
+    "n": 4048,
+    "reichweite_durch_groesse_median": 1.0267
+  },
+  "reichweite_distanz": {
+    "name": "logit(Trefferquote Distanz) = a + b · (100·ln(Reichweite/Reichweite Gegner))",
+    "a": -0.40068,
+    "b": -0.001575,
+    "se": 0.00014,
+    "ci95": [
+      -0.00185,
+      -0.0013
+    ],
+    "p": 3.531366103970216e-29,
+    "n_zeilen": 15407,
+    "effekt_bei_10_prozent_pp": -0.378,
+    "verwendet": false
+  },
+  "groesse_takedown": {
+    "name": "logit(Takedown-Quote) = a + b · (100·ln(Grösse/Grösse Gegner))",
+    "a": -0.52036,
+    "b": -0.000377,
+    "se": 0.002004,
+    "ci95": [
+      -0.004305,
+      0.003552
+    ],
+    "p": 0.8509173096614122,
+    "n_zeilen": 11155,
+    "effekt_bei_10_prozent_pp": -0.088,
+    "verwendet": false
+  },
+  "open_weight": {
+    "hinweis": "Gewicht = zuletzt gemeldetes Kampfgewicht der Person, nicht am Kampftag gemessen",
+    "kaempfe": 86,
+    "leichtere_gewinnt": {
+      "quote": 0.4767,
+      "ci95": [
+        0.3745,
+        0.581
+      ],
+      "treffer": 41,
+      "versuche": 86
+    },
+    "leichtere_gewinnt_ab_20_prozent": {
+      "quote": 0.5484,
+      "ci95": [
+        0.3777,
+        0.7084
+      ],
+      "treffer": 17,
+      "versuche": 31
+    }
+  }
+}

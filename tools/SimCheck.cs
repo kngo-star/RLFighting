@@ -1,7 +1,9 @@
 // Schneller Plausibilitäts-Check des Kampfmodells OHNE Unity (läuft mit Mono/.NET).
 //   mcs -out:simcheck.exe tools/SimCheck.cs Assets/SelfDefenseRL/Scripts/Enums.cs \
 //       Assets/SelfDefenseRL/Scripts/TechniqueLibrary.cs Assets/SelfDefenseRL/Scripts/CombatSimulation.cs
-//   mono simcheck.exe [massRatio] [random|flee] [baseline.csv|-] [massScalingFloor] [dirty]
+//   mono simcheck.exe [massRatio] [random|flee] [baseline.csv|-] [massScalingFloor] [dirty] [calibrated]
+//   mono simcheck.exe validate [episoden]      → Gegenwehr vs. Nichtstun (altes + kalibriertes Modell), schreibt docs/VALIDIERUNG.md
+//   (dafür zusätzlich Calibration.cs, CalibrationData.*.cs und SimValidation.cs mitkompilieren)
 //   Mit CSV-Pfad: schreibt Baseline-Episoden (alle Grössen 1.0–1.8) im selben Format wie Unity → analysis/analyze_episodes.py
 // Gibt die Erfolgsrate einer einfachen Politik pro Szenario x Stil aus:
 //   random = zufällige erlaubte Technik
@@ -14,19 +16,31 @@ public static class SimCheck
 {
     public static void Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "validate")
+        {
+            int n = args.Length > 1 ? int.Parse(args[1]) : 200;
+            var legacy = SimValidation.Run(false, n);
+            var calibrated = SimValidation.Run(true, n);
+            string report = SimValidation.Report(legacy, calibrated, n);
+            Console.WriteLine(report);
+            System.IO.File.WriteAllText(args.Length > 2 ? args[2] : "docs/VALIDIERUNG.md", report);
+            return;
+        }
+        bool calibratedMode = Array.IndexOf(args, "calibrated") >= 0;
         float mass = args.Length > 0 ? float.Parse(args[0], System.Globalization.CultureInfo.InvariantCulture) : 1.5f;
         float strength = (float)Math.Pow(mass, 1.3) * 1.1f;
         int episodes = 1000;
         bool dirty = args.Length > 4 && args[4] == "dirty";
         float floor = args.Length > 3 ? float.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : 0f;
-        if (args.Length > 2 && args[2] != "-") { WriteCsv(args[2], args.Length > 1 && args[1] == "flee", floor, dirty); return; }
+        if (args.Length > 2 && args[2] != "-") { WriteCsv(args[2], args.Length > 1 && args[1] == "flee", floor, dirty, Array.IndexOf(args, "calibrated") >= 0); return; }
         bool flee = args.Length > 1 && args[1] == "flee";
         var rng = new Random(1);
         var sim = new CombatSimulation(42);
         sim.S.MassScalingFloor = floor; sim.S.StrengthScalingFloor = floor;
+        sim.S.Calibrated = calibratedMode;
         const float dt = 0.02f;
 
-        Console.WriteLine($"Politik={(flee ? "flee" : "random")}, massRatio={mass:0.00}, strengthRatio={strength:0.00}, {episodes} Episoden je Zelle\n");
+        Console.WriteLine($"Politik={(flee ? "flee" : "random")}, massRatio={mass:0.00}, strengthRatio={strength:0.00}, {episodes} Episoden je Zelle, Modell={(calibratedMode ? "kalibriert" : "alt")}\n");
         Console.Write("{0,-16}", "Szenario");
         for (int st = 0; st < EnumCounts.Styles; st++) Console.Write("{0,11}", ((Style)st).ToString());
         Console.WriteLine();
@@ -75,16 +89,17 @@ public static class SimCheck
         return choice;
     }
 
-    static void WriteCsv(string path, bool flee, float floor, bool dirty)
+    static void WriteCsv(string path, bool flee, float floor, bool dirty, bool calibrated)
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var rng = new Random(7); var sim = new CombatSimulation(11);
         sim.S.MassScalingFloor = floor; sim.S.StrengthScalingFloor = floor; sim.S.DirtyTricksForAll = dirty;
+        sim.S.Calibrated = calibrated;
         var sb = new System.Text.StringBuilder();
         sb.Append("scenario,style,mass_ratio,strength_ratio,success,end_reason,time,health_left,attacker_damage,damage_taken,times_grabbed,takedowns,time_pinned_wall,first_release_time,decisive_technique,dirty_tricks");
         foreach (var pre in new[] { "uses_", "hits_", "releases_", "knockdowns_", "wallturns_" })
             for (int i = 1; i < TechniqueLibrary.Count; i++) sb.Append(',').Append(pre).Append(TechniqueLibrary.All[i].Name);
-        sb.Append('\n');
+        sb.Append(",calibrated\n");
         float[] masses = { 1.0f, 1.2f, 1.4f, 1.6f, 1.8f };
         foreach (var m in masses)
             for (int sc = 0; sc < EnumCounts.Scenarios; sc++)
@@ -100,7 +115,7 @@ public static class SimCheck
                             for (int k = 0; k < 5 && !sim.Done; k++) sim.Tick(0.02f);
                         }
                         sb.Append(sim.Scenario).Append(',').Append(sim.Style).Append(',')
-                          .Append(m.ToString("0.###", inv)).Append(',').Append(str.ToString("0.###", inv)).Append(',')
+                          .Append(m.ToString("0.###", inv)).Append(',').Append(sim.StrengthRatio.ToString("0.###", inv)).Append(',')
                           .Append(sim.Success ? 1 : 0).Append(',').Append(sim.EndReason).Append(',')
                           .Append(sim.Time.ToString("0.##", inv)).Append(',').Append(Math.Max(0f, sim.DefHealth).ToString("0.###", inv)).Append(',')
                           .Append(sim.AttDamage.ToString("0.###", inv)).Append(',').Append(sim.DamageTakenTotal.ToString("0.###", inv)).Append(',')
@@ -109,7 +124,7 @@ public static class SimCheck
                           .Append(sim.Success ? TechniqueLibrary.All[sim.DecisiveTechnique].Name : "").Append(',').Append(sim.S.DirtyTricksForAll ? 1 : 0);
                         foreach (var arr in new[] { sim.TechniqueUses, sim.TechniqueHits, sim.TechniqueReleases, sim.TechniqueKnockdowns, sim.TechniqueWallTurns })
                             for (int i = 1; i < TechniqueLibrary.Count; i++) sb.Append(',').Append(arr[i]);
-                        sb.Append('\n');
+                        sb.Append(',').Append(calibrated ? 1 : 0).Append('\n');
                     }
         System.IO.File.WriteAllText(path, sb.ToString());
         Console.WriteLine("geschrieben: " + path);

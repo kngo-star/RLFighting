@@ -21,10 +21,27 @@ namespace SelfDefenseRL
                 if (path == null)
                 {
                     path = Path.Combine(Application.persistentDataPath, "selfdefense_episodes.csv");
+                    MoveOldFormat(path);
                     Debug.Log($"[SelfDefenseRL] Episoden-Log: {path}");
                 }
                 return path;
             }
+        }
+
+        /// <summary>Alte Datei ohne Spalte "calibrated" umbenennen, damit die Spalten nicht durcheinandergeraten.</summary>
+        static void MoveOldFormat(string p)
+        {
+            try
+            {
+                if (!File.Exists(p)) return;
+                string header;
+                using (var r = new StreamReader(p)) header = r.ReadLine() ?? "";
+                if (header.EndsWith(",calibrated")) return;
+                string old = Path.Combine(Path.GetDirectoryName(p), $"selfdefense_episodes_alt_{System.DateTime.Now:yyyyMMdd_HHmmss}.csv");
+                File.Move(p, old);
+                Debug.Log($"[SelfDefenseRL] Altes Episoden-Log (ohne Spalte calibrated) umbenannt: {old}");
+            }
+            catch (System.Exception e) { Debug.LogWarning("[SelfDefenseRL] Episoden-Log prüfen: " + e.Message); }
         }
 
         public static void Log(CombatSimulation sim)
@@ -42,7 +59,7 @@ namespace SelfDefenseRL
                     for (int i = 1; i < TechniqueLibrary.Count; i++) sb.Append(",releases_").Append(TechniqueLibrary.All[i].Name);
                     for (int i = 1; i < TechniqueLibrary.Count; i++) sb.Append(",knockdowns_").Append(TechniqueLibrary.All[i].Name);
                     for (int i = 1; i < TechniqueLibrary.Count; i++) sb.Append(",wallturns_").Append(TechniqueLibrary.All[i].Name);
-                    sb.Append('\n');
+                    sb.Append(",calibrated\n"); // 1 = kalibriertes Modell (docs/KALIBRIERUNG.md)
                 }
                 sb.Append(sim.Scenario).Append(',')
                   .Append(sim.Style).Append(',')
@@ -65,7 +82,7 @@ namespace SelfDefenseRL
                 for (int i = 1; i < TechniqueLibrary.Count; i++) sb.Append(',').Append(sim.TechniqueReleases[i]);
                 for (int i = 1; i < TechniqueLibrary.Count; i++) sb.Append(',').Append(sim.TechniqueKnockdowns[i]);
                 for (int i = 1; i < TechniqueLibrary.Count; i++) sb.Append(',').Append(sim.TechniqueWallTurns[i]);
-                sb.Append('\n');
+                sb.Append(',').Append(sim.S.Calibrated ? 1 : 0).Append('\n');
                 File.AppendAllText(FilePath, sb.ToString());
             }
         }

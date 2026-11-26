@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Text;
 using Unity.MLAgents;
 using Unity.MLAgents.Actuators;
@@ -49,6 +50,9 @@ namespace SelfDefenseRL
         /// <summary>-1 = aus Config (dirty_tricks), 0 = aus, 1 = an. Wird vom StatsHUD-Knopf gesetzt.</summary>
         public static int DirtyTricksOverride = -1;
 
+        /// <summary>-1 = aus Config (calibrated), 0 = altes Modell, 1 = mit echten Daten kalibriert. Knopf im StatsHUD.</summary>
+        public static int CalibratedOverride = -1;
+
         [Header("Rewards")]
         public float rewardEscape = 1.0f;
         public float rewardGripReleased = 0.2f;
@@ -61,6 +65,26 @@ namespace SelfDefenseRL
         public float penaltyPerDecision = 0.001f;
 
         public CombatSimulation Sim { get; private set; }
+
+        // ================================================================== Für die Anzeige (RL live im Dashboard)
+        /// <summary>Reward einer Episode, aufgeteilt nach Bestandteilen (Reward Engineering).</summary>
+        public struct RewardParts
+        {
+            public float Escape, GripReleased, Knockdown, Incapacitated, Damage, Position, Fail, Time;
+            public float Total => Escape + GripReleased + Knockdown + Incapacitated + Damage + Position + Fail + Time;
+        }
+
+        /// <summary>Wird nach jeder Entscheidung aufgerufen: (Bewegung, Technik). Für die Exploration-Anzeige.</summary>
+        public static event System.Action<int, int> DecisionTaken;
+        /// <summary>Wird am Episodenende aufgerufen: (Agent, Return = Summe aller Rewards der Episode).</summary>
+        public static event System.Action<DefenderAgent, float> EpisodeReturnFinished;
+
+        [System.NonSerialized] public RewardParts EpisodeParts;            // laufende Episode
+        [System.NonSerialized] public RewardParts LastEpisodeParts;        // letzte abgeschlossene Episode
+        public readonly List<float> StepRewards = new List<float>();   // r_t der laufenden Episode
+        public float[] LastEpisodeStepRewards = new float[0];          // r_t der letzten Episode
+        public int LastMove, LastTechnique, DecisionCount;
+        public float LastReward;
         public float LastDecisionTime { get; private set; }
 
         /// <summary>
@@ -101,7 +125,13 @@ namespace SelfDefenseRL
             var p = Academy.Instance.EnvironmentParameters;
             Sim.S.MassScalingFloor = p.GetWithDefault("mass_scaling_floor", 0f);
             Sim.S.StrengthScalingFloor = p.GetWithDefault("strength_scaling_floor", 0f);
+            EpisodeParts = default;
+            StepRewards.Clear();
+            DecisionCount = 0; LastReward = 0f; LastMove = 0; LastTechnique = 0;
             Sim.S.DirtyTricksForAll = DirtyTricksOverride >= 0 ? DirtyTricksOverride == 1 : p.GetWithDefault("dirty_tricks", 0f) > 0.5f;
+            // Kalibrierter Modus (docs/KALIBRIERUNG.md): Kraft, Trefferquoten und Dauer aus echten Daten
+            Sim.S.Calibrated = CalibratedOverride >= 0 ? CalibratedOverride == 1 : p.GetWithDefault("calibrated", 0f) > 0.5f;
+            Sim.S.StrengthComposition = p.GetWithDefault("strength_composition", 1f);
 
             if (evaluationSweep)
             {
@@ -200,6 +230,7 @@ namespace SelfDefenseRL
             int tech = actions.DiscreteActions[1];
 
             float dt = Time.fixedDeltaTime;
+            bool couldChooseTechnique = !Sim.Done && Sim.DefBusy <= 0f; // nur echte Wahlmöglichkeiten zählen für die Anzeige
             Sim.ApplyDecision(move, tech, dt);
             for (int i = 0; i < ticksPerDecision && !Sim.Done; i++) Sim.Tick(dt);
             LastDecisionTime = Time.time;
@@ -215,6 +246,19 @@ namespace SelfDefenseRL
             if (e.Success) r += rewardEscape;
             if (e.Failed) r -= penaltyFail;
             AddReward(r);
+
+            // nur für die Anzeige: dieselben Bestandteile einzeln mitschreiben (ändert den Reward nicht)
+            EpisodeParts.Time -= penaltyPerDecision;
+            EpisodeParts.Damage -= penaltyDamagePerUnit * e.DamageTaken;
+            EpisodeParts.GripReleased += rewardGripReleased * e.GripsReleased;
+            EpisodeParts.Knockdown += rewardKnockdown * e.Knockdowns;
+            if (e.Incapacitated) EpisodeParts.Incapacitated += rewardIncapacitated;
+            EpisodeParts.Position += rewardPositionImproved * e.PositionImproved - penaltyPositionWorsened * e.PositionWorsened;
+            if (e.Success) EpisodeParts.Escape += rewardEscape;
+            if (e.Failed) EpisodeParts.Fail -= penaltyFail;
+            StepRewards.Add(r);
+            LastReward = r; LastMove = (int)move; LastTechnique = tech; DecisionCount++;
+            if (couldChooseTechnique) DecisionTaken?.Invoke((int)move, tech);
 
             if (Sim.Done)
             {
@@ -268,6 +312,9 @@ namespace SelfDefenseRL
 
             if (logEpisodesToCsv) EpisodeCsvLogger.Log(Sim);
             EpisodeFinished?.Invoke(Sim);
+            LastEpisodeParts = EpisodeParts;
+            LastEpisodeStepRewards = StepRewards.ToArray();
+            EpisodeReturnFinished?.Invoke(this, GetCumulativeReward());
         }
 
         /// <summary>Kurzbeschreibung für die Anzeige über der Figur.</summary>

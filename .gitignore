@@ -45,3 +45,16 @@ __pycache__/
 *.csv
 !analysis/example_*.csv
 analysis/output/
+
+# lokaler Mac-Workaround für mlagents
+overrides.txt
+
+# heruntergeladene Rohdaten der Kalibrierung (UFC-CSV, Motion Capture)
+tools/kalibrierung/daten/
+
+# Mono-Absturzberichte und kompilierte Tools
+mono_crash*.json
+*.exe
+analysis/qlearning/
+Assets/_Recovery/
+Assets/_Recovery.meta
