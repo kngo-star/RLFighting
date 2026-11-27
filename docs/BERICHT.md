@@ -1,0 +1,267 @@
+# RLFighting – Projektbericht
+
+Datengestützte Selbstschutz-Trainings für Berufsgruppen mit Aggressionsrisiko
+
+Stand: 27. November 2026 · Kopie des Online-Berichts: https://claude.ai/artifact/6KYNCDy6Zj8LvNM8nm3tvf
+(Die Grafiken sind nur im Online-Bericht. Wer dort weiterschreibt, muss diese Datei neu exportieren.)
+
+## Management Summary
+
+Wir zeigen, wie ein Arbeitgeber mit Reinforcement Learning einen kurzen, gezielten Selbstschutz-Kurs für sein Personal planen kann. Ein RL-Agent lernt in einer Simulation, sich als körperlich unterlegene Person aus sechs typischen Notlagen zu befreien und zu fliehen. Unser *Kursplaner* nutzt den Agenten, um für eine Berufsgruppe die Techniken zu finden, die am meisten bringen.
+
+Im Modell heben zwei Techniken die Fluchtquote für Pflege, ÖV und Detailhandel von rund 20 % auf 97 bis 98 %. Sicherheitspersonal braucht einen anderen Kurs mit drei Techniken, weil dort mehr Kämpfe am Boden vorkommen. Wir lösen das Problem mit den Verfahren aus dem Unterricht: Q-Learning mit ε-greedy, Softmax und UCB sowie PPO in Unity. Die Ergebnisse gelten für ein Modell und müssten in einem Pilotkurs bestätigt werden.
+
+## Business Case
+
+Unser Kunde ist ein Arbeitgeber, dessen Personal im Alltag mit Aggression rechnen muss: Spitäler und Heime, Verkehrsbetriebe, Sicherheitsfirmen, Detailhandel. Diese Firmen schulen ihre Leute in Deeskalation und oft auch in Selbstschutz. Für den Selbstschutz gibt es meist nur wenige Stunden Kurszeit.
+
+**Das Problem:** Welche Techniken in diese knappe Zeit gehören, entscheidet heute meist der Kursanbieter nach Erfahrung und eigenem Kampfstil. Ob die Auswahl zu den Notlagen passt, die beim Kunden wirklich vorkommen, prüft niemand systematisch.
+
+**Unsere Lösung:** Ein RL-Agent lernt in einer Simulation, wie sich eine kleinere Person aus typischen Notlagen gegen einen grösseren Angreifer befreit. Der *Kursplaner* nutzt diesen Agenten, um für eine Berufsgruppe einen kurzen Kurs zusammenzustellen: die wenigen Techniken, mit denen der Agent in den Notlagen dieser Berufsgruppe am häufigsten entkommt.
+
+**Mehrwert für den Kunden:**
+
+- **Kürzere, gezieltere Kurse:** nur die Techniken, die für die eigenen Notlagen am meisten bringen.
+- **Nachvollziehbare Entscheidung:** Die Auswahl ist begründet und messbar statt Bauchgefühl.
+- **Weniger Verletzungen und Ausfalltage:** Das ist das Ziel des Kunden. Ob es erreicht wird, muss ein Pilotkurs zeigen (siehe Grenzen).
+- **Anpassbar:** Neue Vorfallzahlen des Kunden ergeben ohne neue Programmierung einen neuen Kursplan.
+
+**Ablauf beim Kunden:** Der Kunde liefert seine Vorfallstatistik, also wie oft welche Notlage vorkommt. Der Kursplaner trainiert den Agenten und liefert den Kursplan. Ein Selbstschutz-Trainer prüft ihn und baut ihn in den bestehenden Deeskalationskurs ein.
+
+## Warum Reinforcement Learning
+
+RL passt, weil es keine Trainingsdaten mit «richtigen Antworten» gibt, wohl aber eine Umgebung, in der man ausprobieren kann. Echte Übergriffe kann man ethisch nicht als Experiment durchführen. In einer Simulation kann ein Agent aber zehntausende Notlagen durchspielen und aus Belohnung und Strafe lernen (Woche 1: Lernen durch Trial-and-Error, ohne Labels, mit verzögertem Feedback).
+
+- **Verzögertes Feedback:** Ob ein Kniestoss gut war, zeigt sich erst Sekunden später, wenn die Flucht gelingt oder nicht. Genau dafür gibt es Return und Diskontfaktor.
+- **Folgen von Entscheidungen:** Jede Technik verändert die Lage (Griff gelöst, Angreifer benommen, an der Wand). Das ist ein Markov-Entscheidungsprozess (Woche 6).
+- **Kein Modell nötig:** Der Agent kennt die Regeln der Simulation nicht und lernt modellfrei (Woche 3/4).
+- **Was Supervised Learning nicht kann:** Es könnte nur nachahmen, was Trainer heute schon lehren. RL kann Kombinationen finden, an die niemand gedacht hat, und sie messbar vergleichen.
+
+## Systemaufbau
+
+Im Zentrum steht eine Kampfsimulation in reinem C# (`CombatSimulation.cs`). Alle drei Lernwege nutzen dieselbe Simulation und dieselben Rewards: PPO in Unity, Q-Learning ohne Unity und der Kursplaner.
+
+*[Grafik: Architektur – eine Simulation, drei Lernwege, ein Kursplan für den Kunden. Siehe Online-Bericht.]*
+
+Die echten Daten stellen nur die Umgebung ein. Die Vorfallstatistik des Kunden fliesst nur in den Kursplaner.
+
+**Das Problem als MDP (Woche 6):**
+
+| MDP-Teil | Umsetzung |
+| --- | --- |
+| Agent | die kleinere Verteidigerin (`DefenderAgent.cs`) |
+| Umgebung | Kampfsimulation mit skriptgesteuertem Angreifer, 1.0- bis 1.8-mal so schwer |
+| Start (6 Notlagen) | Handgelenk gepackt, an die Wand gedrückt, Umklammerung von hinten, Würgen von vorne, am Boden unten, in der Ecke mit Schlägen |
+| Zustand s | PPO: 47 Werte (Szenario, Stil, Grössen- und Kraftverhältnis, Gesundheit, Griff, Zustand des Angreifers, Abstand, Wand, Zeit). Q-Learning: 648 Stufen (Griff × Abstand × Gesundheit × Angreifer × Wand × Boden) |
+| Aktion a | Technik (28 inkl. «nichts tun») und bei PPO zusätzlich Bewegung (5) |
+| Übergang P(s′\|s,a) | die Simulation, zufällig (Treffer gelingt oder nicht); der Agent kennt sie nicht |
+| Episode | endet bei Flucht (≥ 3 m frei), Niederlage oder nach 30 s |
+
+**Kampfstil = Action Masking:** Ein Stil ist eine Teilmenge der Techniken. Ein Boxer kann also keinen Hüftwurf. Zusätzlich sperrt die Maske Techniken, die in der Lage unmöglich sind, etwa einen Seitwärtstritt am Boden. Der Kursplaner nutzt denselben Mechanismus: Ein Kurs ist ebenfalls eine Teilmenge der Techniken.
+
+**Reward (Woche 1, Reward Engineering):**
+
+| Ereignis | Reward |
+| --- | --- |
+| Flucht gelungen | +1.0 |
+| Angreifer kampfunfähig | +0.3 |
+| Griff gelöst | +0.2 |
+| Angreifer zu Boden, Position verbessert | je +0.1 |
+| Position verschlechtert (gepackt, zu Boden gebracht) | −0.3 |
+| erlittener Schaden | −0.5 pro Einheit |
+| verloren oder Zeit abgelaufen | −1.0 |
+| pro Entscheidung | −0.001 |
+
+Ziel ist bewusst die **Flucht** und nicht der Sieg, weil das bei echtem Selbstschutz das realistische Ziel ist. Das entspricht dem Gitter-Beispiel aus Woche 1: eine Belohnung am Ziel plus eine kleine Strafe pro Schritt, damit der Agent den schnellen Weg lernt. Die Zwischen-Rewards (Griff gelöst usw.) sind Reward Shaping. Sie helfen am Anfang, wenn die Flucht noch selten gelingt.
+
+**Kalibrierung mit echten Daten:** Die Spielregeln der Simulation stützen sich teilweise auf Messungen: Kraftstudien (Miller 1993, Jaric 2002), Trefferquoten aus 8'722 UFC-Kämpfen und Bewegungsdauern aus Motion Capture (CMU). Der Agent sieht diese Daten nie. Sie machen nur die Umgebung realistischer, der Agent bleibt modellfrei. Details: `docs/KALIBRIERUNG.md`.
+
+## Lernverfahren nach Unterricht
+
+Wir lösen dasselbe Problem auf beiden Wegen aus dem Kurs: wertbasiert mit Q-Learning und policy-basiert mit PPO (Woche 3/4: modellfreies RL, zwei Familien).
+
+**Q-Learning (Woche 6/7, wie FrozenLake):** Pro Kampfstil lernt der Agent eine Q-Tabelle mit der Update-Regel aus dem Unterricht:
+
+```latex
+Q(s,a) \leftarrow Q(s,a) + \alpha \left[ r + \gamma \max_{a'} Q(s',a') - Q(s,a) \right]
+```
+
+Der Ausdruck in der Klammer ist der TD-Fehler (Temporal Difference). Der Agent lernt also nach jedem Schritt und nicht erst am Ende der Episode wie bei Monte Carlo (Woche 4). Es gibt zwei Versionen:
+
+- `tools/QLearningEinfach.cs`: die Lernversion. 648 Zustände, α = 0.1, γ = 0.99, 20'000 Episoden pro Stil. Ein Schritt dauert, bis die gewählte Technik fertig ist.
+- `tools/QLearning.cs`: die ausführliche Version für die Ergebnisse. 756 Zustände, 100'000 Episoden pro Stil, 3 Seeds, optimistische Startwerte, Diskont nach Simulationszeit.
+
+**Exploration vs. Exploitation (Woche 6/7 und 11):** ε-greedy mit ε von 1.0 auf 0.05. Zum Vergleich kann die einfache Version auch mit Softmax (Probability Matching) und UCB (Optimismus bei Unsicherheit) lernen.
+
+**Vergleich der drei Explorationsarten** (Karate, `tools/QLearningEinfach.cs`, 20'000 Trainings-Episoden, Test mit 300 Episoden pro Notlage):
+
+| Strategie | Idee | Fluchtquote Zufall | Fluchtquote Q-Learning |
+| --- | --- | ---: | ---: |
+| UCB | probiert gezielt, was selten getestet wurde | 36 % | 68 % |
+| ε-greedy | probiert mit Wahrscheinlichkeit ε zufällig | 36 % | 65 % |
+| Softmax | probiert vor allem, was schon gut bewertet ist | 34 % | 53 % |
+
+UCB lernte bei Karate am besten, knapp vor ε-greedy. Ein möglicher Grund: Karate hat viele Techniken, und UCB stellt sicher, dass jede in jeder Lage einmal ausprobiert wird. Softmax blieb deutlich zurück. Warum, ist offen. Möglich ist, dass die Temperatur (von 1.0 auf 0.05) nicht gut zur Grösse unserer Rewards passt und sich der Agent zu früh auf wenige Techniken festlegt. Das ist ein einzelner Lauf: Für eine sichere Aussage bräuchte es mehrere Zufallsstarts.
+
+**PPO in Unity (Woche 9/11):** Ein neuronales Netz (2 × 256 Neuronen) ist die Policy π(a|s,θ). PPO ist ein Actor-Critic-Verfahren: Der Actor wählt die Aktion, der Critic schätzt, wie gut die Lage ist. Es baut auf REINFORCE aus Woche 9 auf. Zwei Ergänzungen machen das Lernen stabiler: Jedes Update darf die Policy nur begrenzt ändern (Clip ε = 0.2), und der Vorteil mischt Monte Carlo und TD (λ = 0.95). Weitere Werte: γ = 0.99, Lernrate 3·10⁻⁴, Update nach 10'240 Schritten, 16 Arenen parallel. Optional gibt es Curriculum Learning: Der Angreifer wird schrittweise grösser.
+
+**Bezug zu den Kurswochen:**
+
+| Woche | Thema | Wo im Projekt |
+| --- | --- | --- |
+| 1 | Agent–Umwelt-Schleife, Policy, Value, Reward, Diskont | `DefenderAgent.cs`, Reward-Tabelle, γ in Config und Code |
+| 3/4 | modellfrei: wertbasiert vs. policy-basiert; Monte Carlo | Q-Learning und PPO; λ = 0.95 mischt MC und TD |
+| 6 | MDP, Temporal Difference, Q-Learning | Zustand, Aktionen, Simulation; Q-Update in beiden Q-Learning-Dateien |
+| 7 | FrozenLake, Markov-Eigenschaft, Erfolgsrate über viele Episoden | erweiterter Zustand (Griff, Angreifer, Wand); Test mit eigenen Seeds |
+| 9 | REINFORCE mit neuronaler Policy, Deep Q-Learning | PPO als Weiterentwicklung von REINFORCE; DQN mit Maske und Double DQN (`python/train.py`) |
+| 10 | Gymnasium: reset, step, terminated, truncated | Gymnasium-Umgebung `python/selfdefense/env.py` |
+| 11 | Actor-Critic, Exploration (ε-greedy, Softmax, UCB), modellbasiertes RL | PPO; drei Explorationsarten; Abgrenzung: Kalibrierung ändert die Umgebung, nicht den Agenten |
+
+Value Iteration (Dynamic Programming) setzen wir nicht um. Sie braucht ein bekanntes Modell P(s′|s,a), und das hat unser Agent nicht.
+
+### Werkzeuge: Python für die Ergebnisse, Unity für die Demo
+
+Die Ergebnisse entstehen in Python mit **Gymnasium und Stable-Baselines3**, so wie in der Coding-Session aus Woche 10. Unity zeigt sie als Demo. Dafür haben wir die Simulation 1:1 von C# nach Python übersetzt. Mit derselben Zufallsstrategie liegen die Fluchtquoten beider Versionen in allen 90 Kombinationen aus Stil und Notlage nur wenige Prozentpunkte auseinander.
+
+- `python/selfdefense/env.py`: die Gymnasium-Umgebung mit `reset()`, `step()`, `terminated` (Flucht oder Niederlage) und `truncated` (30 s abgelaufen). Sie hat Action Masking und denselben Reward wie in Unity.
+- `python/qlearning.py`: Q-Learning mit ε-greedy, Softmax oder UCB.
+- `python/train.py`: PPO (MaskablePPO) und DQN aus Stable-Baselines3.
+
+Gründe für die Aufteilung: Python passt zum Unterricht, ist leichter zu installieren und trainiert in Minuten statt Stunden. Unity macht das Gelernte sichtbar, und das hilft der Präsentation.
+
+**Vergleich der drei Verfahren** (alle 15 Stile, Test mit 150 Episoden pro Notlage):
+
+| Verfahren | Training pro Stil | Fluchtquote im Mittel |
+| --- | --- | ---: |
+| Zufall | – | 26 % |
+| Q-Learning (Tabelle, 648 Zustände) | 5'000 Episoden | 66 % |
+| DQN (neuronales Netz, mit Maske) | 100'000 Entscheidungen | 70 % |
+| PPO (neuronales Netz, Actor-Critic) | 100'000 Entscheidungen | 74 % |
+
+PPO lernt am besten, weil das Netz die volle Lage sieht statt 648 grober Stufen. Die Rangliste der Stile bleibt bei allen drei Verfahren fast gleich: Wing Tsun, Krav Maga und Ju-Jutsu erreichen 95–100 %, Aikido und Boxen kommen auf höchstens 35 %. Volle Tabelle und Lernkurven: `python/results/vergleich.md`.
+
+**Lehre aus DQN:** Normales DQN kam zuerst auf nur 5 %, also schlechter als Zufall. Es kennt keine Maske und überschätzte den Wert von «nichts tun». Das Problem der Überschätzung kennt man von DQN. Zwei Ergänzungen haben es gelöst: Die Maske ist Teil der Beobachtung, damit auch das TD-Ziel nur erlaubte Aktionen berücksichtigt. Und das Ziel wird nach *Double DQN* berechnet: Das Online-Netz wählt die nächste Aktion, das Target-Netz bewertet sie. Danach erreichte DQN bei Karate 73 %.
+
+## Ergebnisse
+
+Im Modell reichen zwei gezielt gewählte Techniken, damit der Agent in rund 97 % der Notlagen entkommt. Ohne Training sind es 12 bis 21 %. Das ist die Kernaussage für den Kunden: Ein kurzer Kurs kann im Modell fast so viel bringen wie ein ganzes Kampfsystem.
+
+**Kursplan pro Berufsgruppe** (`tools/Kursplaner.cs`, ohne Schlag ins Gesicht, siehe unten):
+
+*[Grafik: Zwei Techniken heben die Fluchtquote in der Pflege von 21 % auf 98 % (Grundtechniken 21 %, + Kniestoss 75 %, + Brücke/Rolle 98 %, + Tritt Leiste 98 %, + Low Kick 99 %, + Würgeabwehr 98 %). Siehe Online-Bericht.]*
+
+Nach dem zweiten Schritt steigt die Fluchtquote kaum noch. Weitere Techniken liegen innerhalb der Zufallsschwankung von etwa 1 Prozentpunkt.
+
+| Berufsgruppe | Kurs in dieser Reihenfolge | nach 2 Techniken | Kurs mit 5 Techniken | alle 23 Techniken | untrainiert |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Pflege | Kniestoss, Brücke/Rolle, Tritt Leiste | 98 % | 98 % | 93 % | 21 % |
+| ÖV | Kniestoss, Brücke/Rolle, Tritt Leiste | 97 % | 98 % | 92 % | 17 % |
+| Detailhandel | Kniestoss, Brücke/Rolle, Tritt Leiste | 98 % | 98 % | 93 % | 20 % |
+| Security | Tritt gegen Knie, Brücke/Rolle, Kniestoss | 85 % | 91 % | 88 % | 12 % |
+
+Drei Beobachtungen:
+
+- **Security braucht einen anderen Kurs.** Dort kommen mehr Notlagen am Boden und von hinten vor. Der Kursplaner wählt deshalb zuerst den Tritt gegen das Knie, und erst die dritte Technik bringt über 95 %.
+- **Weniger ist mehr:** Mit 5 Techniken entkommt der Agent öfter als mit allen 23. Bei vielen Techniken muss er mehr ausprobieren und lernt in derselben Zeit weniger gut. Das passt zur Erfahrung von Trainern: Wenige Techniken, gut geübt, sind unter Stress zuverlässiger.
+- **Pflege, ÖV und Detailhandel bekommen denselben Kurs,** weil ihre Notlagen ähnlich verteilt sind. Mit echten Vorfallzahlen der Kunden könnte sich das ändern.
+
+**Passende Kampfstile:** Für alle vier Berufsgruppen liegen Wing Tsun, Krav Maga und Ju-Jutsu vorne (98 bis 100 %). Diese Stile haben Techniken für alle Notlagen, auch am Boden. Die ausführliche Rangliste aller 15 Stile mit 3 Seeds steht in `analysis/results/zusammenfassung.md`. Dort folgen MMA (91 %), Muay Thai (84 %) und Karate (77 %). Ohne Training kommt der Agent auf 30 %.
+
+**Sensitivität, ein wichtiger Befund über unser Modell:** Mit dem Schlag ins Gesicht (FaceStrike) erlaubt wählt der Kursplaner diese Technik für jede Berufsgruppe zuerst, und sie allein bringt 99 %. Der Grund: Im Modell hängt ihre Wirkung nicht von der Grösse ab, und sie ist in fünf Lagen möglich, auch am Boden. Das ist vermutlich zu optimistisch. Genau so etwas deckt RL auf: Der Agent nutzt die stärkste Annahme im Modell sofort aus (Reward Hacking). Wir zeigen deshalb den Kursplan ohne diese Technik und nennen die Annahme als offenen Punkt.
+
+Die Zahlen der Tabelle stammen aus einem Test mit neuen Zufallszahlen und dem Mittel aus 3 Trainingsläufen. Volle Ausgabe: `analysis/kursplan/`.
+
+## Ethik und Verantwortung
+
+Unser System soll Menschen schützen, nicht Gewalt optimieren. Diese Haltung ist an fünf Stellen im System selbst eingebaut, nicht nur im Text beschrieben.
+
+1. **Flucht statt Sieg:** Der Agent wird für Entkommen belohnt, nicht dafür, den Angreifer zu verletzen. Kampfunfähigkeit gibt nur einen kleinen Bonus (+0.3), die Flucht +1.0.
+2. **Verhältnismässigkeit:** Der Kursplaner schliesst Augen stechen, Beissen und Kopfstoss aus. Sie können bleibende Verletzungen verursachen, und ein Arbeitgeber kann sie seinem Personal nicht beibringen. Notwehr muss verhältnismässig sein.
+3. **Deeskalation zuerst:** Der Kursplan ergänzt bestehende Deeskalationskurse für den Notfall. Er ersetzt sie nicht.
+4. **Mensch entscheidet:** Ein Selbstschutz-Trainer prüft jeden Kursplan, bevor er unterrichtet wird. Das System gibt eine begründete Empfehlung, keine Anweisung.
+5. **Keine falsche Sicherheit:** Die Zahlen gelten für ein Modell. Wer «99 % Flucht» liest, darf das nicht als Garantie verstehen. Deshalb stehen die Grenzen in jedem Ergebnis.
+
+**Missbrauchsrisiko:** Das System lernt nur, sich aus Griffen zu befreien und wegzukommen. Es bewertet keine Angriffe und gibt keine Anleitung, jemanden zu verletzen. Die Techniken sind abstrakt modelliert (Treffer ja/nein, Wirkung als Zahl) und keine Bewegungsanleitungen.
+
+**Fairness:** Wir modellieren bewusst die körperlich unterlegene Person, weil sie in solchen Situationen am meisten gefährdet ist. Die Annahmen zu Kraftunterschieden stützen sich auf Studien und sind in `docs/KALIBRIERUNG.md` belegt.
+
+## Grenzen und Ausblick
+
+Die wichtigste Grenze: Alle Ergebnisse gelten für unser Simulationsmodell, nicht für echte Kämpfe. Ein Pilotkurs mit echten Teilnehmenden müsste zeigen, ob der Kursplan wirkt.
+
+- **Modellannahmen bestimmen das Ergebnis:** Wie stark eine Technik wirkt, haben wir festgelegt oder aus Daten abgeleitet. Ein Beispiel ist der Schlag ins Gesicht (siehe Ergebnisse): Er wirkt im Modell unabhängig von der Grösse und ist deshalb sehr stark.
+- **Der Agent nutzt Schwächen des Modells aus:** Ein RL-Agent findet jede Lücke in den Spielregeln. Ein erster Lauf lernte, den Angreifer endlos zu schlagen statt zu fliehen, bis wir den Diskont auf Simulationszeit umgestellt haben.
+- **Was fehlt:** Angst, Schmerz, Adrenalin, Kleidung, Untergrund, Waffen, mehrere Angreifer. Und: Ein Mensch führt eine Technik nach einem Kurstag nicht so sauber aus wie der Agent.
+- **Zufallsschwankungen:** Ergebnisse schwanken zwischen Trainingsläufen um einige Prozentpunkte. Wir mitteln deshalb über mehrere Seeds.
+- **Vorfallzahlen sind Annahmen:** Die Anteile der Notlagen pro Berufsgruppe haben wir geschätzt. Beim echten Kunden kommen sie aus seiner Vorfallstatistik.
+
+**Ausblick:**
+
+- Pilotkurs mit einem Kunden und Vorher-nachher-Messung (Sicherheitsgefühl, Vorfälle mit Verletzung, Ausfalltage).
+- Lernaufwand pro Technik berücksichtigen: Ein Kniestoss ist schneller gelernt als ein Hüftwurf.
+- PPO-Agent für die Kursauswahl nutzen, sobald das Training durchgelaufen ist, und mit dem Q-Learning-Ergebnis vergleichen.
+- Modellbasiertes RL (Woche 11): aus echten Vorfallberichten ein Modell der Notlagen lernen.
+
+## Demo-Ablauf für die Präsentation
+
+Die Demo erzählt die Geschichte eines Kunden in etwa 7 Minuten: «Ein Spital fragt, was es seinem Pflegepersonal an einem Kurstag beibringen soll.»
+
+1. **Die Frage des Kunden (1 Min.):** Eine Folie mit der Situation: Pflegepersonal, Patient packt am Handgelenk, ein Kurstag Zeit. Welche Techniken?
+2. **Vorher: der untrainierte Agent (1 Min.):** Unity, Szene `Demo`, Behavior Type *Heuristic Only*. Die Figur wählt zufällige Techniken und kommt meist nicht frei. Das Live-HUD zeigt die Erfolgsrate.
+3. **Nachher: der trainierte Agent (1 Min.):** Dieselbe Szene mit dem trainierten Modell (`.onnx` im Feld *Model*). Die Figur befreit sich gezielt und flieht. Mit der Taste **M** zeigen, dass die Bewegungen aus Motion Capture stammen.
+4. **So lernt er (1.5 Min.):** Im Terminal `python train.py --algo ppo --style KravMaga --steps 30000` laufen lassen (etwa 1 Minute). Dann `python/results/lernkurven.png` zeigen: Die Erfolgsrate steigt mit den Episoden. Dazu einen Satz zur Q-Formel und zu ε-greedy.
+5. **Die Antwort für den Kunden (1.5 Min.):** Den Kursplan für *Pflege* zeigen: Schritt für Schritt die Techniken und die Fluchtquote mit Kurs, mit allen Techniken und untrainiert. Dann dieselbe Auswertung für *ÖV*: Eine andere Berufsgruppe bekommt einen anderen Kurs.
+6. **Grenzen und Ethik (1 Min.):** Modell statt Realität, verhältnismässige Techniken, Deeskalation zuerst, Trainer entscheidet.
+
+**Vorbereitung und Absicherung:**
+
+- [ ] PPO-Training fertig laufen lassen und `.onnx` in die Demo-Szene ziehen
+- [ ] Kursplaner vorab laufen lassen, Ergebnis als Folie bereithalten (dauert etwa 30 Minuten)
+- [ ] Bildschirmaufnahme der Unity-Demo als Backup, falls live etwas hängt
+- [ ] Python-Umgebung einrichten (`pip install -r python/requirements.txt`) und den Befehl einmal testen
+
+## Anhang: Dateien und Befehle
+
+| Datei | Zweck |
+| --- | --- |
+| `Assets/SelfDefenseRL/Scripts/CombatSimulation.cs` | Kampfsimulation (Umgebung), von allen Lernwegen genutzt |
+| `Assets/SelfDefenseRL/Scripts/DefenderAgent.cs` | PPO-Agent in Unity: Beobachtungen, Action Masking, Rewards |
+| `Assets/SelfDefenseRL/Scripts/TechniqueLibrary.cs` | 27 Techniken und die Stil-Tabelle (15 Stile) |
+| `config/selfdefense_ppo.yaml` | PPO-Hyperparameter |
+| `tools/QLearning.cs` | ausführliches Q-Learning mit 3 Seeds, Ergebnisse in `analysis/results/` |
+| `tools/QLearningEinfach.cs` | einfaches Q-Learning zum Erklären (ε-greedy, Softmax, UCB) |
+| `tools/Kursplaner.cs` | Business-Anwendung: Kursplan pro Berufsgruppe |
+| `python/` | dieselbe Simulation als Gymnasium-Umgebung, Q-Learning, DQN, PPO, Kursplaner |
+| `docs/MODELL.md`, `docs/KALIBRIERUNG.md` | Modellannahmen und Datenquellen |
+
+**Befehle** (im Ordner `RLFighting`):
+
+```bash
+S=Assets/SelfDefenseRL/Scripts
+L="$S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs $S/Calibration.cs $S/CalibrationData.Ufc.cs $S/CalibrationData.Mocap.cs"
+
+# einfaches Q-Learning (ca. 1-2 Min.)
+mcs -out:qlearn_einfach.exe tools/QLearningEinfach.cs $L
+mono qlearn_einfach.exe 20000 epsilon
+python3 analysis/plot_qlearning.py analysis/qlearning/epsilon
+
+# Kursplaner (ca. 30 Min. für alle Berufsgruppen)
+mcs -main:Kursplaner -out:kursplaner.exe tools/Kursplaner.cs tools/QLearningEinfach.cs $L
+mono kursplaner.exe                  # alle Berufsgruppen, 5 Techniken
+mono kursplaner.exe alle 5 FaceStrike   # Sensitivität: ohne Schlag ins Gesicht
+
+# PPO in Unity
+mlagents-learn config/selfdefense_ppo.yaml --run-id=alle_stile_v1 --resume
+```
+
+**Python-Version** (im Ordner `RLFighting/python`, Anleitung in `python/README.md`):
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python qlearning.py --style alle            # Q-Learning, alle Stile
+python train.py --algo ppo --style alle     # PPO
+python train.py --algo dqn --style alle     # DQN
+python vergleich.py                         # Grafiken in results/
+python kursplaner.py --ohne FaceStrike      # Kursplan pro Berufsgruppe
+```
