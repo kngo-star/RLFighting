@@ -134,6 +134,8 @@ namespace SelfDefenseRL
             Sim.S.StrengthComposition = p.GetWithDefault("strength_composition", 1f);
             // Voller Technik-Katalog pro Stil (Standard). 0 = ursprünglicher Katalog (Vergleich mit älteren Läufen).
             Sim.S.ExtendedTechniques = p.GetWithDefault("extended_techniques", 1f) > 0.5f;
+            // Stärken und Verteidigung pro Stil (Standard). 0 = jede Technik wirkt bei jedem Stil gleich (wie vorher).
+            Sim.S.StyleSkills = p.GetWithDefault("style_skills", 1f) > 0.5f;
 
             if (evaluationSweep)
             {

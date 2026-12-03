@@ -44,6 +44,11 @@ namespace SelfDefenseRL
             /// false = nur der ursprüngliche Katalog; dann rechnet die Simulation Zahl für Zahl wie vorher (SimCheck "classic").
             /// </summary>
             public bool ExtendedTechniques = true;
+            /// <summary>
+            /// true = Stärken und Verteidigung pro Stil (StyleSkills, Standard seit Dezember 2026): ein Boxer schlägt besser,
+            /// ein Ringer wird seltener zu Boden gebracht usw. false = jede Technik wirkt bei jedem Stil gleich (wie vorher).
+            /// </summary>
+            public bool StyleSkills = true;
         }
 
         public Settings S = new Settings();
@@ -128,6 +133,7 @@ namespace SelfDefenseRL
         public readonly float[] AttPartDamage = new float[PartCount];
 
         int resolvingTechnique;            // Technik, die gerade ausgewertet wird
+        StyleSkills.Defense defense;       // Verteidigung des Stils in dieser Episode (leer, wenn StyleSkills aus)
         int lastEffectiveTechnique;
         float gripDirX, gripDirZ = 1f;     // Richtung Verteidigerin → Angreifer beim Greifen
 
@@ -198,6 +204,7 @@ namespace SelfDefenseRL
             TimePinnedToWall = 0f; FirstReleaseTime = -1f;
             Hits.Clear(); Array.Clear(DefPartDamage, 0, PartCount); Array.Clear(AttPartDamage, 0, PartCount);
             resolvingTechnique = 0; lastEffectiveTechnique = 0;
+            defense = S.StyleSkills ? StyleSkills.DefenseOf(style) : default(StyleSkills.Defense);
 
             DefHealth = 1f; DefStamina = 1f; DefGrounded = false;
             DefBusy = 0f; DefTechnique = 0; DefGuard = 0f;
@@ -339,6 +346,13 @@ namespace SelfDefenseRL
         public float BaseAccuracy(Technique t) =>
             S.Calibrated ? Calibration.Accuracy(t, CurrentContext(), MassRatio) : t.Accuracy;
 
+        /// <summary>Trefferquote inklusive Stärke des Stils (StyleSkills). Ohne StyleSkills = BaseAccuracy.</summary>
+        public float SkilledAccuracy(Technique t) =>
+            S.StyleSkills ? StyleSkills.Accuracy(BaseAccuracy(t), Style, t) : BaseAccuracy(t);
+
+        /// <summary>Faktor auf Schaden, Gleichgewicht und Griff lösen durch die Stärke des Stils (1 = keine).</summary>
+        public float SkillEffect(Technique t) => S.StyleSkills ? StyleSkills.Effect(Style, t) : 1f;
+
         /// <summary>
         /// Für die Darstellung: trifft die laufende Technik voraussichtlich? (gleiche Rechnung wie bei der Auswertung,
         /// mit dem schon gezogenen Zufallswert). So kann der Angreifer bei einem Fehlschlag rechtzeitig ausweichen.
@@ -350,7 +364,7 @@ namespace SelfDefenseRL
             if (!(t.Damage > 0f || t.Balance > 0f)) return true;
             float eff = 0.5f + 0.5f * DefStamina;
             bool stunned = AttStun > 0f || AttDown > 0f;
-            float acc = BaseAccuracy(t) * eff * (stunned ? 1.3f : 1f);
+            float acc = SkilledAccuracy(t) * eff * (stunned ? 1.3f : 1f);
             return PendingHitRoll < Math.Min(0.95f, acc);
         }
 
@@ -439,6 +453,7 @@ namespace SelfDefenseRL
             float eff = 0.5f + 0.5f * DefStamina;
             float power = (float)Math.Pow(1.0 / MassRatio, Math.Max(t.MassScaling, S.MassScalingFloor));
             bool stunned = AttStun > 0f || AttDown > 0f;
+            float skill = SkillEffect(t); // Stärke des Stils (1 = keine)
 
             if (t.IsStandUp) { DefGrounded = false; return; }
             if (t.IsGuard) return;
@@ -448,7 +463,7 @@ namespace SelfDefenseRL
             bool hit = true;
             if (isAttack)
             {
-                float acc = BaseAccuracy(t) * eff * (stunned ? 1.3f : 1f);
+                float acc = SkilledAccuracy(t) * eff * (stunned ? 1.3f : 1f);
                 hit = PendingHitRoll < Math.Min(0.95f, acc);
                 LastDefWasAttack = true;
                 LastDefHit = hit;
@@ -459,7 +474,7 @@ namespace SelfDefenseRL
 
                     if (t.Damage > 0f)
                     {
-                        float dmg = t.Damage * power * eff * groundPenalty * R(0.7f, 1.2f);
+                        float dmg = t.Damage * skill * power * eff * groundPenalty * R(0.7f, 1.2f);
                         AttDamage = Clamp01(AttDamage + dmg);
                         var part = ToPart(t.Target);
                         AttPartDamage[(int)part] = Clamp01(AttPartDamage[(int)part] + dmg * 2.5f);
@@ -473,7 +488,7 @@ namespace SelfDefenseRL
                     }
                     if (t.Balance > 0f)
                     {
-                        AttBalance -= t.Balance * power * eff * R(0.7f, 1.2f);
+                        AttBalance -= t.Balance * skill * power * eff * R(0.7f, 1.2f);
                         if (AttBalance <= 0f) { KnockDownAttacker(); AddHit(false, BodyPart.Torso, 0.8f, AX - DX, AZ - DZ, true); }
                     }
                     if (!AttIncapacitated && AttDamage >= 0.9f)
@@ -493,7 +508,7 @@ namespace SelfDefenseRL
             // Griff lösen (bei Schlägen nur nach Treffer)
             if (hit && t.GripBreak > 0f && Grip != GripType.None)
             {
-                float chance = t.GripBreak
+                float chance = t.GripBreak * skill
                                * (float)Math.Pow(1.0 / StrengthFor(t.Region), Math.Max(t.StrengthScaling, S.StrengthScalingFloor))
                                * (1.5f - GripStrength) * eff * (stunned ? 1.8f : 1f);
                 if (R() < Math.Min(0.95f, chance)) ReleaseGrip();
@@ -502,7 +517,7 @@ namespace SelfDefenseRL
             // Unterhaken: Position drehen, danach steht der Angreifer an der Wand
             if (t.TurnsOffWall && (Grip == GripType.FrontPin || Grip == GripType.Choke))
             {
-                float chance = t.Accuracy * (float)Math.Pow(1.0 / StrengthFor(BodyRegion.Whole), 0.5) * eff * (1.3f - 0.5f * GripStrength);
+                float chance = t.Accuracy * skill * (float)Math.Pow(1.0 / StrengthFor(BodyRegion.Whole), 0.5) * eff * (1.3f - 0.5f * GripStrength);
                 if (R() < Math.Min(0.9f, chance)) TurnOffWall(index);
             }
 
@@ -624,7 +639,8 @@ namespace SelfDefenseRL
         void AttackerDecide()
         {
             float r = R();
-            float td = TakedownChance;
+            float tdKeep = 1f - defense.Takedown; // Takedown-Abwehr des Stils (1 = keine)
+            float td = TakedownChance * tdKeep;
             switch (Grip)
             {
                 case GripType.Mount:
@@ -633,7 +649,7 @@ namespace SelfDefenseRL
                     break;
                 case GripType.Choke:
                     GripStrength = Math.Min(1f, GripStrength + 0.08f);
-                    if (r < (S.Calibrated ? td * (0.1f / 0.12f) : 0.1f)) Takedown();
+                    if (r < (S.Calibrated ? td * (0.1f / 0.12f) : 0.1f * tdKeep)) Takedown();
                     break;
                 case GripType.BearHug:
                     if (r < td * 1.3f) Takedown();
@@ -663,7 +679,7 @@ namespace SelfDefenseRL
 
         void TryGrab()
         {
-            float chance = 0.55f * AttBalance + (DefBusy > 0f ? 0.15f : 0f);
+            float chance = (0.55f * AttBalance + (DefBusy > 0f ? 0.15f : 0f)) * (1f - defense.Grab);
             if (R() >= chance) return;
 
             bool nearWall = DistanceToWall(DX, DZ) < 0.8f;
@@ -700,7 +716,8 @@ namespace SelfDefenseRL
             LastAttackerStrikeHit = false;
             float baseChance = S.Calibrated ? Calibration.AttackerHitChance(Grip, DefGrounded, MassRatio)
                                             : S.AttackerBaseHitChance + hitBonus;
-            float hitChance = baseChance + exposure - guard;
+            float evade = (DefGrounded || Grip == GripType.Mount) ? defense.Ground : defense.Strike; // Verteidigung des Stils
+            float hitChance = baseChance + exposure - guard - evade;
             if (R() >= hitChance) return;
             LastAttackerStrikeHit = true;
             float dmg = S.AttackerStrikeDamage * damageMult * (float)Math.Sqrt(StrengthFor(BodyRegion.Upper))
