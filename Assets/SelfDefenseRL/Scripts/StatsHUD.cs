@@ -404,7 +404,11 @@ namespace SelfDefenseRL
             float x = r.x + 14, w = r.width - 28, y = r.y + 12;
 
             Txt(new Rect(x, y, w, 24), "SelfDefenseRL  ·  Auswertung", sTitle, CText);
-            Txt(new Rect(x, y, w - 34, 24), $"Tempo {Time.timeScale:0.##}x", sRightSmall, CDim);
+            // Mocap-Vorschau auch bei offener Tafel erreichbar (sonst nur eingeklappt bzw. mit Taste M)
+            bool hasMocap = views.Count > 0;
+            float tempoRight = hasMocap ? w - 34 - 106 : w - 34;
+            Txt(new Rect(x, y, tempoRight, 24), $"Tempo {Time.timeScale:0.##}x", sRightSmall, CDim);
+            if (hasMocap && FlatButton(new Rect(x + w - 26 - 106, y, 100, 24), "Mocap  (M)", MocapPreview.Active != null)) ToggleMocapPreview();
             if (FlatButton(new Rect(x + w - 26, y, 26, 24), "–", false)) visible = false;
             y += 32;
 
