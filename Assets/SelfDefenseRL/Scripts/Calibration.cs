@@ -169,6 +169,7 @@ namespace SelfDefenseRL
                 case "BodyHook":
                 case "KnifeHand":
                 case "ThroatStrike":
+                case "SlipCounter":
                     return CalibrationData.PunchSamples >= MinMocapSamples ? CalibrationData.PunchToImpact : t.Duration;
                 case "FrontKick":
                 case "KickKnee":

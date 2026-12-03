@@ -114,19 +114,19 @@ namespace SelfDefenseRL
         {
             // Untrainiert: bewusst unverändert (Vergleichsbasis). Ein Schwinger ohne Training ist im Modell nicht
             // von einem Boxer-Haken zu unterscheiden und würde die Basis unrealistisch stark machen.
-            { Style.Boxing,     new[] { "Hook", "Uppercut", "BodyHook" } },
-            { Style.Kickboxing, new[] { "Hook", "Uppercut", "BodyHook", "RoundKickHead" } },
+            { Style.Boxing,     new[] { "Hook", "Uppercut", "BodyHook", "SlipCounter" } },
+            { Style.Kickboxing, new[] { "Hook", "Uppercut", "BodyHook", "RoundKickHead", "SlipCounter" } },
             { Style.MuayThai,   new[] { "Hook", "Uppercut", "BodyHook", "ClinchKnee", "RoundKickHead", "ClinchSweep" } },
-            { Style.Karate,     new[] { "KnifeHand", "RoundKickHead", "SpinningBackKick", "FootSweep" } },
-            { Style.Taekwondo,  new[] { "RoundKickHead", "SpinningBackKick" } },
-            { Style.BJJ,        new[] { "DoubleLeg", "ArmDrag", "KimuraBearHug", "FingerPeel", "UpKick", "ElbowKneeEscape" } },
-            { Style.JuJutsu,    new[] { "KnifeHand", "ThroatStrike", "OsotoGari", "SeoiNage", "IkkyoArm", "ShihoNage", "FingerPeel", "UpKick" } },
-            { Style.Judo,       new[] { "OsotoGari", "OuchiGari", "SeoiNage", "FootSweep", "ArmDrag", "ElbowKneeEscape" } },
-            { Style.Wrestling,  new[] { "DoubleLeg", "ArmDrag", "StandingSwitch", "ElbowKneeEscape" } },
-            { Style.Aikido,     new[] { "IkkyoArm", "IriminNage", "ShihoNage", "KnifeHand" } },
+            { Style.Karate,     new[] { "KnifeHand", "RoundKickHead", "SpinningBackKick", "FootSweep", "AxeKick" } },
+            { Style.Taekwondo,  new[] { "RoundKickHead", "SpinningBackKick", "AxeKick" } },
+            { Style.BJJ,        new[] { "DoubleLeg", "SingleLeg", "ArmDrag", "KimuraBearHug", "FingerPeel", "UpKick", "ElbowKneeEscape" } },
+            { Style.JuJutsu,    new[] { "KnifeHand", "ThroatStrike", "OsotoGari", "SeoiNage", "IkkyoArm", "ShihoNage", "Nikyo", "FingerPeel", "UpKick" } },
+            { Style.Judo,       new[] { "OsotoGari", "OuchiGari", "SeoiNage", "UchiMata", "FootSweep", "ArmDrag", "ElbowKneeEscape" } },
+            { Style.Wrestling,  new[] { "DoubleLeg", "SingleLeg", "ArmDrag", "StandingSwitch", "ElbowKneeEscape" } },
+            { Style.Aikido,     new[] { "IkkyoArm", "Nikyo", "IriminNage", "ShihoNage", "KokyuNage", "KnifeHand" } },
             { Style.KravMaga,   new[] { "Hook", "Uppercut", "ThroatStrike", "FingerPeel", "ChokeSpinOut", "UpKick" } },
             { Style.WingTsun,   new[] { "KnifeHand", "ThroatStrike", "ChiSaoTrap" } },
-            { Style.MMA,        new[] { "Hook", "Uppercut", "BodyHook", "ClinchKnee", "DoubleLeg", "ArmDrag", "OsotoGari", "StandingSwitch", "KimuraBearHug", "UpKick", "ElbowKneeEscape" } },
+            { Style.MMA,        new[] { "Hook", "Uppercut", "BodyHook", "SlipCounter", "ClinchKnee", "DoubleLeg", "SingleLeg", "ArmDrag", "OsotoGari", "StandingSwitch", "KimuraBearHug", "UpKick", "ElbowKneeEscape" } },
         };
 
         /// <summary>Anzahl Techniken des ursprünglichen Katalogs (Indizes 0 .. ClassicCount-1 sind unverändert).</summary>
@@ -532,6 +532,48 @@ namespace SelfDefenseRL
                 Contexts = Context.GroundMount,
                 Duration = 0.8f, GripBreak = 0.4f, StrengthScaling = 0.3f, Push = 0.4f, MassScaling = 0.3f, StaminaCost = 0.1f
             });
+
+            // ---- Zweite Ergänzung: dünne Stile auffüllen (Taekwondo, Boxen, Aikido, Judo, Ringen) ----
+            t.Add(new Technique
+            {
+                Name = "AxeKick", Region = BodyRegion.Lower, Target = HitZone.Head, Description = "Axttritt: Bein hoch, Ferse von oben auf Kopf/Schlüsselbein (Naeryo Chagi / Kakato-Otoshi)",
+                Contexts = Context.StandingFree, MinRange = 0.8f, MaxRange = 1.6f,
+                Duration = 0.55f, Accuracy = 0.4f, Damage = 0.22f, MassScaling = 0.55f, StunFactor = 1.0f,
+                Exposure = 0.4f, StaminaCost = 0.09f
+            });
+            t.Add(new Technique
+            {
+                Name = "SlipCounter", Target = HitZone.Head, Description = "Schlag abtauchen und gleichzeitig kontern (Slip & Counter)",
+                Contexts = Context.StandingFree, MinRange = 0.3f, MaxRange = 1.0f,
+                // negative Blösse: während der Ausweichbewegung ist man schwerer zu treffen
+                Duration = 0.35f, Accuracy = 0.6f, Damage = 0.11f, MassScaling = 0.85f, StunFactor = 0.5f,
+                Exposure = -0.25f, StaminaCost = 0.05f
+            });
+            t.Add(new Technique
+            {
+                Name = "Nikyo", Region = BodyRegion.Whole, Target = HitZone.Arms, Description = "Handgelenk nach innen beugen, Schmerz zwingt in die Knie (Nikyo)",
+                Contexts = Context.Wrist | Context.FrontPin,
+                Duration = 0.45f, Accuracy = 0.6f, GripBreak = 0.5f, StrengthScaling = 0.1f,
+                Balance = 0.3f, MassScaling = 0.2f, Exposure = 0.1f, StaminaCost = 0.05f
+            });
+            t.Add(new Technique
+            {
+                Name = "KokyuNage", Region = BodyRegion.Whole, Target = HitZone.Body, Description = "Atemwurf: Schwung des Gegners aufnehmen und umlenken (Kokyu-Nage)",
+                Contexts = Context.StandingFree | Context.Wrist | Context.FrontPin, MaxRange = 0.9f,
+                Duration = 0.55f, Accuracy = 0.45f, Balance = 0.85f, MassScaling = 0.3f, Exposure = 0.25f, StaminaCost = 0.07f
+            });
+            t.Add(new Technique
+            {
+                Name = "UchiMata", Region = BodyRegion.Whole, Target = HitZone.Body, Description = "Innenschenkelwurf (Uchi-Mata)",
+                Contexts = Context.Wrist | Context.FrontPin | Context.Choke,
+                Duration = 0.7f, Accuracy = 0.45f, Balance = 1.3f, MassScaling = 0.4f, Exposure = 0.4f, StaminaCost = 0.13f
+            });
+            t.Add(new Technique
+            {
+                Name = "SingleLeg", Region = BodyRegion.Lower, Target = HitZone.Legs, Description = "Einzelbeinangriff (Single-Leg-Takedown)",
+                Contexts = Context.StandingFree | Context.FrontPin, MinRange = 0.5f, MaxRange = 1.5f,
+                Duration = 0.55f, Accuracy = 0.55f, Balance = 1.0f, MassScaling = 0.5f, Exposure = 0.3f, StaminaCost = 0.1f
+            });
         }
 
         static void AssignStyles(List<Technique> list)
@@ -589,5 +631,141 @@ namespace SelfDefenseRL
             for (int i = 0; i < All.Count; i++) if (All[i].Name == name) return i;
             return -1;
         }
+    }
+
+    /// <summary>Art einer Technik (für die Stärken pro Stil).</summary>
+    public enum TechniqueClass { None = 0, Punch, OpenHand, Clinch, Kick, Throw, Lever, Release, Ground }
+
+    /// <summary>
+    /// Stärken und Verteidigung pro Kampfstil (seit Dezember 2026, Schalter Settings.StyleSkills / style_skills).
+    /// Vorher wirkte eine Technik bei jedem Stil gleich: Ein Boxer schlug nicht besser als ein Aikido-Schüler, und ein
+    /// Ringer wurde genauso leicht zu Boden gebracht wie ein Boxer. Alle Werte sind Modellannahmen (docs/MODELL.md, 3b)
+    /// und werden in docs/TECHNIKEN.md per Sensitivitätsanalyse geprüft.
+    ///
+    /// Stärke: Stufe 0 (nicht Schwerpunkt), 1 (trainiert), 2 (Kernkompetenz) pro Technik-Klasse.
+    ///   Trefferquote: +AccuracyLogitPerLevel pro Stufe auf der Logit-Skala.
+    ///   Wirkung (Schaden, Gleichgewicht, Griff lösen): × (1 + EffectPerLevel × Stufe).
+    /// Verteidigung: weniger Treffer des Angreifers (stehend und am Boden), seltener zu Boden gebracht, seltener gepackt.
+    /// "Untrainiert" hat überall 0 und bleibt damit genau wie vorher (Vergleichsbasis).
+    /// </summary>
+    public static class StyleSkills
+    {
+        public static float AccuracyLogitPerLevel = 0.25f;
+        public static float EffectPerLevel = 0.10f;
+        /// <summary>Faktor auf alle Verteidigungswerte (1 = wie in der Tabelle). Für die Sensitivitätsanalyse.</summary>
+        public static float DefenseScale = 1f;
+
+        static readonly Dictionary<string, TechniqueClass> ClassByName = new Dictionary<string, TechniqueClass>
+        {
+            { "JabCross", TechniqueClass.Punch }, { "ReversePunch", TechniqueClass.Punch }, { "HammerFist", TechniqueClass.Punch },
+            { "FaceStrike", TechniqueClass.Punch }, { "Hook", TechniqueClass.Punch }, { "Uppercut", TechniqueClass.Punch },
+            { "BodyHook", TechniqueClass.Punch }, { "SlipCounter", TechniqueClass.Punch },
+            { "PalmStrike", TechniqueClass.OpenHand }, { "KnifeHand", TechniqueClass.OpenHand }, { "ThroatStrike", TechniqueClass.OpenHand },
+            { "EyePoke", TechniqueClass.OpenHand },
+            { "Elbow", TechniqueClass.Clinch }, { "KneeGroin", TechniqueClass.Clinch }, { "ClinchKnee", TechniqueClass.Clinch },
+            { "Headbutt", TechniqueClass.Clinch }, { "Bite", TechniqueClass.Clinch },
+            { "KickKnee", TechniqueClass.Kick }, { "FrontKick", TechniqueClass.Kick }, { "SideKick", TechniqueClass.Kick },
+            { "RoundKickThigh", TechniqueClass.Kick }, { "RoundKickHead", TechniqueClass.Kick }, { "SpinningBackKick", TechniqueClass.Kick },
+            { "GroinKick", TechniqueClass.Kick }, { "AxeKick", TechniqueClass.Kick },
+            { "HipThrow", TechniqueClass.Throw }, { "OsotoGari", TechniqueClass.Throw }, { "OuchiGari", TechniqueClass.Throw },
+            { "SeoiNage", TechniqueClass.Throw }, { "FootSweep", TechniqueClass.Throw }, { "DoubleLeg", TechniqueClass.Throw },
+            { "SingleLeg", TechniqueClass.Throw }, { "ClinchSweep", TechniqueClass.Throw }, { "IriminNage", TechniqueClass.Throw },
+            { "UchiMata", TechniqueClass.Throw }, { "KokyuNage", TechniqueClass.Throw },
+            { "WristLock", TechniqueClass.Lever }, { "IkkyoArm", TechniqueClass.Lever }, { "ShihoNage", TechniqueClass.Lever },
+            { "Nikyo", TechniqueClass.Lever }, { "KimuraBearHug", TechniqueClass.Lever },
+            { "GripReleaseThumb", TechniqueClass.Release }, { "ChokeDefense", TechniqueClass.Release }, { "DropWeight", TechniqueClass.Release },
+            { "Underhook", TechniqueClass.Release }, { "Frame", TechniqueClass.Release }, { "PushOff", TechniqueClass.Release },
+            { "ChiSaoTrap", TechniqueClass.Release }, { "ArmDrag", TechniqueClass.Release }, { "StandingSwitch", TechniqueClass.Release },
+            { "FingerPeel", TechniqueClass.Release }, { "ChokeSpinOut", TechniqueClass.Release },
+            { "BridgeRoll", TechniqueClass.Ground }, { "HipEscape", TechniqueClass.Ground }, { "UpKick", TechniqueClass.Ground },
+            { "ElbowKneeEscape", TechniqueClass.Ground },
+            // None, Guard, StandUp: keine Klasse (Grundlagen, die jeder hat)
+        };
+
+        public static TechniqueClass ClassOf(Technique t) =>
+            t != null && ClassByName.TryGetValue(t.Name, out var c) ? c : TechniqueClass.None;
+
+        // Stufe pro Klasse: Punch, OpenHand, Clinch, Kick, Throw, Lever, Release, Ground
+        static readonly Dictionary<Style, int[]> Levels = new Dictionary<Style, int[]>
+        {
+            //                            Pu OH Cl Ki Th Le Re Gr
+            { Style.Boxing,     new[] { 2, 0, 0, 0, 0, 0, 0, 0 } },
+            { Style.Kickboxing, new[] { 2, 0, 1, 2, 0, 0, 0, 0 } },
+            { Style.MuayThai,   new[] { 1, 0, 2, 2, 1, 0, 1, 0 } },
+            { Style.Karate,     new[] { 2, 1, 1, 2, 0, 0, 0, 0 } },
+            { Style.Taekwondo,  new[] { 1, 0, 0, 2, 0, 0, 0, 0 } },
+            { Style.BJJ,        new[] { 0, 0, 0, 0, 1, 1, 2, 2 } },
+            { Style.JuJutsu,    new[] { 0, 1, 1, 1, 1, 2, 2, 1 } },
+            { Style.Judo,       new[] { 0, 0, 0, 0, 2, 1, 1, 1 } },
+            { Style.Wrestling,  new[] { 0, 0, 0, 0, 2, 0, 2, 1 } },
+            { Style.Aikido,     new[] { 0, 1, 0, 0, 1, 2, 1, 0 } },
+            { Style.KravMaga,   new[] { 1, 2, 2, 1, 0, 0, 1, 0 } },
+            { Style.WingTsun,   new[] { 2, 2, 1, 1, 0, 0, 1, 0 } },
+            { Style.MMA,        new[] { 1, 0, 2, 1, 2, 1, 1, 2 } },
+            // Mixed = alle Techniken, überall solide (Stufe 1), aber nirgends Kernkompetenz
+            { Style.Mixed,      new[] { 1, 1, 1, 1, 1, 1, 1, 1 } },
+            // Untrained: überall 0 (Vergleichsbasis)
+        };
+
+        public struct Defense
+        {
+            public float Strike;    // Treffer des Angreifers im Stand: −Strike (absolute Wahrscheinlichkeit)
+            public float Ground;    // Treffer des Angreifers, wenn man am Boden liegt: −Ground
+            public float Takedown;  // Takedown-Wahrscheinlichkeit × (1 − Takedown)
+            public float Grab;      // Greif-Wahrscheinlichkeit × (1 − Grab)
+        }
+
+        static Defense D(float strike, float ground, float takedown, float grab) =>
+            new Defense { Strike = strike, Ground = ground, Takedown = takedown, Grab = grab };
+
+        static readonly Dictionary<Style, Defense> Defenses = new Dictionary<Style, Defense>
+        {
+            //                            Schläge Boden Takedown Greifen
+            { Style.Boxing,     D(0.10f, 0.00f, 0.00f, 0.00f) },  // Kopfbewegung, Deckung, Beinarbeit
+            { Style.Kickboxing, D(0.08f, 0.00f, 0.10f, 0.00f) },
+            { Style.MuayThai,   D(0.07f, 0.00f, 0.20f, 0.05f) },  // Clinch-Gleichgewicht
+            { Style.Karate,     D(0.05f, 0.00f, 0.00f, 0.00f) },
+            { Style.Taekwondo,  D(0.04f, 0.00f, 0.00f, 0.00f) },
+            { Style.BJJ,        D(0.00f, 0.12f, 0.30f, 0.10f) },  // am Boden zu Hause
+            { Style.JuJutsu,    D(0.03f, 0.04f, 0.20f, 0.10f) },
+            { Style.Judo,       D(0.00f, 0.06f, 0.45f, 0.15f) },  // Gleichgewicht, Griffkampf
+            { Style.Wrestling,  D(0.00f, 0.06f, 0.50f, 0.15f) },  // Takedown-Abwehr ist Kernkompetenz
+            { Style.Aikido,     D(0.00f, 0.00f, 0.10f, 0.15f) },  // Distanz, ausweichen beim Zugreifen
+            { Style.KravMaga,   D(0.05f, 0.00f, 0.00f, 0.10f) },
+            { Style.WingTsun,   D(0.05f, 0.00f, 0.00f, 0.10f) },
+            { Style.MMA,        D(0.07f, 0.08f, 0.40f, 0.10f) },
+            { Style.Mixed,      D(0.05f, 0.05f, 0.25f, 0.08f) },  // überall etwas, nirgends Spitze
+        };
+
+        public static int Level(Style s, TechniqueClass c)
+        {
+            if (c == TechniqueClass.None || !Levels.TryGetValue(s, out var l)) return 0;
+            return l[(int)c - 1];
+        }
+
+        public static int Level(Style s, Technique t) => Level(s, ClassOf(t));
+
+        /// <summary>Trefferquote mit Stärke des Stils (p = Basis-Trefferquote der Technik).</summary>
+        public static float Accuracy(float p, Style s, Technique t)
+        {
+            int lv = Level(s, t);
+            if (lv == 0) return p;
+            p = Math.Min(0.99f, Math.Max(0.01f, p));
+            double x = Math.Log(p / (1 - p)) + AccuracyLogitPerLevel * lv;
+            return (float)(1.0 / (1.0 + Math.Exp(-x)));
+        }
+
+        /// <summary>Faktor auf Schaden, Gleichgewicht und Griff lösen.</summary>
+        public static float Effect(Style s, Technique t) => 1f + EffectPerLevel * Level(s, t);
+
+        public static Defense DefenseOf(Style s)
+        {
+            if (!Defenses.TryGetValue(s, out var d)) return default(Defense);
+            float k = DefenseScale;
+            return new Defense { Strike = d.Strike * k, Ground = d.Ground * k, Takedown = Math.Min(0.95f, d.Takedown * k), Grab = Math.Min(0.95f, d.Grab * k) };
+        }
+
+        static readonly string[] ClassDe = { "–", "Schläge", "Offene Hand", "Clinch (Knie, Ellbogen)", "Tritte", "Würfe", "Hebel", "Befreiungen", "Boden" };
+        public static string ClassName(TechniqueClass c) => ClassDe[(int)c];
     }
 }
