@@ -21,7 +21,8 @@ und ab welchem Grössenverhältnis ändert sich die beste Strategie?*
 Assets/SelfDefenseRL/
   Scripts/
     Enums.cs              Szenarien, Stile, Grifftypen, Bewegungen
-    TechniqueLibrary.cs   52 abstrakte Techniken (27 ursprüngliche + 25 erweiterte, inkl. Strassen-Tricks), Stil-Tabellen (15 Kampfstile)
+    TechniqueLibrary.cs   58 abstrakte Techniken (27 ursprüngliche + 31 erweiterte, inkl. Strassen-Tricks), Stil-Tabellen (15 Kampfstile),
+                          Stärken und Verteidigung pro Stil (StyleSkills)
     TechniqueRanking.cs   Wirksamkeit jeder Technik pro Stil ohne Training → docs/TECHNIKEN.md
     CameraFollow.cs       Demo-Kamera: folgt seitlich, wackelt bei Treffern
     CombatSimulation.cs   Kampfmodell in reinem C# (Angreifer-KI, Griffe, Schaden, Flucht)
@@ -65,7 +66,7 @@ docs/MAKEHUMAN.md               realistische Figuren aus MakeHuman in der Demo-S
 |---|---|
 | **Algorithmus** | PPO (ML-Agents), optional Curriculum Learning |
 | **Observations** | 47 Werte: Szenario, Stil, Masse/Kraft-Verhältnis, eigener Zustand, Grifftyp, Zustand des Angreifers, Positionen, Platz bis zur Wand, Zeit |
-| **Actions** | 2 diskrete Branches: Bewegung (5) und Technik (53: 52 Techniken + «nichts tun»; mit `extended_techniques: 0` nur die ursprünglichen 27 erlaubt) |
+| **Actions** | 2 diskrete Branches: Bewegung (5) und Technik (59: 58 Techniken + «nichts tun»; mit `extended_techniques: 0` nur die ursprünglichen 27 erlaubt) |
 | **Action Masking** | nur Techniken des gewählten Stils, die in der aktuellen Lage möglich sind |
 | **Ziel** | Griff lösen → mindestens 3 m Abstand → Flucht (+1) |
 | **Episode** | max. 30 s, Entscheidung alle 0.1 s |
@@ -76,9 +77,11 @@ Strassen-Tricks (Beissen, Augen stechen, Tritt in die Hoden, Kopfstoss) per `dir
 Stile (15): `Untrained` (Baseline), `Boxing`, `Kickboxing`, `MuayThai`, `Karate`, `Taekwondo`, `BJJ`, `JuJutsu`, `Judo`,
 `Wrestling`, `Aikido`, `KravMaga`, `WingTsun`, `MMA`, `Mixed` (alle Techniken). Welche Technik zu welchem Stil gehört:
 `TechniqueLibrary.StyleTable` und `StyleTableExtended` bzw. Tabellen in `docs/MODELL.md` (Abschnitt 3 und 3a).
+Jeder Stil hat ausserdem eigene Stärken (z. B. Boxer treffen mit Schlägen besser) und eine eigene Verteidigung (z. B. Ringer werden
+seltener zu Boden gebracht): `StyleSkills`, Abschnitt 3b, Schalter `style_skills`.
 Welche Technik pro Stil am wirksamsten ist: [`docs/TECHNIKEN.md`](docs/TECHNIKEN.md) und im StatsHUD (Tab *Techniken*, Stil wählen).
 
-> **Seit dem erweiterten Technik-Katalog (Dezember 2026) passen ältere `.onnx`-Modelle nicht mehr** (Technik-Branch 53 statt 28).
+> **Seit dem erweiterten Technik-Katalog (Dezember 2026) passen ältere `.onnx`-Modelle nicht mehr** (Technik-Branch 59 statt 28).
 > Szenen neu bauen (Menü *SelfDefenseRL*) und neu trainieren.
 
 ## Einrichtung (einmalig)
@@ -266,8 +269,9 @@ mono simcheck.exe 1.5 flee
 mono simcheck.exe 1.5 flee - 0 x calibrated   # dasselbe mit dem kalibrierten Modell
 mono simcheck.exe 1.5 flee baseline.csv   # Baseline-CSV für analysis/analyze_episodes.py
 mono simcheck.exe validate                # Gegenwehr vs. Nichtstun → docs/VALIDIERUNG.md
-mono simcheck.exe 1.5 flee classic        # nur ursprünglicher Technik-Katalog: muss wie vor der Erweiterung rechnen
-mono simcheck.exe techniques 1.5 300 docs/TECHNIKEN.md   # Wirksamkeit jeder Technik pro Stil
+mono simcheck.exe 1.5 flee classic        # ursprünglicher Katalog, keine Stärken pro Stil: muss wie vor Dezember 2026 rechnen
+mono simcheck.exe 1.5 flee noskills       # voller Katalog, aber alle Stile gleich gut
+mono simcheck.exe techniques 1.5 300 docs/TECHNIKEN.md   # Wirksamkeit jeder Technik pro Stil + Sensitivitätsanalyse
 ```
 
 Zeigt die Erfolgsrate einfacher Baseline-Politiken. Nützlich nach jeder Änderung an den

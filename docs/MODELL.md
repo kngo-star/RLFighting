@@ -98,21 +98,21 @@ alle vier zusätzlich. So lässt sich vergleichen: Welcher Stil ist am besten *m
 Bewusste Entscheidungen, die im Bericht diskutiert werden sollten:
 - **MMA** ohne Leisten- und Augenangriffe (Sport-Regelwerk). Selbstverteidigungs-Systeme (Krav Maga, Wing Tsun, Ju-Jutsu) haben sie.
 - **Aikido** nur mit Hebeln und Würfen, **Boxen** nur mit Schlägen und Rahmen.
-- **Mixed** = alle Techniken. Das ist die Obergrenze: so gut kann ein Agent mit *allem* werden (27 Techniken im ursprünglichen, 52 im vollen Katalog).
+- **Mixed** = alle Techniken. Das ist die Obergrenze: so gut kann ein Agent mit *allem* werden (27 Techniken im ursprünglichen, 58 im vollen Katalog).
 - „Untrained“ ist die Baseline: Deckung, Wegstossen, Hammerfaust, Aufstehen.
 
 ### 3a. Erweiterter Technik-Katalog (Dezember 2026)
 
 Vorher hatten viele Stile nur einen kleinen Teil ihrer echten Techniken (Boxen z. B. keinen Haken, Judo nur einen Wurf).
-Darum gibt es **25 weitere Kerntechniken**, die der jeweilige Stil im Training wirklich unterrichtet.
+Darum gibt es **31 weitere Kerntechniken** (25 im ersten Schritt, 6 im zweiten für dünne Stile), die der jeweilige Stil im Training wirklich unterrichtet.
 Sie stehen in `TechniqueLibrary.AddExtended` und werden über `TechniqueLibrary.StyleTableExtended` den Stilen zugeordnet.
 Sie sind **hinten angehängt**, die Indizes der ursprünglichen 27 Techniken bleiben gleich.
 
 **Schalter `extended_techniques`** (Config / Environment-Parameter, Standard 1):
-- `1` = voller Katalog (52 Techniken, Action-Branch 53).
+- `1` = voller Katalog (58 Techniken, Action-Branch 59).
 - `0` = nur der ursprüngliche Katalog. Die Simulation rechnet dann **Zahl für Zahl wie vorher**. Geprüft mit
   `mono simcheck.exe 1.5 flee classic` und weiteren Varianten sowie `validate classic`: Die Ausgabe ist identisch mit dem Stand vor der Erweiterung.
-- Der Action-Branch hat in beiden Fällen 53 Einträge. **Ältere `.onnx` (Branch 28) passen deshalb nicht mehr. Neu trainieren.**
+- Der Action-Branch hat in beiden Fällen 59 Einträge. **Ältere `.onnx` (Branch 28 bzw. 53) passen deshalb nicht mehr. Neu trainieren.**
 
 | Technik | Beschreibung | Lagen | MassScaling | StrengthScaling | Wirkung | Stile |
 |---|---|---|---|---|---|---|
@@ -141,25 +141,31 @@ Sie sind **hinten angehängt**, die Indizes der ursprünglichen 27 Techniken ble
 | KimuraBearHug | Kimura-Griff an der Hand gegen die Umklammerung | BearHug | – | 0.3 | Griff lösen 45% | BJJ, MMA |
 | ChokeSpinOut | Würgegriff: Arm hoch, unter dem Griff wegdrehen (360°-Befreiung) | Choke | – | 0.3 | Griff lösen 50% | KravMaga |
 | ElbowKneeEscape | Ellbogen-Knie-Flucht aus dem Mount in die Guard | GroundMount | 0.3 | 0.3 | Griff lösen 40%, Abstand 0.4 m | BJJ, Judo, Wrestling, MMA |
+| AxeKick | Axttritt: Bein hoch, Ferse von oben auf Kopf/Schlüsselbein (Naeryo Chagi / Kakato-Otoshi) | StandingFree | 0.55 | – | Schaden 0.22, Treffer 40% | Karate, Taekwondo |
+| SlipCounter | Schlag abtauchen und gleichzeitig kontern (Slip & Counter) | StandingFree | 0.85 | – | Schaden 0.11, Treffer 60% | Boxing, Kickboxing, MMA |
+| Nikyo | Handgelenk nach innen beugen, Schmerz zwingt in die Knie (Nikyo) | Wrist, FrontPin | 0.2 | 0.1 | Griff lösen 50%, Gleichgewicht 0.3, Treffer 60% | JuJutsu, Aikido |
+| KokyuNage | Atemwurf: Schwung des Gegners aufnehmen und umlenken (Kokyu-Nage) | StandingFree, Wrist, FrontPin | 0.3 | – | Gleichgewicht 0.85, Treffer 45% | Aikido |
+| UchiMata | Innenschenkelwurf (Uchi-Mata) | Wrist, FrontPin, Choke | 0.4 | – | Gleichgewicht 1.3, Treffer 45% | Judo |
+| SingleLeg | Einzelbeinangriff (Single-Leg-Takedown) | StandingFree, FrontPin | 0.5 | – | Gleichgewicht 1.0, Treffer 55% | BJJ, Wrestling, MMA |
 
 | Stil | ursprünglich | neu dazu | total |
 |---|---:|---|---:|
 | Untrained | 4 | – | 4 |
-| Boxing | 5 | Hook, Uppercut, BodyHook | 8 |
-| Kickboxing | 8 | Hook, Uppercut, BodyHook, RoundKickHead | 12 |
+| Boxing | 5 | Hook, Uppercut, BodyHook, SlipCounter | 9 |
+| Kickboxing | 8 | Hook, Uppercut, BodyHook, RoundKickHead, SlipCounter | 13 |
 | MuayThai | 10 | Hook, Uppercut, BodyHook, ClinchKnee, RoundKickHead, ClinchSweep | 16 |
-| Karate | 10 | KnifeHand, RoundKickHead, SpinningBackKick, FootSweep | 14 |
-| Taekwondo | 8 | RoundKickHead, SpinningBackKick | 10 |
-| BJJ | 11 | UpKick, DoubleLeg, ArmDrag, FingerPeel, KimuraBearHug, ElbowKneeEscape | 17 |
-| JuJutsu | 15 | KnifeHand, ThroatStrike, UpKick, OsotoGari, SeoiNage, IkkyoArm, ShihoNage, FingerPeel | 23 |
-| Judo | 10 | OsotoGari, OuchiGari, SeoiNage, FootSweep, ArmDrag, ElbowKneeEscape | 16 |
-| Wrestling | 10 | DoubleLeg, ArmDrag, StandingSwitch, ElbowKneeEscape | 14 |
-| Aikido | 6 | KnifeHand, IkkyoArm, IriminNage, ShihoNage | 10 |
+| Karate | 10 | KnifeHand, RoundKickHead, SpinningBackKick, FootSweep, AxeKick | 15 |
+| Taekwondo | 8 | RoundKickHead, SpinningBackKick, AxeKick | 11 |
+| BJJ | 11 | UpKick, DoubleLeg, ArmDrag, FingerPeel, KimuraBearHug, ElbowKneeEscape, SingleLeg | 18 |
+| JuJutsu | 15 | KnifeHand, ThroatStrike, UpKick, OsotoGari, SeoiNage, IkkyoArm, ShihoNage, FingerPeel, Nikyo | 24 |
+| Judo | 10 | OsotoGari, OuchiGari, SeoiNage, FootSweep, ArmDrag, ElbowKneeEscape, UchiMata | 17 |
+| Wrestling | 10 | DoubleLeg, ArmDrag, StandingSwitch, ElbowKneeEscape, SingleLeg | 15 |
+| Aikido | 6 | KnifeHand, IkkyoArm, IriminNage, ShihoNage, Nikyo, KokyuNage | 12 |
 | KravMaga | 17 | Hook, Uppercut, ThroatStrike, UpKick, FingerPeel, ChokeSpinOut | 23 |
 | WingTsun | 11 | KnifeHand, ThroatStrike, ChiSaoTrap | 14 |
-| MMA | 16 | Hook, Uppercut, BodyHook, ClinchKnee, UpKick, OsotoGari, DoubleLeg, ArmDrag, StandingSwitch, KimuraBearHug, ElbowKneeEscape | 27 |
+| MMA | 16 | Hook, Uppercut, BodyHook, ClinchKnee, UpKick, OsotoGari, DoubleLeg, ArmDrag, StandingSwitch, KimuraBearHug, ElbowKneeEscape, SlipCounter, SingleLeg | 29 |
 
-Total Techniken: 52 (ursprünglich 27)
+Total Techniken: 58 (ursprünglich 27)
 
 **Begründung der Zuordnung (Auswahl):**
 - **Boxen, Kickboxen, Muay Thai, MMA:** Haken, Aufwärtshaken und Leberhaken gehören zu den Grundschlägen jedes Box-Lehrplans.
@@ -179,11 +185,42 @@ Total Techniken: 52 (ursprünglich 27)
 - **Aikido, Ju-Jutsu:** Ikkyo, Irimi-Nage und Shiho-Nage sind Grundtechniken. Hebel hängen wenig von der Kraft ab (`StrengthScaling` 0.15–0.2).
 - **Wing Tsun:** Pak Sao / Lap Sao (Arm wegschlagen und kontrollieren) als Befreiung aus Griffen.
 - **Krav Maga:** 360°-Befreiung aus dem Würgegriff (Arm hoch, wegdrehen).
+- **Zweiter Schritt (dünne Stile):** Axttritt (Taekwondo, Karate), Slip & Konter (Boxen, Kickboxen, MMA; negative `Exposure`:
+  während der Ausweichbewegung ist man schwerer zu treffen), Nikyo und Kokyu-Nage (Aikido, Nikyo auch Ju-Jutsu), Uchi-Mata (Judo),
+  Single-Leg (Ringen, BJJ, MMA).
 - **Untrainiert bleibt bewusst unverändert** (Vergleichsbasis). Ein Schwinger ohne Training wäre im Modell nicht von einem Boxer-Haken
   zu unterscheiden, weil die Simulation keine Ausführungsqualität pro Stil kennt.
 
 Welche Technik pro Stil am meisten bringt, steht in [`docs/TECHNIKEN.md`](TECHNIKEN.md) (automatisch erzeugt mit
 `mono simcheck.exe techniques`) und live im StatsHUD (Tab *Techniken*, Stil auswählen).
+
+### 3b. Stärken und Verteidigung pro Stil (`StyleSkills`, Dezember 2026)
+
+Bis hier wirkte eine Technik bei jedem Stil gleich: Ein Boxer schlug nicht besser als ein Aikido-Schüler, und ein Ringer wurde
+genauso leicht zu Boden gebracht wie ein Boxer. Das war unrealistischer als ein paar fehlende Techniken. Darum gibt es jetzt
+`StyleSkills` (in `TechniqueLibrary.cs`), Schalter **`style_skills`** (Standard 1).
+
+**Stärke:** Jede Technik gehört zu einer Klasse (Schläge, offene Hand, Clinch, Tritte, Würfe, Hebel, Befreiungen, Boden).
+Pro Stil und Klasse gibt es eine Stufe: 0 = kein Schwerpunkt, 1 = trainiert, 2 = Kernkompetenz.
+- Trefferquote: +0.25 pro Stufe auf der Logit-Skala (Stufe 2: aus 60 % werden ~71 %).
+- Wirkung: Schaden, Gleichgewicht und Griff lösen × (1 + 0.1 × Stufe), also bis +20 %.
+
+**Verteidigung** (wirkt auf das Skript des Angreifers):
+- *Schläge abwehren*: Trefferchance des Angreifers im Stand minus x (Boxen 10 Prozentpunkte: Kopfbewegung, Deckung, Beinarbeit).
+- *am Boden*: dasselbe, wenn man unten liegt (BJJ 12 Prozentpunkte).
+- *Takedown-Abwehr*: Takedown-Wahrscheinlichkeit × (1 − x) (Ringen 50 %, Judo 45 %, MMA 40 %).
+- *Griff-Abwehr*: Wahrscheinlichkeit, gepackt zu werden, × (1 − x) (Judo, Ringen, Aikido 15 %).
+
+Die volle Tabelle steht in [`docs/TECHNIKEN.md`](TECHNIKEN.md). **Untrainiert** hat überall 0 und bleibt damit die unveränderte
+Vergleichsbasis. **Mixed** hat überall Stufe 1 (solide, aber nirgends Spitze).
+
+**Begründung:** Die Stufen folgen dem Trainingsschwerpunkt der Stile (Boxen = Schläge; Judo, Ringen = Würfe und Takedown-Abwehr;
+BJJ = Boden und Befreiungen; Aikido, Ju-Jutsu = Hebel; Krav Maga, Wing Tsun = offene Hand und Nahkampf; MMA = Clinch, Takedowns, Boden).
+Die Richtung (wer worin besser ist) folgt aus dem Trainingsinhalt, die genauen Grössen sind **Annahmen**. Darum prüft `docs/TECHNIKEN.md` per Sensitivitätsanalyse (Stärken ±50 %, Technik-Kennzahlen ±20 %),
+ob die Ranglisten davon abhängen.
+
+**Prüfung:** Mit `style_skills: 0` und `extended_techniques: 0` rechnet die Simulation Zahl für Zahl wie vor Dezember 2026
+(`mono simcheck.exe 1.5 flee classic` usw., identisch geprüft). Mit `noskills` statt `classic` lässt sich der volle Katalog ohne Stärken rechnen.
 
 ## 4. Angreifer (Skript, `CombatSimulation.UpdateAttacker`)
 

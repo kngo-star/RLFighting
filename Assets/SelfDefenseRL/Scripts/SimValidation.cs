@@ -38,7 +38,7 @@ namespace SelfDefenseRL
         public static readonly float[] MassRatios = { 1.0f, 1.2f, 1.4f, 1.6f, 1.8f };
 
         /// <param name="extended">true = voller Technik-Katalog (Untrainierte haben dann auch den Schwinger), false = ursprünglicher</param>
-        public static Result[] Run(bool calibrated, int episodesPerCell = 200, int seed = 7, bool extended = true)
+        public static Result[] Run(bool calibrated, int episodesPerCell = 200, int seed = 7, bool extended = true, bool skills = true)
         {
             var results = new Result[3];
             for (int p = 0; p < 3; p++)
@@ -47,6 +47,7 @@ namespace SelfDefenseRL
                 var sim = new CombatSimulation(seed + 101 * p);
                 sim.S.Calibrated = calibrated;
                 sim.S.ExtendedTechniques = extended;
+                sim.S.StyleSkills = skills;
                 var rng = new Random(seed * 31 + p);
                 const float dt = 0.02f;
                 for (int sc = 0; sc < EnumCounts.Scenarios; sc++)

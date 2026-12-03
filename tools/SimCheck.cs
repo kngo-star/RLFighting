@@ -4,8 +4,9 @@
 //       Assets/SelfDefenseRL/Scripts/TechniqueRanking.cs
 //   mono simcheck.exe [massRatio] [random|flee] [baseline.csv|-] [massScalingFloor] [dirty] [calibrated]
 //   mono simcheck.exe validate [episoden]      → Gegenwehr vs. Nichtstun (altes + kalibriertes Modell), schreibt docs/VALIDIERUNG.md
-//   Zusatz-Argument "classic" (irgendwo): nur der ursprüngliche Technik-Katalog → muss genau wie vor dem
-//   erweiterten Katalog rechnen (Prüfung nach CLAUDE.md). Ohne "classic": voller Katalog (Standard).
+//   Zusatz-Argument "classic" (irgendwo): ursprünglicher Technik-Katalog und keine Stärken pro Stil → muss genau wie
+//   vor Dezember 2026 rechnen (Prüfung nach CLAUDE.md). Ohne "classic": voller Katalog mit Stärken (Standard).
+//   Zusatz-Argument "noskills": voller Katalog, aber ohne Stärken/Verteidigung pro Stil.
 //   mono simcheck.exe techniques [massRatio] [episoden] → Wirksamkeit jeder Technik pro Stil (docs/TECHNIKEN.md)
 //   (dafür zusätzlich Calibration.cs, CalibrationData.*.cs und SimValidation.cs mitkompilieren)
 //   Mit CSV-Pfad: schreibt Baseline-Episoden (alle Grössen 1.0–1.8) im selben Format wie Unity → analysis/analyze_episodes.py
@@ -18,15 +19,18 @@ using SelfDefenseRL;
 
 public static class SimCheck
 {
+    static bool skills = true; // Stärken und Verteidigung pro Stil (Standard)
     public static void Main(string[] args)
     {
         bool classic = Array.IndexOf(args, "classic") >= 0;
-        if (classic) args = Array.FindAll(args, a => a != "classic");
+        bool noSkills = classic || Array.IndexOf(args, "noskills") >= 0;
+        args = Array.FindAll(args, a => a != "classic" && a != "noskills");
+        skills = !noSkills;
         if (args.Length > 0 && args[0] == "techniques")
         {
             float m = args.Length > 1 ? float.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 1.5f;
             int eps = args.Length > 2 ? int.Parse(args[2]) : 300;
-            string md = TechniqueRanking.Run(m, eps, !classic);
+            string md = TechniqueRanking.Run(m, eps, !classic, skills);
             Console.WriteLine(md);
             if (args.Length > 3) System.IO.File.WriteAllText(args[3], md);
             return;
@@ -34,8 +38,8 @@ public static class SimCheck
         if (args.Length > 0 && args[0] == "validate")
         {
             int n = args.Length > 1 ? int.Parse(args[1]) : 200;
-            var legacy = SimValidation.Run(false, n, 7, !classic);
-            var calibrated = SimValidation.Run(true, n, 7, !classic);
+            var legacy = SimValidation.Run(false, n, 7, !classic, skills);
+            var calibrated = SimValidation.Run(true, n, 7, !classic, skills);
             string report = SimValidation.Report(legacy, calibrated, n);
             Console.WriteLine(report);
             System.IO.File.WriteAllText(args.Length > 2 ? args[2] : "docs/VALIDIERUNG.md", report);
@@ -54,9 +58,10 @@ public static class SimCheck
         sim.S.MassScalingFloor = floor; sim.S.StrengthScalingFloor = floor;
         sim.S.Calibrated = calibratedMode;
         sim.S.ExtendedTechniques = !classic;
+        sim.S.StyleSkills = skills;
         const float dt = 0.02f;
 
-        Console.WriteLine($"Politik={(flee ? "flee" : "random")}, massRatio={mass:0.00}, strengthRatio={strength:0.00}, {episodes} Episoden je Zelle, Modell={(calibratedMode ? "kalibriert" : "alt")}{(classic ? ", Katalog=ursprünglich" : "")}\n");
+        Console.WriteLine($"Politik={(flee ? "flee" : "random")}, massRatio={mass:0.00}, strengthRatio={strength:0.00}, {episodes} Episoden je Zelle, Modell={(calibratedMode ? "kalibriert" : "alt")}{(classic ? ", Katalog=ursprünglich" : "")}{(!classic && !skills ? ", ohne Stärken pro Stil" : "")}\n");
         Console.Write("{0,-16}", "Szenario");
         for (int st = 0; st < EnumCounts.Styles; st++) Console.Write("{0,11}", ((Style)st).ToString());
         Console.WriteLine();
@@ -111,6 +116,7 @@ public static class SimCheck
         var rng = new Random(7); var sim = new CombatSimulation(11);
         sim.S.MassScalingFloor = floor; sim.S.StrengthScalingFloor = floor; sim.S.DirtyTricksForAll = dirty;
         sim.S.ExtendedTechniques = extended;
+        sim.S.StyleSkills = skills;
         sim.S.Calibrated = calibrated;
         var sb = new System.Text.StringBuilder();
         sb.Append("scenario,style,mass_ratio,strength_ratio,success,end_reason,time,health_left,attacker_damage,damage_taken,times_grabbed,takedowns,time_pinned_wall,first_release_time,decisive_technique,dirty_tricks");

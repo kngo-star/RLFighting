@@ -440,6 +440,43 @@ namespace SelfDefenseRL
             var ekFrame = K(0.4f, pel: V(-90, 0, 25), shL: V(-60), elL: V(-110), hipL: V(-70), knL: V(110), hipR: V(-30), knR: V(60));
             var ekOut = K(1f, pel: V(-80, 0, 35), shL: V(-70), elL: V(-100), hipL: V(-100), knL: V(120), hipR: V(-50), knR: V(90), lunge: -0.25f);
             Add(Ground("ElbowKneeEscape", Start, ekFrame, ekOut, H(ekOut, 1.4f), End));
+
+            // ---------- Zweite Ergänzung
+            // Axttritt: gestrecktes Bein senkrecht hoch, dann Ferse gerade nach unten
+            var axeUp = K(0.55f, sp: V(-15), hipR: V(-150, 0, 10), knR: V(5), knL: V(10), shR: V(-90, 0, -10), elR: V(-60));
+            var axe = K(1f, sp: V(10), hipR: V(-75), knR: V(5), knL: V(15), drop: 0.04f, lunge: 0.12f);
+            Add(C("AxeKick", Start, axeUp, axe, H(axe, 1.3f), End));
+
+            // Slip & Counter: Kopf seitlich aus der Schlaglinie, gleichzeitig Gerade
+            var slip = K(0.4f, sp: V(15, 10, 18), hd: V(10, 0, 10), hipL: V(-20), knL: V(30), knR: V(25), drop: 0.08f);
+            var counter = K(1f, sp: V(12, -22, 12), hd: V(10, 0, 8), shR: V(-93, 0, -5), elR: V(-2), shL: V(-120, 0, 12), elL: V(-110),
+                            pel: V(0, -20), knL: V(30), knR: V(20), drop: 0.08f, lunge: 0.1f);
+            Add(C("SlipCounter", Start, slip, counter, H(counter, 1.35f), End));
+
+            // Nikyo: Hand des Gegners an die eigene Schulter, Handgelenk nach innen beugen, Ellbogen drückt runter
+            var nikyoGrip = K(0.4f, sp: V(5), shL: V(-60), elL: V(-120), shR: V(-70), elR: V(-80));
+            var nikyo = K(1f, sp: V(25), shL: V(-45), elL: V(-110), shR: V(-50, 0, -20), elR: V(-50), hipL: V(-30), knL: V(45), drop: 0.15f, lunge: 0.1f);
+            Add(C("Nikyo", Start, nikyoGrip, nikyo, H(nikyo, 1.45f), End));
+
+            // Kokyu-Nage: mitgehen, Arm in weitem Bogen nach vorne unten führen
+            var kokyuIn = K(0.45f, pel: V(0, 45), sp: V(5, 25), shR: V(-110, 0, -10), elR: V(-30), shL: V(-60), elL: V(-50), lunge: 0.15f);
+            var kokyu = K(1f, pel: V(0, 10), sp: V(30, -15), shR: V(-50, 0, 10), elR: V(-15), shL: V(-40), elL: V(-40),
+                          hipL: V(-50), knL: V(65), hipR: V(25), drop: 0.25f, lunge: 0.25f);
+            Add(C("KokyuNage", Start, kokyuIn, kokyu, H(kokyu, 1.45f), End));
+
+            // Uchi-Mata: eindrehen, Bein schwingt zwischen den Beinen des Gegners hoch nach hinten
+            var uchiIn = K(0.4f, pel: V(0, 140), sp: V(20), shL: V(-80), elL: V(-50), shR: V(-110, 0, -30), elR: V(-110),
+                           hipL: V(-30), knL: V(45), drop: 0.15f, lunge: 0.15f);
+            var uchi = K(1f, pel: V(0, 170), sp: V(70), hd: V(25), shL: V(-30, 0, 20), elL: V(-60), shR: V(-60, 0, -30), elR: V(-110),
+                         hipL: V(-15), knL: V(15), hipR: V(80), knR: V(0), drop: 0.05f, lunge: 0.15f);
+            Add(C("UchiMata", Start, uchiIn, uchi, H(uchi, 1.45f), End));
+
+            // Single-Leg: abtauchen, ein Bein des Gegners mit beiden Armen fassen und hochheben
+            var singleShoot = K(0.4f, sp: V(40), hd: V(-15), shL: V(-55), elL: V(-70), shR: V(-55), elR: V(-70),
+                                hipL: V(-70), knL: V(95), hipR: V(-10), knR: V(100), drop: 0.38f, lunge: 0.25f);
+            var single = K(1f, sp: V(15, 30), hd: V(-5), pel: V(0, 30), shL: V(-60, 0, 15), elL: V(-110), shR: V(-60, 0, -15), elR: V(-110),
+                           hipL: V(-40), knL: V(45), hipR: V(5), knR: V(25), drop: 0.15f, lunge: 0.3f);
+            Add(C("SingleLeg", Start, singleShoot, single, H(single, 1.4f), End));
         }
 
         // ================================================================== Techniken von unten (am Boden liegend)
@@ -461,6 +498,8 @@ namespace SelfDefenseRL
             { "ClinchKnee", "G_Knee" }, { "RoundKickHead", "G_Knee" }, { "SpinningBackKick", "G_Knee" },
             { "OsotoGari", "G_Frame" }, { "OuchiGari", "G_Frame" }, { "SeoiNage", "G_Frame" }, { "FootSweep", "G_Knee" },
             { "DoubleLeg", "G_Frame" }, { "ClinchSweep", "G_Frame" }, { "IriminNage", "G_Frame" },
+            { "AxeKick", "G_Knee" }, { "SlipCounter", "G_Strike" }, { "Nikyo", "G_Release" }, { "KokyuNage", "G_Frame" },
+            { "UchiMata", "G_Frame" }, { "SingleLeg", "G_Frame" },
         };
 
         static void BuildGroundClips()
@@ -523,6 +562,7 @@ namespace SelfDefenseRL
             // erweiterter Katalog
             { "Hook", 0.7f }, { "Uppercut", 0.55f }, { "BodyHook", 0.6f }, { "KnifeHand", 0.8f }, { "ThroatStrike", 0.95f },
             { "ClinchKnee", 0.45f }, { "RoundKickHead", 0.9f }, { "SpinningBackKick", 1.05f },
+            { "AxeKick", 0.85f }, { "SlipCounter", 0.95f },
         };
 
         public static float Reach(string technique) => technique != null && Reaches.TryGetValue(technique, out var r) ? r : 0f;
@@ -572,6 +612,9 @@ namespace SelfDefenseRL
             { "ArmDrag", "Arm Drag" }, { "StandingSwitch", "Switch (Umsteiger)" }, { "FingerPeel", "Finger aufhebeln" },
             { "KimuraBearHug", "Kimura gegen Umklammerung" }, { "ChokeSpinOut", "360°-Befreiung" },
             { "ElbowKneeEscape", "Ellbogen-Knie-Flucht" },
+            { "AxeKick", "Axttritt" }, { "AxeKick@Taekwondo", "Naeryo Chagi (Axttritt)" }, { "AxeKick@Karate", "Kakato-Otoshi (Axttritt)" },
+            { "SlipCounter", "Slip & Konter" }, { "Nikyo", "Nikyo (Handgelenkhebel)" }, { "KokyuNage", "Kokyu-Nage (Atemwurf)" },
+            { "UchiMata", "Uchi-Mata (Innenschenkelwurf)" }, { "SingleLeg", "Single-Leg-Takedown" },
         };
 
         /// <summary>Deutscher Name der Technik, passend zum Kampfstil (z. B. FrontKick bei Muay Thai = "Teep").</summary>
