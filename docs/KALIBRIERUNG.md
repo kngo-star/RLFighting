@@ -182,6 +182,26 @@ Das passt zur Darstellung der kleineren Person als schwächer (Boxer sind aber z
 
 Alle Darstellungswerte lassen sich im Inspector abschalten (`ArenaView.mocapTiming`, `HumanoidFigure.mocapChain`).
 
+### Zusatz: Kyokushin-Karate (Dezember 2026)
+
+Für die Darstellung kommen fünf weitere echte Bewegungen eines Kyokushin-Karateka dazu
+(Szczęsna et al. 2021, Datensatz B0367, Lizenz CC0, Vicon 200 Hz, Plug-in Gait): Gyaku-Zuki, Mae-Geri,
+Mawashi-Geri gedan (Low Kick), Mawashi-Geri jodan (High Kick) und Ushiro-Mawashi-Geri (Drehtritt).
+Skript: `tools/kalibrierung/karate_clips.py` (ergänzt `Resources/Mocap/clips.json`). Die Knochen werden aus den
+Gelenkmittelpunkten gebildet, die Plug-in Gait berechnet (LSJC, LEJC, LWJC, LHJC, LKJC, LAJC …).
+
+| Clip | Zeit bis Treffer | zurück | gefundene Bewegungen |
+|---|---:|---:|---:|
+| Gyaku-Zuki | 0.58 s | 0.48 s | 5 |
+| Mae-Geri | 0.32 s | 0.58 s | 6 |
+| Mawashi-Geri gedan | 0.34 s | 0.69 s | 6 |
+| Mawashi-Geri jodan | 0.38 s | 0.74 s | 6 |
+| Ushiro-Mawashi-Geri | 0.43 s | 0.30 s | 6 |
+
+Benutzt werden sie für Fauststoss (alle Stile), Frontaltritt (Karate, Taekwondo), Low Kick (alle ausser Muay Thai),
+High Kick und Drehtritt. Die Zeiten fliessen **nicht** in die Simulation ein (`CalibrationData.Mocap.cs` bleibt aus CMU),
+weil es nur ein Sportler ist. Der Gyaku-Zuki (0.58 s) passt zum CMU-Karate-Fauststoss (0.50 s, 6 Aufnahmen).
+
 ---
 
 ## 4. Prüfung gegen echte Fälle
@@ -267,6 +287,8 @@ source venv/bin/activate
 pip install pandas numpy scipy statsmodels matplotlib       # einmalig
 python tools/kalibrierung/ufc_kalibrierung.py   # lädt die UFC-CSV nach tools/kalibrierung/daten/, schreibt CalibrationData.Ufc.cs
 python tools/kalibrierung/mocap_timing.py       # lädt die BVH-Aufnahmen, schreibt CalibrationData.Mocap.cs
+python tools/kalibrierung/mocap_clips.py        # CMU-Clips für die Figuren → Resources/Mocap/clips.json
+python tools/kalibrierung/karate_clips.py       # Kyokushin-Clips dazu (B0367.zip vorher nach daten/karate/ entpacken, pip install c3d)
 
 # Prüfen ohne Unity
 mcs -out:simcheck.exe tools/SimCheck.cs Assets/SelfDefenseRL/Scripts/{Enums,TechniqueLibrary,CombatSimulation,Calibration,CalibrationData.Ufc,CalibrationData.Mocap,SimValidation}.cs
@@ -294,6 +316,9 @@ Die UFC-Daten werden täglich aktualisiert; ein neuer Lauf kann die Zahlen leich
 - FightTracker: Real-time predictive analytics for Mixed Martial Arts bouts (arXiv 2312.11067, nutzt dieselben offiziellen UFC-Daten).
   https://arxiv.org/abs/2312.11067
 - CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu (BVH: https://github.com/una-dinosauria/cmu-mocap)
+- Szczęsna A, Błaszczyszyn M, Pawlyta M (2021). Optical motion capture dataset of selected techniques in beginner and advanced
+  Kyokushin karate athletes. *Scientific Data* 8:13. https://doi.org/10.1038/s41597-021-00801-5 · Daten (CC0):
+  https://doi.org/10.6084/m9.figshare.12925757
 - Kleck G, Tark J (2004). The Impact of Victim Self-Protection on Rape Completion and Injury. NIJ, NCJ 211201.
   https://www.ojp.gov/pdffiles1/nij/grants/211201.pdf
 - Tark J, Kleck G (2014). Resisting Rape: The Effects of Victim Self-Protection on Rape Completion and Injury.

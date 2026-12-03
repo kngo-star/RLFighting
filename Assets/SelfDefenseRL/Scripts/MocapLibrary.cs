@@ -111,20 +111,31 @@ namespace SelfDefenseRL
         /// </summary>
         public static MocapClip ForDefender(string technique, Style style)
         {
+            bool karate = style == Style.Karate || style == Style.Taekwondo;
             switch (technique)
             {
-                case "JabCross":
-                case "ReversePunch": return Get("Punch_R");
+                case "JabCross": return Get("Punch_R");
+                // Gyaku-Zuki eines Kyokushin-Karateka (Szczęsna et al. 2021), ohne Aufnahme: CMU-Schlag
+                case "ReversePunch": return First(Get("Karate_GyakuZuki_R"), Get("Punch_R"));
                 case "PalmStrike":
-                case "FaceStrike": return Get("Punch_R2");
+                case "FaceStrike":
+                case "ThroatStrike": return Get("Punch_R2");
                 case "EyePoke": return Get("Punch_L");
-                case "FrontKick": return Get(style == Style.MuayThai ? "FrontKick_L" : "FrontKick_R"); // Teep mit dem Führbein
+                case "FrontKick":
+                    if (style == Style.MuayThai) return Get("FrontKick_L");               // Teep mit dem Führbein
+                    return First(karate ? Get("Karate_MaeGeri_R") : null, Get("FrontKick_R"));
                 case "SideKick": return Get("SideKick_R");
-                // Low Kick und Tritt in die Leiste: Die freien Aufnahmen treten auf Brust-/Kopfhöhe → Schlüsselbilder.
-                // Ellbogen, Knie, Würfe, Befreiungen, Boden: keine freie Aufnahme vorhanden → Schlüsselbilder.
+                // Low Kick: Kyokushin Mawashi-Geri gedan (Muay Thai behält den eigenen Schlüsselbild-Tritt mit Armschwung)
+                case "RoundKickThigh": return style == Style.MuayThai ? null : Get("Karate_MawashiGedan_R");
+                case "RoundKickHead": return Get("Karate_MawashiJodan_R");
+                case "SpinningBackKick": return Get("Karate_UshiroMawashi_R");
+                // Tritt in die Leiste: die freien Aufnahmen treten zu hoch → Schlüsselbilder.
+                // Haken, Ellbogen, Knie, Würfe, Befreiungen, Boden: keine freie Aufnahme vorhanden → Schlüsselbilder.
                 default: return null;
             }
         }
+
+        static MocapClip First(MocapClip a, MocapClip b) => a != null ? a : b;
 
         /// <summary>Clip für einen Schlag der grösseren Person (Boxer-Aufnahmen). Im Griff oder im Mount: null.</summary>
         public static MocapClip ForAttacker(string clipName)
