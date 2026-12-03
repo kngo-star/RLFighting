@@ -36,3 +36,4 @@ environment_parameters:
   mass_scaling_floor: 0     # Sensitivitätsanalyse: z. B. 0.6 → keine Technik wirkt unabhängig von der Kraft
   strength_scaling_floor: 0
   dirty_tricks: 0           # 1 = jeder Stil darf zusätzlich beissen, Augen stechen, Hoden treten, Kopfstoss
+  extended_techniques: 1    # 1 = voller Technik-Katalog pro Stil (52 Techniken), 0 = ursprünglicher Katalog (27)

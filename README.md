@@ -21,7 +21,8 @@ und ab welchem Grössenverhältnis ändert sich die beste Strategie?*
 Assets/SelfDefenseRL/
   Scripts/
     Enums.cs              Szenarien, Stile, Grifftypen, Bewegungen
-    TechniqueLibrary.cs   27 abstrakte Techniken (inkl. Strassen-Tricks), Stil-Tabelle (15 Kampfstile)
+    TechniqueLibrary.cs   52 abstrakte Techniken (27 ursprüngliche + 25 erweiterte, inkl. Strassen-Tricks), Stil-Tabellen (15 Kampfstile)
+    TechniqueRanking.cs   Wirksamkeit jeder Technik pro Stil ohne Training → docs/TECHNIKEN.md
     CameraFollow.cs       Demo-Kamera: folgt seitlich, wackelt bei Treffern
     CombatSimulation.cs   Kampfmodell in reinem C# (Angreifer-KI, Griffe, Schaden, Flucht)
     DefenderAgent.cs      ML-Agents-Agent: Observations, Action Masking, Rewards, Statistik
@@ -33,6 +34,7 @@ Assets/SelfDefenseRL/
     Calibration.cs        kalibrierter Modus: Kraft, Trefferquoten, Dauer aus echten Daten (docs/KALIBRIERUNG.md)
     CalibrationData.*.cs  automatisch erzeugte Messwerte (UFC, Motion Capture) – nicht von Hand ändern
     SimValidation.cs      Prüfung gegen echte Fälle: Gegenwehr vs. Nichtstun
+    MocapLibrary.cs       echte Bewegungen (CMU, Kyokushin-Karate) für Schläge und Tritte
   Editor/
     SceneBuilder.cs       Menü "SelfDefenseRL" → baut die Szenen automatisch
     ValidationMenu.cs     Menü "SelfDefenseRL → Validierung" → schreibt docs/VALIDIERUNG.md
@@ -43,8 +45,8 @@ config/
   styles/style_*.yaml           ein Training pro Kampfstil (fairer Vergleich)
 scripts/make_style_configs.py   erzeugt die Stil-Configs neu
 analysis/analyze_episodes.py    Heatmaps & Tabellen aus der CSV
-tools/SimCheck.cs               Plausibilitätscheck des Modells ohne Unity (auch: validate, calibrated)
-tools/kalibrierung/             Skripte: UFC-Statistik und Motion Capture auswerten → CalibrationData.*.cs
+tools/SimCheck.cs               Plausibilitätscheck des Modells ohne Unity (auch: validate, calibrated, classic, techniques)
+tools/kalibrierung/             Skripte: UFC-Statistik und Motion Capture auswerten → CalibrationData.*.cs, Mocap-Clips (CMU, karate_clips.py)
 tools/QLearning.cs              Q-Learning ohne Unity, ausführliche Version (3 Seeds, Rangliste, Sensitivität)
 tools/QLearningEinfach.cs       Q-Learning ohne Unity, einfache Lernversion (epsilon-greedy, Softmax, UCB)
 tools/Kursplaner.cs             Business-Anwendung: Selbstschutz-Kurs pro Berufsgruppe (nutzt QLearningEinfach.cs)
@@ -53,6 +55,8 @@ analysis/plot_qlearning.py      Grafiken zu QLearningEinfach.cs
 docs/MODELL.md                  alle Modellannahmen + Reward-Design
 docs/KALIBRIERUNG.md            welche Zahlen aus echten Daten kommen, mit Quellen
 docs/VALIDIERUNG.md             Ergebnis der Prüfung gegen echte Fälle (automatisch erzeugt)
+docs/TECHNIKEN.md               welche Technik pro Stil am meisten bringt (automatisch erzeugt)
+docs/MAKEHUMAN.md               realistische Figuren aus MakeHuman in der Demo-Szene
 ```
 
 ## RL-Design in Kürze
@@ -61,7 +65,7 @@ docs/VALIDIERUNG.md             Ergebnis der Prüfung gegen echte Fälle (automa
 |---|---|
 | **Algorithmus** | PPO (ML-Agents), optional Curriculum Learning |
 | **Observations** | 47 Werte: Szenario, Stil, Masse/Kraft-Verhältnis, eigener Zustand, Grifftyp, Zustand des Angreifers, Positionen, Platz bis zur Wand, Zeit |
-| **Actions** | 2 diskrete Branches: Bewegung (5) und Technik (28: 27 Techniken + «nichts tun») |
+| **Actions** | 2 diskrete Branches: Bewegung (5) und Technik (53: 52 Techniken + «nichts tun»; mit `extended_techniques: 0` nur die ursprünglichen 27 erlaubt) |
 | **Action Masking** | nur Techniken des gewählten Stils, die in der aktuellen Lage möglich sind |
 | **Ziel** | Griff lösen → mindestens 3 m Abstand → Flucht (+1) |
 | **Episode** | max. 30 s, Entscheidung alle 0.1 s |
@@ -71,7 +75,11 @@ Strassen-Tricks (Beissen, Augen stechen, Tritt in die Hoden, Kopfstoss) per `dir
 
 Stile (15): `Untrained` (Baseline), `Boxing`, `Kickboxing`, `MuayThai`, `Karate`, `Taekwondo`, `BJJ`, `JuJutsu`, `Judo`,
 `Wrestling`, `Aikido`, `KravMaga`, `WingTsun`, `MMA`, `Mixed` (alle Techniken). Welche Technik zu welchem Stil gehört:
-`TechniqueLibrary.StyleTable` bzw. Tabelle in `docs/MODELL.md`.
+`TechniqueLibrary.StyleTable` und `StyleTableExtended` bzw. Tabellen in `docs/MODELL.md` (Abschnitt 3 und 3a).
+Welche Technik pro Stil am wirksamsten ist: [`docs/TECHNIKEN.md`](docs/TECHNIKEN.md) und im StatsHUD (Tab *Techniken*, Stil wählen).
+
+> **Seit dem erweiterten Technik-Katalog (Dezember 2026) passen ältere `.onnx`-Modelle nicht mehr** (Technik-Branch 53 statt 28).
+> Szenen neu bauen (Menü *SelfDefenseRL*) und neu trainieren.
 
 ## Einrichtung (einmalig)
 
@@ -253,11 +261,13 @@ und `python tools/kalibrierung/mocap_timing.py`.
 ```bash
 S=Assets/SelfDefenseRL/Scripts
 mcs -out:simcheck.exe tools/SimCheck.cs $S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs \
-    $S/Calibration.cs $S/CalibrationData.Ufc.cs $S/CalibrationData.Mocap.cs $S/SimValidation.cs
+    $S/Calibration.cs $S/CalibrationData.Ufc.cs $S/CalibrationData.Mocap.cs $S/SimValidation.cs $S/TechniqueRanking.cs
 mono simcheck.exe 1.5 flee
 mono simcheck.exe 1.5 flee - 0 x calibrated   # dasselbe mit dem kalibrierten Modell
 mono simcheck.exe 1.5 flee baseline.csv   # Baseline-CSV für analysis/analyze_episodes.py
 mono simcheck.exe validate                # Gegenwehr vs. Nichtstun → docs/VALIDIERUNG.md
+mono simcheck.exe 1.5 flee classic        # nur ursprünglicher Technik-Katalog: muss wie vor der Erweiterung rechnen
+mono simcheck.exe techniques 1.5 300 docs/TECHNIKEN.md   # Wirksamkeit jeder Technik pro Stil
 ```
 
 Zeigt die Erfolgsrate einfacher Baseline-Politiken. Nützlich nach jeder Änderung an den

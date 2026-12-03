@@ -163,12 +163,19 @@ namespace SelfDefenseRL
                 case "ReversePunch":
                 case "FaceStrike":
                 case "EyePoke":
+                // erweiterter Katalog: gleiche Bewegungsklasse (Hand zum Ziel)
+                case "Hook":
+                case "Uppercut":
+                case "BodyHook":
+                case "KnifeHand":
+                case "ThroatStrike":
                     return CalibrationData.PunchSamples >= MinMocapSamples ? CalibrationData.PunchToImpact : t.Duration;
                 case "FrontKick":
                 case "KickKnee":
                 case "GroinKick":
                     return CalibrationData.FrontKickSamples >= MinMocapSamples ? CalibrationData.FrontKickToImpact : t.Duration;
                 case "RoundKickThigh":
+                case "RoundKickHead":
                     return CalibrationData.RoundKickSamples >= MinMocapSamples ? CalibrationData.RoundKickToImpact : t.Duration;
                 case "SideKick":
                     return CalibrationData.SideKickSamples >= MinMocapSamples ? CalibrationData.SideKickToImpact : t.Duration;

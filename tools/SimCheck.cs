@@ -1,8 +1,12 @@
 // Schneller Plausibilitäts-Check des Kampfmodells OHNE Unity (läuft mit Mono/.NET).
 //   mcs -out:simcheck.exe tools/SimCheck.cs Assets/SelfDefenseRL/Scripts/Enums.cs \
-//       Assets/SelfDefenseRL/Scripts/TechniqueLibrary.cs Assets/SelfDefenseRL/Scripts/CombatSimulation.cs
+//       Assets/SelfDefenseRL/Scripts/TechniqueLibrary.cs Assets/SelfDefenseRL/Scripts/CombatSimulation.cs \
+//       Assets/SelfDefenseRL/Scripts/TechniqueRanking.cs
 //   mono simcheck.exe [massRatio] [random|flee] [baseline.csv|-] [massScalingFloor] [dirty] [calibrated]
 //   mono simcheck.exe validate [episoden]      → Gegenwehr vs. Nichtstun (altes + kalibriertes Modell), schreibt docs/VALIDIERUNG.md
+//   Zusatz-Argument "classic" (irgendwo): nur der ursprüngliche Technik-Katalog → muss genau wie vor dem
+//   erweiterten Katalog rechnen (Prüfung nach CLAUDE.md). Ohne "classic": voller Katalog (Standard).
+//   mono simcheck.exe techniques [massRatio] [episoden] → Wirksamkeit jeder Technik pro Stil (docs/TECHNIKEN.md)
 //   (dafür zusätzlich Calibration.cs, CalibrationData.*.cs und SimValidation.cs mitkompilieren)
 //   Mit CSV-Pfad: schreibt Baseline-Episoden (alle Grössen 1.0–1.8) im selben Format wie Unity → analysis/analyze_episodes.py
 // Gibt die Erfolgsrate einer einfachen Politik pro Szenario x Stil aus:
@@ -16,11 +20,22 @@ public static class SimCheck
 {
     public static void Main(string[] args)
     {
+        bool classic = Array.IndexOf(args, "classic") >= 0;
+        if (classic) args = Array.FindAll(args, a => a != "classic");
+        if (args.Length > 0 && args[0] == "techniques")
+        {
+            float m = args.Length > 1 ? float.Parse(args[1], System.Globalization.CultureInfo.InvariantCulture) : 1.5f;
+            int eps = args.Length > 2 ? int.Parse(args[2]) : 300;
+            string md = TechniqueRanking.Run(m, eps, !classic);
+            Console.WriteLine(md);
+            if (args.Length > 3) System.IO.File.WriteAllText(args[3], md);
+            return;
+        }
         if (args.Length > 0 && args[0] == "validate")
         {
             int n = args.Length > 1 ? int.Parse(args[1]) : 200;
-            var legacy = SimValidation.Run(false, n);
-            var calibrated = SimValidation.Run(true, n);
+            var legacy = SimValidation.Run(false, n, 7, !classic);
+            var calibrated = SimValidation.Run(true, n, 7, !classic);
             string report = SimValidation.Report(legacy, calibrated, n);
             Console.WriteLine(report);
             System.IO.File.WriteAllText(args.Length > 2 ? args[2] : "docs/VALIDIERUNG.md", report);
@@ -32,15 +47,16 @@ public static class SimCheck
         int episodes = 1000;
         bool dirty = args.Length > 4 && args[4] == "dirty";
         float floor = args.Length > 3 ? float.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : 0f;
-        if (args.Length > 2 && args[2] != "-") { WriteCsv(args[2], args.Length > 1 && args[1] == "flee", floor, dirty, Array.IndexOf(args, "calibrated") >= 0); return; }
+        if (args.Length > 2 && args[2] != "-") { WriteCsv(args[2], args.Length > 1 && args[1] == "flee", floor, dirty, Array.IndexOf(args, "calibrated") >= 0, !classic); return; }
         bool flee = args.Length > 1 && args[1] == "flee";
         var rng = new Random(1);
         var sim = new CombatSimulation(42);
         sim.S.MassScalingFloor = floor; sim.S.StrengthScalingFloor = floor;
         sim.S.Calibrated = calibratedMode;
+        sim.S.ExtendedTechniques = !classic;
         const float dt = 0.02f;
 
-        Console.WriteLine($"Politik={(flee ? "flee" : "random")}, massRatio={mass:0.00}, strengthRatio={strength:0.00}, {episodes} Episoden je Zelle, Modell={(calibratedMode ? "kalibriert" : "alt")}\n");
+        Console.WriteLine($"Politik={(flee ? "flee" : "random")}, massRatio={mass:0.00}, strengthRatio={strength:0.00}, {episodes} Episoden je Zelle, Modell={(calibratedMode ? "kalibriert" : "alt")}{(classic ? ", Katalog=ursprünglich" : "")}\n");
         Console.Write("{0,-16}", "Szenario");
         for (int st = 0; st < EnumCounts.Styles; st++) Console.Write("{0,11}", ((Style)st).ToString());
         Console.WriteLine();
@@ -89,11 +105,12 @@ public static class SimCheck
         return choice;
     }
 
-    static void WriteCsv(string path, bool flee, float floor, bool dirty, bool calibrated)
+    static void WriteCsv(string path, bool flee, float floor, bool dirty, bool calibrated, bool extended)
     {
         var inv = System.Globalization.CultureInfo.InvariantCulture;
         var rng = new Random(7); var sim = new CombatSimulation(11);
         sim.S.MassScalingFloor = floor; sim.S.StrengthScalingFloor = floor; sim.S.DirtyTricksForAll = dirty;
+        sim.S.ExtendedTechniques = extended;
         sim.S.Calibrated = calibrated;
         var sb = new System.Text.StringBuilder();
         sb.Append("scenario,style,mass_ratio,strength_ratio,success,end_reason,time,health_left,attacker_damage,damage_taken,times_grabbed,takedowns,time_pinned_wall,first_release_time,decisive_technique,dirty_tricks");
