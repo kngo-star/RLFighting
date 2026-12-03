@@ -48,6 +48,14 @@ namespace SelfDefenseRL
         readonly long[] knockdowns = new long[TechniqueLibrary.Count];
         readonly long[] decisive = new long[TechniqueLibrary.Count];
         readonly long[] wallTurns = new long[TechniqueLibrary.Count];
+        // dasselbe pro Kampfstil (für die Rangliste pro Stil im Tab "Techniken")
+        readonly long[,] usesS = new long[EnumCounts.Styles, TechniqueLibrary.Count];
+        readonly long[,] hitsS = new long[EnumCounts.Styles, TechniqueLibrary.Count];
+        readonly long[,] releasesS = new long[EnumCounts.Styles, TechniqueLibrary.Count];
+        readonly long[,] knockdownsS = new long[EnumCounts.Styles, TechniqueLibrary.Count];
+        readonly long[,] decisiveS = new long[EnumCounts.Styles, TechniqueLibrary.Count];
+        readonly long[,] wallTurnsS = new long[EnumCounts.Styles, TechniqueLibrary.Count];
+        int techStyle = -1; // Tab "Techniken": -1 = alle Stile zusammen, sonst nur dieser Stil
         float sumEscapeTime, sumPinned;
 
         // Lernkurve: Erfolgsrate je Block von bucketSize Episoden. Werden es zu viele Blöcke,
@@ -173,10 +181,19 @@ namespace SelfDefenseRL
                 releases[i] += s.TechniqueReleases[i];
                 knockdowns[i] += s.TechniqueKnockdowns[i];
                 wallTurns[i] += s.TechniqueWallTurns[i];
+                usesS[st, i] += s.TechniqueUses[i];
+                hitsS[st, i] += s.TechniqueHits[i];
+                releasesS[st, i] += s.TechniqueReleases[i];
+                knockdownsS[st, i] += s.TechniqueKnockdowns[i];
+                wallTurnsS[st, i] += s.TechniqueWallTurns[i];
             }
             if (s.Success)
             {
-                if (s.DecisiveTechnique >= 0 && s.DecisiveTechnique < decisive.Length) decisive[s.DecisiveTechnique]++;
+                if (s.DecisiveTechnique >= 0 && s.DecisiveTechnique < decisive.Length)
+                {
+                    decisive[s.DecisiveTechnique]++;
+                    decisiveS[st, s.DecisiveTechnique]++;
+                }
                 sumEscapeTime += s.Time;
                 styleEscapeTime[st] += s.Time;
             }
@@ -220,6 +237,9 @@ namespace SelfDefenseRL
             System.Array.Clear(uses, 0, uses.Length); System.Array.Clear(hits, 0, hits.Length);
             System.Array.Clear(releases, 0, releases.Length); System.Array.Clear(knockdowns, 0, knockdowns.Length);
             System.Array.Clear(decisive, 0, decisive.Length); System.Array.Clear(wallTurns, 0, wallTurns.Length);
+            System.Array.Clear(usesS, 0, usesS.Length); System.Array.Clear(hitsS, 0, hitsS.Length);
+            System.Array.Clear(releasesS, 0, releasesS.Length); System.Array.Clear(knockdownsS, 0, knockdownsS.Length);
+            System.Array.Clear(decisiveS, 0, decisiveS.Length); System.Array.Clear(wallTurnsS, 0, wallTurnsS.Length);
             sumEscapeTime = sumPinned = 0f;
             history.Clear(); bucketSize = 20; bucketN = bucketWins = 0;
             recent.Clear(); recentWins = 0;
@@ -716,8 +736,39 @@ namespace SelfDefenseRL
         // ------------------------------------------------------------------ Tab: Techniken
         static readonly string[] TechHeaders = { "Technik", "benutzt", "Treffer", "löst Griff", "wirft um", "dreht", "entscheidend" };
 
+        static long[] Row(long[,] a, int style)
+        {
+            var r = new long[a.GetLength(1)];
+            for (int i = 0; i < r.Length; i++) r[i] = a[style, i];
+            return r;
+        }
+
         void DrawTechniques(ref float y, float w)
         {
+            // Stil-Auswahl: Rangliste aller Stile zusammen oder nur eines Stils (mit allen seinen Techniken)
+            {
+                float bx = 0f, bh = 24f;
+                if (FlatButton(new Rect(bx, y, 64, bh), "Alle", techStyle < 0)) { techStyle = -1; scroll = Vector2.zero; }
+                bx += 70f;
+                for (int st = 0; st < EnumCounts.Styles; st++)
+                {
+                    if (byStyle[st].n == 0 && techStyle != st) continue;
+                    string label = StyleNames[st];
+                    float bw = Mathf.Max(56f, 10f + label.Length * 7.2f);
+                    if (bx + bw > w) { bx = 0f; y += bh + 4f; }
+                    if (FlatButton(new Rect(bx, y, bw, bh), label, techStyle == st)) { techStyle = st; scroll = Vector2.zero; }
+                    bx += bw + 6f;
+                }
+                y += bh + 10f;
+            }
+            var uses = techStyle < 0 ? this.uses : Row(usesS, techStyle);
+            var hits = techStyle < 0 ? this.hits : Row(hitsS, techStyle);
+            var releases = techStyle < 0 ? this.releases : Row(releasesS, techStyle);
+            var knockdowns = techStyle < 0 ? this.knockdowns : Row(knockdownsS, techStyle);
+            var decisive = techStyle < 0 ? this.decisive : Row(decisiveS, techStyle);
+            var wallTurns = techStyle < 0 ? this.wallTurns : Row(wallTurnsS, techStyle);
+            Style selStyle = techStyle < 0 ? Style.Mixed : (Style)techStyle;
+
             float[] colW = { 136, 70, 62, 76, 66, 52, 0 };
             colW[6] = w - colW.Take(6).Sum();
             float[] colX = new float[colW.Length];
@@ -740,14 +791,18 @@ namespace SelfDefenseRL
             y += 28;
 
             long decTotal = decisive.Sum();
-            var rows = Enumerable.Range(1, TechniqueLibrary.Count - 1).Where(i => uses[i] > 0).ToList();
+            // pro Stil: alle Techniken des Stils (auch noch nie benutzte), sonst nur benutzte
+            var rows = techStyle >= 0
+                ? TechniqueLibrary.TechniquesOf(selStyle).Where(i => uses[i] > 0 || !(TechniqueLibrary.All[i].IsGuard || TechniqueLibrary.All[i].IsStandUp)).ToList()
+                : Enumerable.Range(1, TechniqueLibrary.Count - 1).Where(i => uses[i] > 0).ToList();
+            System.Func<long, long, float> rate = (a, b) => b > 0 ? (float)a / b : 0f;
             System.Func<int, float> key = i =>
             {
                 switch (sortCol)
                 {
                     case 1: return uses[i];
-                    case 2: return (float)hits[i] / uses[i];
-                    case 3: return (float)releases[i] / uses[i];
+                    case 2: return rate(hits[i], uses[i]);
+                    case 3: return rate(releases[i], uses[i]);
                     case 4: return knockdowns[i];
                     case 5: return wallTurns[i];
                     case 6: return decTotal == 0 ? 0f : (float)decisive[i] / decTotal;
@@ -771,11 +826,12 @@ namespace SelfDefenseRL
                 if (hover) Fill(row, CCardHi, 4f);
                 else if (n % 2 == 1) Fill(row, new Color(1f, 1f, 1f, 0.03f), 4f);
 
-                float hitRate = (float)hits[i] / uses[i];
-                float relRate = (float)releases[i] / uses[i];
+                float hitRate = rate(hits[i], uses[i]);
+                float relRate = rate(releases[i], uses[i]);
                 float decRate = decTotal == 0 ? 0f : (float)decisive[i] / decTotal;
 
-                Txt(new Rect(colX[0] + 4, y, colW[0] - 4, 24), t.Name, sText, t.IsDirty ? CDirty : CText);
+                string tName = techStyle >= 0 ? TechniqueAnimations.DisplayName(t.Name, selStyle) : t.Name;
+                Txt(new Rect(colX[0] + 4, y, colW[0] - 4, 24), tName, sText, t.IsDirty ? CDirty : (uses[i] == 0 ? CDim : CText));
                 Txt(new Rect(colX[1], y, colW[1] - 4, 24), uses[i].ToString("N0"), sRight, CText);
                 Txt(new Rect(colX[2], y, colW[2] - 4, 24), hitRate.ToString("P0"), sRight, CText);
                 Txt(new Rect(colX[3], y, colW[3] - 4, 24), relRate.ToString("P0"), sRight, relRate > 0.15f ? CGood : CText);
@@ -787,7 +843,7 @@ namespace SelfDefenseRL
                 if (maxDec > 0) Fill(new Rect(bar.x, bar.y, bar.width * decisive[i] / (float)maxDec, bar.height), CAccent, 4f);
                 Txt(new Rect(bar.xMax, y, 46, 24), decRate.ToString("P0"), sRightBold, CText);
 
-                if (hover) hoverText = $"{t.Name}: {t.Description}{(t.IsDirty ? "  (Strassen-Trick)" : "")}";
+                if (hover) hoverText = $"{t.Name}: {t.Description}{(t.IsDirty ? "  (Strassen-Trick)" : "")}{(t.IsExtended ? "  (erweiterter Katalog)" : "")}";
                 y += 25;
                 n++;
             }
@@ -803,7 +859,8 @@ namespace SelfDefenseRL
                 "benutzt = wie oft eingesetzt · Treffer = Anteil Einsätze, die getroffen haben · " +
                 "löst Griff = Anteil Einsätze, die einen Griff gelöst haben · wirft um = grössere Person zu Boden gebracht · " +
                 "dreht = Position an der Wand umgedreht (Underhook) · entscheidend = Anteil der gelungenen Fluchten, bei denen " +
-                "diese Technik die letzte wirksame Aktion war. Orange = Strassen-Trick. Spaltenkopf anklicken zum Sortieren.",
+                "diese Technik die letzte wirksame Aktion war. Orange = Strassen-Trick. Spaltenkopf anklicken zum Sortieren. " +
+                "Oben einen Stil wählen = Rangliste nur für diesen Stil (grau = noch nie benutzt). Rangliste ohne Training: docs/TECHNIKEN.md.",
                 sWrap, CDim);
             y += 112;
         }
@@ -981,7 +1038,7 @@ namespace SelfDefenseRL
                 for (int i = 1; i < TechniqueLibrary.Count; i++)
                 {
                     var t = TechniqueLibrary.All[i];
-                    if (!TechniqueLibrary.Allowed(t, s.Style, s.S.DirtyTricksForAll)) continue;
+                    if (!TechniqueLibrary.Allowed(t, s.Style, s.S.DirtyTricksForAll, s.S.ExtendedTechniques)) continue;
                     string label = TechniqueAnimations.DisplayName(t.Name, s.Style);
                     float cw = sSmall.CalcSize(new GUIContent(label)).x + 14;
                     if (cx + cw > w) { cx = 150; cy += 22; }

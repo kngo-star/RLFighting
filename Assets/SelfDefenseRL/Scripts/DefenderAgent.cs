@@ -132,6 +132,8 @@ namespace SelfDefenseRL
             // Kalibrierter Modus (docs/KALIBRIERUNG.md): Kraft, Trefferquoten und Dauer aus echten Daten
             Sim.S.Calibrated = CalibratedOverride >= 0 ? CalibratedOverride == 1 : p.GetWithDefault("calibrated", 0f) > 0.5f;
             Sim.S.StrengthComposition = p.GetWithDefault("strength_composition", 1f);
+            // Voller Technik-Katalog pro Stil (Standard). 0 = ursprünglicher Katalog (Vergleich mit älteren Läufen).
+            Sim.S.ExtendedTechniques = p.GetWithDefault("extended_techniques", 1f) > 0.5f;
 
             if (evaluationSweep)
             {

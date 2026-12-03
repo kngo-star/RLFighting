@@ -37,7 +37,8 @@ namespace SelfDefenseRL
         public const float SeriousInjury = 0.5f;
         public static readonly float[] MassRatios = { 1.0f, 1.2f, 1.4f, 1.6f, 1.8f };
 
-        public static Result[] Run(bool calibrated, int episodesPerCell = 200, int seed = 7)
+        /// <param name="extended">true = voller Technik-Katalog (Untrainierte haben dann auch den Schwinger), false = ursprünglicher</param>
+        public static Result[] Run(bool calibrated, int episodesPerCell = 200, int seed = 7, bool extended = true)
         {
             var results = new Result[3];
             for (int p = 0; p < 3; p++)
@@ -45,6 +46,7 @@ namespace SelfDefenseRL
                 var res = new Result { Policy = (Policy)p };
                 var sim = new CombatSimulation(seed + 101 * p);
                 sim.S.Calibrated = calibrated;
+                sim.S.ExtendedTechniques = extended;
                 var rng = new Random(seed * 31 + p);
                 const float dt = 0.02f;
                 for (int sc = 0; sc < EnumCounts.Scenarios; sc++)
