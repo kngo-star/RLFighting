@@ -98,8 +98,92 @@ alle vier zusätzlich. So lässt sich vergleichen: Welcher Stil ist am besten *m
 Bewusste Entscheidungen, die im Bericht diskutiert werden sollten:
 - **MMA** ohne Leisten- und Augenangriffe (Sport-Regelwerk). Selbstverteidigungs-Systeme (Krav Maga, Wing Tsun, Ju-Jutsu) haben sie.
 - **Aikido** nur mit Hebeln und Würfen, **Boxen** nur mit Schlägen und Rahmen.
-- **Mixed** = alle Techniken. Das ist die Obergrenze: so gut kann ein Agent mit *allem* werden (27 Techniken).
+- **Mixed** = alle Techniken. Das ist die Obergrenze: so gut kann ein Agent mit *allem* werden (27 Techniken im ursprünglichen, 52 im vollen Katalog).
 - „Untrained“ ist die Baseline: Deckung, Wegstossen, Hammerfaust, Aufstehen.
+
+### 3a. Erweiterter Technik-Katalog (Dezember 2026)
+
+Vorher hatten viele Stile nur einen kleinen Teil ihrer echten Techniken (Boxen z. B. keinen Haken, Judo nur einen Wurf).
+Darum gibt es **25 weitere Kerntechniken**, die der jeweilige Stil im Training wirklich unterrichtet.
+Sie stehen in `TechniqueLibrary.AddExtended` und werden über `TechniqueLibrary.StyleTableExtended` den Stilen zugeordnet.
+Sie sind **hinten angehängt**, die Indizes der ursprünglichen 27 Techniken bleiben gleich.
+
+**Schalter `extended_techniques`** (Config / Environment-Parameter, Standard 1):
+- `1` = voller Katalog (52 Techniken, Action-Branch 53).
+- `0` = nur der ursprüngliche Katalog. Die Simulation rechnet dann **Zahl für Zahl wie vorher**. Geprüft mit
+  `mono simcheck.exe 1.5 flee classic` und weiteren Varianten sowie `validate classic`: Die Ausgabe ist identisch mit dem Stand vor der Erweiterung.
+- Der Action-Branch hat in beiden Fällen 53 Einträge. **Ältere `.onnx` (Branch 28) passen deshalb nicht mehr. Neu trainieren.**
+
+| Technik | Beschreibung | Lagen | MassScaling | StrengthScaling | Wirkung | Stile |
+|---|---|---|---|---|---|---|
+| Hook | Haken zum Kopf | StandingFree, Wrist, FrontPin, Choke | 0.85 | – | Schaden 0.14, Treffer 55% | Boxing, Kickboxing, MuayThai, KravMaga, MMA |
+| Uppercut | Aufwärtshaken ans Kinn, auch auf kurze Distanz | StandingFree, FrontPin, Choke | 0.8 | – | Schaden 0.15, Treffer 50% | Boxing, Kickboxing, MuayThai, KravMaga, MMA |
+| BodyHook | Leberhaken (lähmt kurz, auch bei grösseren Gegnern) | StandingFree, Wrist, FrontPin, Choke | 0.75 | – | Schaden 0.11, Treffer 60% | Boxing, Kickboxing, MuayThai, MMA |
+| KnifeHand | Handkantenschlag an Hals/Schläfe (Shuto-Uchi) | StandingFree, Wrist, FrontPin, Choke | 0.5 | – | Schaden 0.13, Treffer 60% | Karate, JuJutsu, Aikido, WingTsun |
+| ThroatStrike | Stoss gegen den Kehlkopf (Handkante oder Fingerspitzen) | StandingFree, Wrist, FrontPin, Choke | 0.1 | 0.2 | Schaden 0.20, Griff lösen 10%, Treffer 40% | JuJutsu, KravMaga, WingTsun |
+| ChiSaoTrap | Arm des Gegners wegschlagen und kontrollieren (Pak Sao / Lap Sao) | Wrist, FrontPin, Choke | – | 0.25 | Griff lösen 40% | WingTsun |
+| ClinchKnee | Knie aus dem Thai-Clinch (Kopf runterziehen) | FrontPin, Choke | 0.35 | 0.4 | Schaden 0.20, Griff lösen 8%, Treffer 65% | MuayThai, MMA |
+| RoundKickHead | Halbkreistritt zum Kopf (High Kick, Mawashi-Geri jodan) | StandingFree | 0.55 | – | Schaden 0.26, Treffer 40% | Kickboxing, MuayThai, Karate, Taekwondo |
+| SpinningBackKick | Drehtritt rückwärts mit der Ferse (Ushiro-Mawashi-Geri / Dwit Huryeo Chagi) | StandingFree | 0.5 | – | Schaden 0.20, Gleichgewicht 0.15, Abstand 1.1 m, Treffer 40% | Karate, Taekwondo |
+| UpKick | Tritt aus der Rückenlage gegen den stehenden Gegner | GroundFree | 0.5 | – | Schaden 0.14, Abstand 0.8 m, Treffer 60% | BJJ, JuJutsu, KravMaga, MMA |
+| OsotoGari | Grosse Aussensichel (O-Soto-Gari) | StandingFree, Wrist, FrontPin, Choke | 0.5 | – | Gleichgewicht 1.1, Treffer 50% | JuJutsu, Judo, MMA |
+| OuchiGari | Grosse Innensichel (O-Uchi-Gari) | StandingFree, Wrist, FrontPin, Choke | 0.4 | – | Gleichgewicht 0.9, Treffer 55% | Judo |
+| SeoiNage | Schulterwurf (Seoi-Nage), nutzt den Schwung des Gegners | Wrist, FrontPin, Choke | 0.35 | – | Gleichgewicht 1.35, Treffer 45% | JuJutsu, Judo |
+| FootSweep | Fussfeger im richtigen Moment (De-Ashi-Barai) | StandingFree, Wrist, FrontPin | 0.3 | – | Gleichgewicht 0.8, Treffer 45% | Karate, Judo |
+| DoubleLeg | Beinangriff mit beiden Armen (Double-Leg-Takedown) | StandingFree, FrontPin | 0.6 | – | Gleichgewicht 1.2, Treffer 50% | BJJ, Wrestling, MMA |
+| ClinchSweep | Feger aus dem Clinch (Muay-Thai-Dump) | FrontPin, Choke | 0.4 | – | Gleichgewicht 0.95, Treffer 50% | MuayThai |
+| IkkyoArm | Arm über den Ellbogen nach unten führen (Ikkyo) | Wrist, FrontPin | 0.25 | 0.15 | Griff lösen 45%, Gleichgewicht 0.5, Treffer 55% | JuJutsu, Aikido |
+| IriminNage | Eingangswurf: hinter den Gegner treten und umlenken (Irimi-Nage) | StandingFree, Wrist | 0.35 | – | Gleichgewicht 0.9, Treffer 45% | Aikido |
+| ShihoNage | Vier-Richtungen-Wurf über den gehaltenen Arm (Shiho-Nage) | Wrist | 0.35 | 0.2 | Griff lösen 40%, Gleichgewicht 0.9, Treffer 50% | JuJutsu, Aikido |
+| ArmDrag | Arm wegziehen und seitlich am Gegner vorbei (Arm Drag) | Wrist, FrontPin | – | 0.35 | Griff lösen 40% | BJJ, Judo, Wrestling, MMA |
+| StandingSwitch | Umsteiger aus der Umklammerung: Hüfte raus, hinter den Gegner (Switch) | BearHug | – | 0.35 | Griff lösen 40% | Wrestling, MMA |
+| FingerPeel | Einzelne Finger aufhebeln, bis der Griff aufgeht | Wrist, BearHug, Choke | – | 0.15 | Griff lösen 40% | BJJ, JuJutsu, KravMaga |
+| KimuraBearHug | Kimura-Griff an der Hand gegen die Umklammerung | BearHug | – | 0.3 | Griff lösen 45% | BJJ, MMA |
+| ChokeSpinOut | Würgegriff: Arm hoch, unter dem Griff wegdrehen (360°-Befreiung) | Choke | – | 0.3 | Griff lösen 50% | KravMaga |
+| ElbowKneeEscape | Ellbogen-Knie-Flucht aus dem Mount in die Guard | GroundMount | 0.3 | 0.3 | Griff lösen 40%, Abstand 0.4 m | BJJ, Judo, Wrestling, MMA |
+
+| Stil | ursprünglich | neu dazu | total |
+|---|---:|---|---:|
+| Untrained | 4 | – | 4 |
+| Boxing | 5 | Hook, Uppercut, BodyHook | 8 |
+| Kickboxing | 8 | Hook, Uppercut, BodyHook, RoundKickHead | 12 |
+| MuayThai | 10 | Hook, Uppercut, BodyHook, ClinchKnee, RoundKickHead, ClinchSweep | 16 |
+| Karate | 10 | KnifeHand, RoundKickHead, SpinningBackKick, FootSweep | 14 |
+| Taekwondo | 8 | RoundKickHead, SpinningBackKick | 10 |
+| BJJ | 11 | UpKick, DoubleLeg, ArmDrag, FingerPeel, KimuraBearHug, ElbowKneeEscape | 17 |
+| JuJutsu | 15 | KnifeHand, ThroatStrike, UpKick, OsotoGari, SeoiNage, IkkyoArm, ShihoNage, FingerPeel | 23 |
+| Judo | 10 | OsotoGari, OuchiGari, SeoiNage, FootSweep, ArmDrag, ElbowKneeEscape | 16 |
+| Wrestling | 10 | DoubleLeg, ArmDrag, StandingSwitch, ElbowKneeEscape | 14 |
+| Aikido | 6 | KnifeHand, IkkyoArm, IriminNage, ShihoNage | 10 |
+| KravMaga | 17 | Hook, Uppercut, ThroatStrike, UpKick, FingerPeel, ChokeSpinOut | 23 |
+| WingTsun | 11 | KnifeHand, ThroatStrike, ChiSaoTrap | 14 |
+| MMA | 16 | Hook, Uppercut, BodyHook, ClinchKnee, UpKick, OsotoGari, DoubleLeg, ArmDrag, StandingSwitch, KimuraBearHug, ElbowKneeEscape | 27 |
+
+Total Techniken: 52 (ursprünglich 27)
+
+**Begründung der Zuordnung (Auswahl):**
+- **Boxen, Kickboxen, Muay Thai, MMA:** Haken, Aufwärtshaken und Leberhaken gehören zu den Grundschlägen jedes Box-Lehrplans.
+  Der Leberhaken hat eine höhere Betäubung (`StunFactor`) als ein Kopftreffer gleicher Stärke, weil er auch grössere Gegner kurz lähmt.
+  Trefferquoten von Haken und Aufwärtshaken liegen tiefer als bei den Geraden (längerer bzw. ungewohnter Weg).
+- **Muay Thai, MMA:** Knie aus dem Thai-Clinch (Plum) und Feger aus dem Clinch, beides typisch für den Nahkampf in diesen Stilen.
+- **Karate, Taekwondo, Kickboxen, Muay Thai:** Halbkreistritt zum Kopf. Hohe Wirkung, aber niedrige Trefferquote und grosse Blösse (`Exposure`).
+  Der Drehtritt rückwärts (Ushiro-Mawashi-Geri / Dwit Huryeo Chagi) gehört zum Karate- und Taekwondo-Lehrplan. Beide Tritte sind im Kyokushin-Datensatz
+  (Szczęsna et al. 2021) als Motion Capture vorhanden.
+- **Karate, Ju-Jutsu, Aikido, Wing Tsun:** Handkantenschlag (Shuto). **Ju-Jutsu, Krav Maga, Wing Tsun:** Stoss gegen den Kehlkopf als
+  typisches Selbstverteidigungs-Ziel (wenig abhängig von der eigenen Masse, aber schwer zu treffen).
+- **Judo, Ju-Jutsu, MMA:** O-Soto-Gari, O-Uchi-Gari, Seoi-Nage und De-Ashi-Barai gehören zu den ersten Würfen im Judo-Lehrplan (Gokyo, 1. Gruppe).
+  Der Schulterwurf nutzt den Schwung des Gegners, darum ein kleiner `MassScaling`-Wert, aber lange Dauer und grosse Blösse.
+- **Ringen, BJJ, MMA:** Double-Leg-Takedown, Arm Drag, Umsteiger (Switch) gegen die Umklammerung. Der Double-Leg hängt stark von der eigenen Masse ab (`MassScaling` 0.6).
+- **BJJ, MMA:** Kimura-Griff gegen die Umklammerung von hinten und Ellbogen-Knie-Flucht aus dem Mount gehören zum Selbstverteidigungs-Lehrplan
+  (Gracie Combatives). Up-Kick aus der Rückenlage gegen den stehenden Gegner.
+- **Aikido, Ju-Jutsu:** Ikkyo, Irimi-Nage und Shiho-Nage sind Grundtechniken. Hebel hängen wenig von der Kraft ab (`StrengthScaling` 0.15–0.2).
+- **Wing Tsun:** Pak Sao / Lap Sao (Arm wegschlagen und kontrollieren) als Befreiung aus Griffen.
+- **Krav Maga:** 360°-Befreiung aus dem Würgegriff (Arm hoch, wegdrehen).
+- **Untrainiert bleibt bewusst unverändert** (Vergleichsbasis). Ein Schwinger ohne Training wäre im Modell nicht von einem Boxer-Haken
+  zu unterscheiden, weil die Simulation keine Ausführungsqualität pro Stil kennt.
+
+Welche Technik pro Stil am meisten bringt, steht in [`docs/TECHNIKEN.md`](TECHNIKEN.md) (automatisch erzeugt mit
+`mono simcheck.exe techniques`) und live im StatsHUD (Tab *Techniken*, Stil auswählen).
 
 ## 4. Angreifer (Skript, `CombatSimulation.UpdateAttacker`)
 
@@ -182,6 +266,9 @@ Beobachtungen:
 - Befehle: `mono simcheck.exe 1.5 flee` (Tabelle), `mono simcheck.exe 1.5 flee baseline.csv 0.6` (CSV mit Floor 0.6).
 
 ## 9. Ergebnisse mit trainiertem Agenten (Q-Learning)
+
+> Diese Ergebnisse stammen aus der Zeit vor dem erweiterten Technik-Katalog (Abschnitt 3a), also mit den ursprünglichen
+> 27 Techniken. Mit dem vollen Katalog neu rechnen: `mono qlearn.exe …` (Standard = voller Katalog).
 
 `tools/QLearning.cs`, 100'000 Episoden pro Stil, 3 Seeds, Diskont γ = 0.98 pro 0.1 s Simulationszeit (Semi-MDP:
 eine Technik dauert mehrere Schritte), optimistische Startwerte, Lernrate max(0.03, 1/√Besuche).

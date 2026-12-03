@@ -39,6 +39,11 @@ namespace SelfDefenseRL
             public bool Calibrated = false;
             /// <summary>Nur kalibriert: 1 = typischer Körperbau-Unterschied Frau/Mann, 0 = nur Grössenunterschied.</summary>
             public float StrengthComposition = 1f;
+            /// <summary>
+            /// true = voller Technik-Katalog pro Stil (TechniqueLibrary.StyleTableExtended, Standard seit Dezember 2026).
+            /// false = nur der ursprüngliche Katalog; dann rechnet die Simulation Zahl für Zahl wie vorher (SimCheck "classic").
+            /// </summary>
+            public bool ExtendedTechniques = true;
         }
 
         public Settings S = new Settings();
@@ -274,7 +279,7 @@ namespace SelfDefenseRL
             if (index == 0) return true;
             if (Done || DefBusy > 0f) return false;
             var t = TechniqueLibrary.All[index];
-            if (!TechniqueLibrary.Allowed(t, Style, S.DirtyTricksForAll)) return false;
+            if (!TechniqueLibrary.Allowed(t, Style, S.DirtyTricksForAll, S.ExtendedTechniques)) return false;
             var ctx = CurrentContext();
             if ((t.Contexts & ctx) == 0) return false;
             if (ctx == Context.StandingFree)

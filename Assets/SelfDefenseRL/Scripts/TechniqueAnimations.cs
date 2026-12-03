@@ -263,6 +263,8 @@ namespace SelfDefenseRL
                             hipL: V(-20), knL: V(25), hipR: V(15), knR: V(20), drop: -0.75f);
             Add(Ground("StandUp", Start, post, kneelUp, standUp, H(standUp, 2f)));
 
+            BuildExtendedClips();
+
             // ================================================================== Angreifer
             var aJab = K(1f, sp: V(8, 18), shL: V(-92, 0, 5), elL: V(-3), lunge: 0.08f);
             Clips["Att_Jab"] = C("Att_Jab", Start, K(0.6f), aJab, H(aJab, 1.25f), End);
@@ -280,6 +282,166 @@ namespace SelfDefenseRL
             Clips["Att_GroundPound"] = Kneeling("Att_GroundPound", Start, K(0.6f, sp: V(15), shR: V(-165), elR: V(-60)), pound, H(pound, 1.25f), End);
         }
 
+        // ================================================================== Erweiterter Katalog
+        // Konvention wie oben. Zusätzlich: Schulter z bei rechts &gt; 0 = Arm seitlich abgespreizt, bei links &lt; 0
+        // (gespiegelt); Hüfte z genauso. Becken y &gt; 0 = linke Hüfte dreht nach vorne.
+        static void BuildExtendedClips()
+        {
+            // ---------- Schläge
+            // Haken mit der Führhand: Oberarm waagrecht abgespreizt, Ellbogen ~90°, Becken und Rumpf drehen durch
+            var hookCh = K(0.45f, sp: V(6, -10), shL: V(-95, 0, -25), elL: V(-95), pel: V(0, -10));
+            var hook = K(1f, sp: V(8, 32), pel: V(0, 26), shL: V(-92, 0, -78), elL: V(-95), hipL: V(-15), knL: V(22), lunge: 0.06f);
+            Add(C("Hook", Start, hookCh, hook, H(hook, 1.35f), End));
+
+            // Aufwärtshaken mit der hinteren Hand: in die Knie, Faust von unten nach oben
+            var upCh = K(0.45f, sp: V(15, 12), shR: V(-20), elR: V(-110), drop: 0.08f);
+            var upper = K(1f, sp: V(-5, -25), pel: V(0, -20), shR: V(-125, 0, -10), elR: V(-100), hipR: V(10), drop: -0.03f, lunge: 0.08f);
+            Add(C("Uppercut", Start, upCh, upper, H(upper, 1.35f), End));
+
+            // Leberhaken: tief abtauchen, Führhand-Haken auf die rechte Körperseite des Gegners
+            var liverCh = K(0.45f, sp: V(12, -12), shL: V(-60, 0, -20), elL: V(-95), hipL: V(-25), knL: V(35), drop: 0.1f);
+            var liver = K(1f, sp: V(22, 35), pel: V(0, 25), shL: V(-55, 0, -70), elL: V(-95), hipL: V(-35), knL: V(45), drop: 0.15f, lunge: 0.06f);
+            Add(C("BodyHook", Start, liverCh, liver, H(liver, 1.35f), End));
+
+            // Handkante: Hand am gegenüberliegenden Ohr, waagrecht nach aussen an den Hals
+            var shutoCh = K(0.45f, sp: V(0, 28), shR: V(-95, 0, -40), elR: V(-130));
+            var shuto = K(1f, sp: V(6, -30), pel: V(0, -20), shR: V(-90, 0, 35), elR: V(-10), hipL: V(-25), knL: V(25), lunge: 0.1f);
+            Add(C("KnifeHand", Start, shutoCh, shuto, H(shuto, 1.35f), End));
+
+            // Stoss zum Kehlkopf: gestreckte Finger / Handkante gerade nach vorne
+            var throatCh = K(0.4f, shR: V(-70), elR: V(-110), sp: V(5, 10));
+            var throat = K(1f, sp: V(8, -20), hd: V(5), pel: V(0, -15), shR: V(-95, 0, -5), elR: V(0), lunge: 0.15f);
+            Add(C("ThroatStrike", Start, throatCh, throat, H(throat, 1.3f), End));
+
+            // Pak Sao: Führhand schlägt den Arm des Gegners runter, gleichzeitig gerader Schlag
+            var pak = K(0.4f, sp: V(5, 10), shL: V(-80, 0, 15), elL: V(-40), shR: V(-75, 0, -10), elR: V(-100));
+            var pakDown = K(0.7f, shL: V(-60, 0, 20), elL: V(-20), shR: V(-80, 0, -8), elR: V(-80));
+            var pakHit = K(1f, sp: V(5, -10), shL: V(-55, 0, 15), elL: V(-15), shR: V(-90, 0, -3), elR: V(-2), lunge: 0.12f);
+            Add(C("ChiSaoTrap", Start, pak, pakDown, pakHit, H(pakHit, 1.3f), End));
+
+            // ---------- Knie und Tritte
+            // Thai-Clinch: Hände hinter dem Kopf des Gegners, runterziehen, Knie hoch
+            var plum = K(0.45f, sp: V(5), shL: V(-125, 0, 15), elL: V(-95), shR: V(-125, 0, -15), elR: V(-95));
+            var plumKnee = K(1f, sp: V(-5), shL: V(-80, 0, 10), elL: V(-115), shR: V(-80, 0, -10), elR: V(-115),
+                             hipR: V(-100), knR: V(110), knL: V(5), drop: -0.03f, lunge: 0.1f);
+            Add(C("ClinchKnee", Start, plum, plumKnee, H(plumKnee, 1.35f), End));
+
+            // High Kick: wie der Low Kick, aber Hüfte stärker aufgedreht und Bein auf Kopfhöhe
+            var highCh = K(0.5f, sp: V(-5, 0, 15), pel: V(0, -35), hipR: V(-70, 0, 60), knR: V(110), shR: V(-60, 0, -10), elR: V(-30));
+            var high = K(1f, sp: V(-20, 0, 40), pel: V(0, -80), hipR: V(-60, 0, 95), knR: V(5), knL: V(10), shR: V(35, 0, -20), elR: V(-10), lunge: 0.08f);
+            Add(C("RoundKickHead", Start, highCh, high, H(high, 1.3f), K(1.6f, pel: V(0, -35), hipR: V(-70, 0, 60), knR: V(110)), End));
+
+            // Drehtritt rückwärts: Becken dreht 180°, Blick über die Schulter, Ferse gerade nach hinten zum Gegner
+            var spin = K(0.35f, pel: V(0, 120), sp: V(5, 40), hd: V(0, -40));
+            var spinCh = K(0.65f, pel: V(0, 170), sp: V(20), hd: V(-10, -30), hipR: V(-30), knR: V(115), knL: V(15));
+            var spinKick = K(1f, pel: V(0, 180), sp: V(38), hd: V(-15, -20), hipR: V(45), knR: V(5), knL: V(10), lunge: 0.1f);
+            Add(C("SpinningBackKick", Start, spin, spinCh, spinKick, H(spinKick, 1.3f), K(1.6f, pel: V(0, 120), hipR: V(-20), knR: V(90)), End));
+
+            // ---------- Würfe und Feger
+            // O-Soto-Gari: neben den Gegner treten, ihn nach hinten drücken, rechtes Bein fegt sein Standbein nach hinten
+            var osotoIn = K(0.4f, sp: V(10, -10), shL: V(-80), elL: V(-60), shR: V(-70, 0, -20), elR: V(-70), hipL: V(-20), knL: V(20), lunge: 0.2f);
+            var osotoLift = K(0.75f, sp: V(15), hipR: V(-60), knR: V(20), lunge: 0.22f);
+            var osoto = K(1f, sp: V(55), hd: V(20), shL: V(-60), elL: V(-70), shR: V(-50, 0, -30), elR: V(-80),
+                          hipR: V(70), knR: V(0), hipL: V(-10), knL: V(15), lunge: 0.25f);
+            Add(C("OsotoGari", Start, osotoIn, osotoLift, osoto, H(osoto, 1.4f), End));
+
+            // O-Uchi-Gari: nach vorne drücken, rechtes Bein hakt von innen das Bein des Gegners weg
+            var ouchiIn = K(0.4f, sp: V(15), shL: V(-80), elL: V(-60), shR: V(-80), elR: V(-60), drop: 0.08f, lunge: 0.15f);
+            var ouchi = K(1f, sp: V(25), shL: V(-90), elL: V(-30), shR: V(-90), elR: V(-30), hipR: V(-30, 0, -35), knR: V(15),
+                          hipL: V(-20), knL: V(40), drop: 0.15f, lunge: 0.25f);
+            Add(C("OuchiGari", Start, ouchiIn, ouchi, H(ouchi, 1.4f), End));
+
+            // Seoi-Nage: eindrehen, tief gehen, Arm des Gegners über die Schulter, nach vorne werfen
+            var seoiIn = K(0.4f, pel: V(0, 120), sp: V(15), shL: V(-80), elL: V(-50), shR: V(-130, 0, -40), elR: V(-130),
+                           hipL: V(-45), knL: V(70), hipR: V(-45), knR: V(70), drop: 0.3f, lunge: 0.15f);
+            var seoiLoad = K(0.7f, pel: V(0, 170), sp: V(30), shR: V(-150, 0, -40), elR: V(-140), shL: V(-60), elL: V(-70),
+                             hipL: V(-55), knL: V(85), hipR: V(-55), knR: V(85), drop: 0.35f, lunge: 0.15f);
+            var seoi = K(1f, pel: V(0, 175), sp: V(75), hd: V(30), shR: V(-60, 0, -30), elR: V(-120), shL: V(-20, 0, 20), elL: V(-60),
+                         hipL: V(-20), knL: V(25), hipR: V(-20), knR: V(25), drop: 0.1f, lunge: 0.15f);
+            Add(C("SeoiNage", Start, seoiIn, seoiLoad, seoi, H(seoi, 1.45f), End));
+
+            // Fussfeger: Gegner am Arm ziehen, Fusssohle fegt seinen Fuss seitlich weg
+            var sweepPull = K(0.4f, sp: V(5, 10), shL: V(-80), elL: V(-50), shR: V(-70), elR: V(-60));
+            var sweep = K(1f, sp: V(-5, 0, -10), pel: V(0, 20), shL: V(-70, 0, 10), elL: V(-40), shR: V(-60, 0, -10), elR: V(-80),
+                          hipL: V(-25, 0, 30), knL: V(0), knR: V(15), lunge: 0.05f);
+            Add(C("FootSweep", Start, sweepPull, sweep, H(sweep, 1.3f), End));
+
+            // Double-Leg: abtauchen, Schritt zwischen die Beine, beide Arme um die Oberschenkel, durchdrücken
+            var shoot = K(0.4f, sp: V(40), hd: V(-20), shL: V(-60), elL: V(-60), shR: V(-60), elR: V(-60),
+                          hipL: V(-70), knL: V(90), hipR: V(-20), knR: V(110), drop: 0.4f, lunge: 0.25f);
+            var drive = K(1f, sp: V(45), hd: V(-25), shL: V(-75, 0, 25), elL: V(-80), shR: V(-75, 0, -25), elR: V(-80),
+                          hipL: V(-40), knL: V(40), hipR: V(10), knR: V(30), drop: 0.3f, lunge: 0.45f);
+            Add(C("DoubleLeg", Start, shoot, drive, H(drive, 1.4f), End));
+
+            // Clinch-Feger: Kopf/Schultern halten, drehen und mit dem Bein das Standbein wegfegen
+            var dumpHold = K(0.45f, sp: V(5), shL: V(-110, 0, 15), elL: V(-90), shR: V(-110, 0, -15), elR: V(-90));
+            var dump = K(1f, sp: V(10, 40), pel: V(0, 35), shL: V(-80, 0, 30), elL: V(-70), shR: V(-100, 0, -10), elR: V(-110),
+                         hipR: V(-25, 0, -40), knR: V(10), lunge: 0.05f);
+            Add(C("ClinchSweep", Start, dumpHold, dump, H(dump, 1.4f), End));
+
+            // ---------- Aikido / Ju-Jutsu
+            // Ikkyo: Arm des Gegners am Ellbogen nach vorne unten führen, tiefer Vorwärtsschritt
+            var ikkyoIn = K(0.4f, sp: V(5), shL: V(-80), elL: V(-60), shR: V(-90), elR: V(-70));
+            var ikkyo = K(1f, sp: V(30), shL: V(-55), elL: V(-15), shR: V(-60), elR: V(-10), hipL: V(-45), knL: V(60), hipR: V(25), knR: V(20),
+                          drop: 0.18f, lunge: 0.25f);
+            Add(C("IkkyoArm", Start, ikkyoIn, ikkyo, H(ikkyo, 1.45f), End));
+
+            // Irimi-Nage: neben/hinter den Gegner treten, Arm schwingt hoch und dann nach unten durch
+            var irimiIn = K(0.4f, pel: V(0, 60), sp: V(10, 30), shR: V(-60), elR: V(-40), shL: V(-50, 0, 10), elL: V(-80), lunge: 0.2f);
+            var irimiUp = K(0.75f, pel: V(0, 40), sp: V(-10, 10), shR: V(-150, 0, -20), elR: V(-20), hipL: V(-30), knL: V(40));
+            var irimi = K(1f, pel: V(0, 20), sp: V(25, -10), shR: V(-80, 0, -10), elR: V(-10), hipL: V(-45), knL: V(60), hipR: V(25),
+                          drop: 0.2f, lunge: 0.3f);
+            Add(C("IriminNage", Start, irimiIn, irimiUp, irimi, H(irimi, 1.45f), End));
+
+            // Shiho-Nage: gehaltenen Arm über den Kopf heben, darunter durchdrehen, nach unten werfen
+            var shihoIn = K(0.4f, sp: V(5), shL: V(-90), elL: V(-60), shR: V(-90), elR: V(-60));
+            var shihoTurn = K(0.7f, pel: V(0, 120), sp: V(-5, 30), shL: V(-170), elL: V(-40), shR: V(-170), elR: V(-40));
+            var shiho = K(1f, pel: V(0, 180), sp: V(35), shL: V(-90), elL: V(-30), shR: V(-90), elR: V(-30), hipL: V(-50), knL: V(60), hipR: V(20),
+                          drop: 0.22f, lunge: 0.15f);
+            Add(C("ShihoNage", Start, shihoIn, shihoTurn, shiho, H(shiho, 1.45f), End));
+
+            // ---------- Befreiungen
+            // Arm Drag: Trizeps greifen, Arm quer am Körper vorbeiziehen, seitlich vorbeitreten
+            var dragGrab = K(0.4f, sp: V(10, -15), shR: V(-80, 0, -20), elR: V(-40), shL: V(-60), elL: V(-90));
+            var drag = K(1f, sp: V(20, 40), pel: V(0, 40), shR: V(-40, 0, 30), elR: V(-80), shL: V(-30), elL: V(-100),
+                         hipL: V(-30), knL: V(40), drop: 0.12f, lunge: 0.15f);
+            Add(C("ArmDrag", Start, dragGrab, drag, H(drag, 1.35f), End));
+
+            // Switch aus der Umklammerung: tief setzen, Arm über den Arm des Gegners, Hüfte raus und hinter ihn
+            var switchSink = K(0.45f, sp: V(30), shR: V(-20, 0, 40), elR: V(-30), hipL: V(-50), knL: V(70), hipR: V(-50), knR: V(70), drop: 0.2f);
+            var switchOut = K(1f, pel: V(0, -60), sp: V(40, -40), shR: V(20, 0, 30), elR: V(-20), shL: V(-40), elL: V(-60),
+                              hipL: V(-60), knL: V(85), hipR: V(-20), knR: V(60), drop: 0.25f, lunge: -0.15f);
+            Add(C("StandingSwitch", Start, switchSink, switchOut, H(switchOut, 1.4f), End));
+
+            // Finger aufhebeln: beide Hände an der Hand des Gegners, einzelne Finger nach aussen biegen
+            var peelGrab = K(0.45f, sp: V(15), shL: V(-40, 0, 30), elL: V(-120), shR: V(-40, 0, -30), elR: V(-120));
+            var peel = K(1f, sp: V(10, -15), hd: V(15), shL: V(-30, 0, 20), elL: V(-130), shR: V(-60, 0, 40), elR: V(-90));
+            Add(C("FingerPeel", Start, peelGrab, peel, H(peel, 1.4f), End));
+
+            // Kimura gegen die Umklammerung: Handgelenk greifen, Figur-Vier, Hüfte drehen
+            var kimGrab = K(0.45f, sp: V(25), shL: V(-30, 0, 20), elL: V(-110), shR: V(-35, 0, -10), elR: V(-100), drop: 0.12f);
+            var kimura = K(1f, pel: V(0, -45), sp: V(35, -35), shL: V(-20, 0, 30), elL: V(-120), shR: V(-20, 0, -30), elR: V(-90),
+                           hipL: V(-45), knL: V(60), hipR: V(-25), knR: V(40), drop: 0.2f);
+            Add(C("KimuraBearHug", Start, kimGrab, kimura, H(kimura, 1.4f), End));
+
+            // 360°-Befreiung: Arm gerade hoch, Kinn runter, unter dem Griff wegdrehen, Ellbogen schlägt die Arme weg
+            var spinUp = K(0.4f, shR: V(-178, 0, -5), elR: V(-5), sp: V(5), hd: V(20));
+            var spinOut = K(1f, pel: V(0, -120), sp: V(25, -50), hd: V(15), shR: V(-60, 0, 40), elR: V(-60), shL: V(-80), elL: V(-90),
+                            hipL: V(-35), knL: V(45), drop: 0.12f);
+            Add(C("ChokeSpinOut", Start, spinUp, spinOut, H(spinOut, 1.4f), End));
+
+            // ---------- Am Boden (Ausgangslage: auf dem Rücken)
+            // Up-Kick: Knie zur Brust, Ferse gerade nach oben zum stehenden Gegner
+            var upKickCh = K(0.45f, hipR: V(-110), knR: V(120), hipL: V(-45), knL: V(85), shL: V(-60, 0, 30), elL: V(-20));
+            var upKick = K(1f, sp: V(10), hipR: V(-95), knR: V(5), hipL: V(-45), knL: V(85), shL: V(-60, 0, 30), elL: V(-20));
+            Add(Ground("UpKick", Start, upKickCh, upKick, H(upKick, 1.3f), End));
+
+            // Ellbogen-Knie-Flucht: auf die Seite drehen, Ellbogen und Knie schliessen die Lücke, Bein raus in die Guard
+            var ekFrame = K(0.4f, pel: V(-90, 0, 25), shL: V(-60), elL: V(-110), hipL: V(-70), knL: V(110), hipR: V(-30), knR: V(60));
+            var ekOut = K(1f, pel: V(-80, 0, 35), shL: V(-70), elL: V(-100), hipL: V(-100), knL: V(120), hipR: V(-50), knR: V(90), lunge: -0.25f);
+            Add(Ground("ElbowKneeEscape", Start, ekFrame, ekOut, H(ekOut, 1.4f), End));
+        }
+
         // ================================================================== Techniken von unten (am Boden liegend)
         static readonly Dictionary<string, TechClip> GroundClips = new Dictionary<string, TechClip>();
         static readonly Dictionary<string, string> GroundMap = new Dictionary<string, string>
@@ -292,6 +454,13 @@ namespace SelfDefenseRL
             { "KneeGroin", "G_Knee" }, { "GroinKick", "G_Knee" }, { "KickKnee", "G_Knee" }, { "FrontKick", "G_Knee" },
             { "SideKick", "G_Knee" }, { "RoundKickThigh", "G_Knee" },
             { "Guard", "G_Guard" },
+            // erweiterter Katalog
+            { "Hook", "G_Strike" }, { "Uppercut", "G_Strike" }, { "BodyHook", "G_Strike" }, { "KnifeHand", "G_Strike" }, { "ThroatStrike", "G_Strike" },
+            { "ChiSaoTrap", "G_Release" }, { "FingerPeel", "G_Release" }, { "ArmDrag", "G_Release" }, { "KimuraBearHug", "G_Release" },
+            { "ChokeSpinOut", "G_Release" }, { "StandingSwitch", "G_Release" }, { "IkkyoArm", "G_Release" }, { "ShihoNage", "G_Release" },
+            { "ClinchKnee", "G_Knee" }, { "RoundKickHead", "G_Knee" }, { "SpinningBackKick", "G_Knee" },
+            { "OsotoGari", "G_Frame" }, { "OuchiGari", "G_Frame" }, { "SeoiNage", "G_Frame" }, { "FootSweep", "G_Knee" },
+            { "DoubleLeg", "G_Frame" }, { "ClinchSweep", "G_Frame" }, { "IriminNage", "G_Frame" },
         };
 
         static void BuildGroundClips()
@@ -351,6 +520,9 @@ namespace SelfDefenseRL
             { "FrontKick", 1.0f }, { "SideKick", 1.05f }, { "RoundKickThigh", 0.65f }, { "KickKnee", 0.65f },
             { "GroinKick", 0.7f }, { "KneeGroin", 0.45f }, { "Headbutt", 0.35f }, { "Bite", 0.3f },
             { "PushOff", 0.95f }, { "Frame", 0.55f },
+            // erweiterter Katalog
+            { "Hook", 0.7f }, { "Uppercut", 0.55f }, { "BodyHook", 0.6f }, { "KnifeHand", 0.8f }, { "ThroatStrike", 0.95f },
+            { "ClinchKnee", 0.45f }, { "RoundKickHead", 0.9f }, { "SpinningBackKick", 1.05f },
         };
 
         public static float Reach(string technique) => technique != null && Reaches.TryGetValue(technique, out var r) ? r : 0f;
@@ -382,6 +554,24 @@ namespace SelfDefenseRL
             { "StandUp", "Aufstehen" }, { "StandUp@BJJ", "Technisches Aufstehen" },
             { "Bite", "Beissen" }, { "EyePoke", "Augenstich" }, { "GroinKick", "Tritt in die Leiste" }, { "Headbutt", "Kopfstoss" },
             { "Guard", "Deckung" }, { "None", "–" },
+            // erweiterter Katalog
+            { "Hook", "Haken" }, { "Uppercut", "Aufwärtshaken" }, { "BodyHook", "Leberhaken" },
+            { "KnifeHand", "Handkantenschlag" }, { "KnifeHand@Karate", "Shuto-Uchi (Handkante)" }, { "KnifeHand@JuJutsu", "Shuto-Uchi (Handkante)" },
+            { "KnifeHand@Aikido", "Shuto (Handkante)" }, { "KnifeHand@WingTsun", "Fak Sau (Handkante)" },
+            { "ThroatStrike", "Stoss zum Kehlkopf" }, { "ThroatStrike@WingTsun", "Biu Jee (Fingerstoss)" },
+            { "ChiSaoTrap", "Pak Sao / Lap Sao" },
+            { "ClinchKnee", "Knie aus dem Clinch" }, { "ClinchKnee@MuayThai", "Khao Khong (Clinch-Knie)" },
+            { "RoundKickHead", "High Kick" }, { "RoundKickHead@Karate", "Mawashi-Geri jodan" }, { "RoundKickHead@Taekwondo", "Dollyo Chagi (hoch)" },
+            { "RoundKickHead@MuayThai", "Te Kan Kor (High Kick)" },
+            { "SpinningBackKick", "Drehtritt rückwärts" }, { "SpinningBackKick@Karate", "Ushiro-Mawashi-Geri" }, { "SpinningBackKick@Taekwondo", "Dwit Huryeo Chagi" },
+            { "UpKick", "Up-Kick (von unten)" },
+            { "OsotoGari", "O-Soto-Gari (Aussensichel)" }, { "OuchiGari", "O-Uchi-Gari (Innensichel)" }, { "SeoiNage", "Seoi-Nage (Schulterwurf)" },
+            { "FootSweep", "Fussfeger" }, { "FootSweep@Judo", "De-Ashi-Barai (Fussfeger)" }, { "FootSweep@Karate", "Ashi-Barai (Fussfeger)" },
+            { "DoubleLeg", "Double-Leg-Takedown" }, { "ClinchSweep", "Clinch-Feger" },
+            { "IkkyoArm", "Ikkyo (Armkontrolle)" }, { "IriminNage", "Irimi-Nage" }, { "ShihoNage", "Shiho-Nage" },
+            { "ArmDrag", "Arm Drag" }, { "StandingSwitch", "Switch (Umsteiger)" }, { "FingerPeel", "Finger aufhebeln" },
+            { "KimuraBearHug", "Kimura gegen Umklammerung" }, { "ChokeSpinOut", "360°-Befreiung" },
+            { "ElbowKneeEscape", "Ellbogen-Knie-Flucht" },
         };
 
         /// <summary>Deutscher Name der Technik, passend zum Kampfstil (z. B. FrontKick bei Muay Thai = "Teep").</summary>

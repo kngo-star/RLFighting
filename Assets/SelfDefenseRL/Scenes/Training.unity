@@ -13512,8 +13512,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -41890,8 +41890,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -44955,8 +44955,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -49254,8 +49254,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -58481,8 +58481,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -69382,8 +69382,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -75573,8 +75573,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -86636,8 +86636,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -94681,8 +94681,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -101122,8 +101122,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -103754,8 +103754,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -115085,8 +115085,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -115586,8 +115586,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -118778,8 +118778,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -120295,8 +120295,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
@@ -121855,8 +121855,8 @@ MonoBehaviour:
     NumStackedVectorObservations: 1
     m_ActionSpec:
       m_NumContinuousActions: 0
-      BranchSizes: 050000001c000000i
-    VectorActionSize: 050000001c000000i
+      BranchSizes: 0500000035000000i
+    VectorActionSize: 0500000035000000i
     VectorActionDescriptions: []
     VectorActionSpaceType: 0
     hasUpgradedBrainParametersWithActionSpec: 1
