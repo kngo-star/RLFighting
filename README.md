@@ -20,6 +20,22 @@ und wie sich das mit dem **Grössen- und Kraftverhältnis** zum Angreifer verän
 > - **Training wirkt mehr als die Wahl des Stils.** Welcher Stil vorne liegt, hängt dagegen an einer offenen Annahme
 >   (Wirkung von Treffern an Augen und Leiste, [`docs/EMPFINDLICHE_ZIELE.md`](docs/EMPFINDLICHE_ZIELE.md)).
 
+## Quellen und Daten
+
+| Datensatz / Quelle | Wofür |
+|---|---|
+| UFC-Statistik 2001–2026, 8 722 Kämpfe (ufcstats.com via Greco1899/scrape_ufc_stats) | Trefferquoten (kalibrierter Modus) |
+| CMU Motion Capture, Kyokushin-Karate-Mocap (Szczęsna et al. 2021, CC0) | Dauer der Techniken, Bewegungen in der Demo |
+| Miller et al. 1993, Jaric 2002, Mikrozensus 2025 | Kraft- und Grössenunterschied |
+| Beranek et al. 2020, Corcoran et al. 2024, Buśko & Nikolaidis 2018, Fife et al. 2013, Smith et al. 2000 | Schlag- und Trittkraft pro Technik, trainiert vs. Anfänger |
+| Renden et al. 2014, 2015 | Leistung unter Angst und Stress |
+| Hackett & Storey 2016 (3MA) | Abgleich der Stil-Annahmen |
+| Kleck & Tark 2004, Tark & Kleck 2014 (US-Opferbefragung NCVS) | Validierung: Gegenwehr gegen Nichtstun |
+| MakeHuman (CC0) | 3D-Figuren |
+| Schulman et al. 2017 (PPO), Juliani et al. 2018 (ML-Agents), Sutton & Barto 2018, Kursunterlagen | Methoden |
+
+Vollständige Angaben: [`docs/BERICHT.md`](docs/BERICHT.md), Abschnitt «Quellen und Daten».
+
 ## Forschungsfrage
 
 *Welche Strategien entwickelt ein kleinerer, schwächerer Agent gegen einen deutlich grösseren

@@ -302,3 +302,47 @@ python train.py --algo dqn --style alle     # DQN
 python vergleich.py                         # Grafiken in results/
 python kursplaner.py --ohne FaceStrike      # Kursplan pro Berufsgruppe
 ```
+## Quellen und Daten
+
+Alle Daten und Studien, auf die sich die Simulation stützt. Wo sie im Modell wirken, steht in `docs/MODELL.md` und
+`docs/KALIBRIERUNG.md`.
+
+### Eingebaute Datensätze
+
+| Datensatz | Wofür im Modell | Zugang / Lizenz |
+|---|---|---|
+| UFC-Statistik 2001–2026, 8 722 Kämpfe (ufcstats.com, gesammelt von Greco1899/scrape_ufc_stats) | Trefferquoten von Schlägen, Tritten, Takedowns (kalibrierter Modus) | öffentlich, github.com/Greco1899/scrape_ufc_stats |
+| CMU Graphics Lab Motion Capture Database | Dauer der Techniken, echte Bewegungen in der Demo | frei nutzbar, mocap.cs.cmu.edu |
+| Kyokushin-Karate Motion Capture (Szczęsna et al. 2021) | Karate-Bewegungen und -Dauer | CC0, doi.org/10.6084/m9.figshare.12925757 |
+| Mikrozensus 2025 (Destatis) | typische Körpergrösse und Gewicht | öffentlich |
+| MakeHuman | realistische 3D-Figuren in der Demo | CC0 |
+
+### Kraft und Körperbau
+- Miller, A. E., MacDougall, J. D., Tarnopolsky, M. A. & Sale, D. G. (1993). Gender differences in strength and muscle fiber characteristics. *European Journal of Applied Physiology* 66, 254–262.
+- Jaric, S. (2002). Muscle strength testing: use of normalisation for body size. *Sports Medicine* 32, 615–631.
+- Brzycki, M. Zusammenfassung zu Kraftunterschieden zwischen Frauen und Männern (u. a. Laubach 1976, Bishop 1983), brzycki.scholar.princeton.edu/document/495.
+
+### Schlag- und Trittkraft
+- Beranek, V., Stastny, P., Novacek, V., Votapek, P. & Formanek, J. (2020). Upper Limb Strikes Reactive Forces in Mix Martial Art Athletes during Ground and Pound Tactics. *IJERPH* 17(21), 7782.
+- Corcoran, D., Climstein, M., Whitting, J. & Del Vecchio, L. (2024). Impact Force and Velocities for Kicking Strikes in Combat Sports: A Literature Review. *Sports* 12(3), 74.
+- Buśko, K. & Nikolaidis, P. T. (2018). Biomechanical characteristics of Taekwondo athletes: kicks and punches vs. laboratory tests. *Biomedical Human Kinetics* 10, 81–88.
+- Fife, G. P., O'Sullivan, D. & Pieter, W. (2013). Biomechanics of head injury in Olympic taekwondo and boxing. *Biology of Sport* 30(4), 263–268.
+- Smith, M. S., Dyson, R. J., Hale, T. & Janaway, L. (2000). Development of a boxing dynamometer and its punch force discrimination efficacy. *Journal of Sports Sciences* 18(6), 445–450.
+- Pinto, M., Crisóstomo, J., Silva, G. & Monteiro, L. (2025). The Influence of Anthropometric Characteristics on Punch Impact. *Sports* 13(1), 12.
+
+### Stress und Leistung unter Angst
+- Renden, P. G., Landman, A., Geerts, S. F., Jansen, S. E. M., Faber, G. S., Savelsbergh, G. J. P. & Oudejans, R. R. D. (2014). Effects of anxiety on the execution of police arrest and self-defense skills. *Anxiety, Stress & Coping* 27(1). doi:10.1080/10615806.2013.810213
+- Renden, P. G., Landman, A., Savelsbergh, G. J. P. & Oudejans, R. R. D. (2015). Police arrest and self-defence skills: performance under anxiety of officers with and without additional experience in martial arts. *Ergonomics* 58(9). doi:10.1080/00140139.2015.1013578
+
+### Kampfstile und Validierung
+- Hackett, S. R. & Storey, J. D. (2016). Mixed Membership Martial Arts: Data-Driven Analysis of Winning Martial Arts Styles. MIT Sloan Sports Analytics Conference, Paper 1575. (Abgleich der Stil-Annahmen)
+- Kleck, G. & Tark, J. (2004). The Impact of Victim Self-Protection on Rape Completion and Injury. National Institute of Justice, NCJ 211201. (Validierung: Gegenwehr gegen Nichtstun)
+- Tark, J. & Kleck, G. (2014). Resisting Rape: The Effects of Victim Self-Protection on Rape Completion and Injury. *Violence Against Women* 20(3), 270–292.
+- FightTracker: Real-time predictive analytics for Mixed Martial Arts bouts (2023). arXiv:2312.11067. (nutzt dieselben UFC-Daten)
+
+### Methoden und Software
+- Kursunterlagen Reinforcement Learning (CAS, Wochen 1–11): Q-Learning, ε-greedy, Softmax, UCB, PPO, modellbasiertes RL.
+- Sutton, R. S. & Barto, A. G. (2018). *Reinforcement Learning: An Introduction* (2. Aufl.). MIT Press.
+- Schulman, J., Wolski, F., Dhariwal, P., Radford, A. & Klimov, O. (2017). Proximal Policy Optimization Algorithms. arXiv:1707.06347.
+- Juliani, A. et al. (2018). Unity: A General Platform for Intelligent Agents. arXiv:1809.02627. (Unity ML-Agents)
+- Unity 6 (6000.6.7f1), ML-Agents 4.0.0 / mlagents 1.1.0, Python 3.10.
