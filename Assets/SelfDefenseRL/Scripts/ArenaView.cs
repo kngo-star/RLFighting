@@ -93,7 +93,7 @@ namespace SelfDefenseRL
             // kurz grösser werden lassen, dann ruhig stehen
             float pop = 1f + 0.25f * Mathf.Exp(-6f * agent.EndPauseElapsed);
             resultText.transform.localScale = Vector3.one * pop;
-            resultText.transform.localPosition = new Vector3(0f, 3.1f, 0f);
+            resultText.transform.localPosition = new Vector3(0f, 2.5f, 0f);
             var cam = Camera.main;
             if (cam) resultText.transform.rotation = Quaternion.LookRotation(resultText.transform.position - cam.transform.position);
         }
