@@ -404,6 +404,7 @@ namespace SelfDefenseRL
             hoverText = null;
 
             if (showNameTags) DrawNameTags(scale);
+            DrawResultBanner(sw, visible);
 
             if (!visible)
             {
@@ -419,6 +420,45 @@ namespace SelfDefenseRL
                 if (liveW > 0f) DrawLivePanel(sw - liveW - 12, 12, liveW);
             }
             GUI.matrix = oldMatrix;
+        }
+
+        // ================================================================== Ergebnis-Einblendung
+        GUIStyle sBanner, sBannerSub;
+
+        /// <summary>Grosses Banner oben in der Mitte, solange die gewählte Arena das Ende einer Episode zeigt.</summary>
+        void DrawResultBanner(float sw, bool panelsOpen)
+        {
+            if (views.Count == 0) return;
+            if (selected >= views.Count) selected = 0;
+            var v = views[selected];
+            if (v == null || v.agent == null || v.agent.Sim == null) return;
+            var s = v.agent.Sim;
+            float t = v.agent.EndPauseElapsed;
+            if (t < 0f || !s.Done) return;
+
+            if (sBanner == null)
+            {
+                sBanner = Mk(fontSize + 16, TextAnchor.MiddleCenter, FontStyle.Bold);
+                sBannerSub = Mk(fontSize + 1, TextAnchor.MiddleCenter);
+            }
+            // freie Fläche zwischen den Tafeln
+            float left = 12f, right = sw - 12f;
+            if (panelsOpen)
+            {
+                float liveW = showLivePanel ? 300f : 0f;
+                float w = Mathf.Min(660f, sw - 36f - liveW);
+                left = 12f + w + 12f;
+                right = sw - liveW - 24f;
+            }
+            float bw = Mathf.Min(460f, Mathf.Max(260f, right - left));
+            float cx = right - left >= 260f ? (left + right) * 0.5f : sw * 0.5f;
+            float a = Mathf.Clamp01(t * 4f); // einblenden
+            var r = new Rect(cx - bw * 0.5f, 18f, bw, 78f);
+            Color baseCol = s.Success ? CGood : CBad;
+            Fill(r, new Color(CPanel.r, CPanel.g, CPanel.b, 0.93f * a), 12f);
+            Fill(new Rect(r.x, r.y, r.width, 5f), new Color(baseCol.r, baseCol.g, baseCol.b, a), 2f);
+            Txt(new Rect(r.x, r.y + 8f, r.width, 36f), ArenaView.ResultHeadline(s), sBanner, new Color(baseCol.r, baseCol.g, baseCol.b, a));
+            Txt(new Rect(r.x + 10f, r.y + 46f, r.width - 20f, 24f), ArenaView.ResultDetail(s), sBannerSub, new Color(CText.r, CText.g, CText.b, a));
         }
 
         // ================================================================== Hauptpanel

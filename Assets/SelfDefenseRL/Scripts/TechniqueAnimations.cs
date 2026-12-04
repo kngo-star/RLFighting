@@ -51,6 +51,22 @@ namespace SelfDefenseRL
         static ClipKey H(ClipKey k, float t) => new ClipKey { T = t, A = k.A, Drop = k.Drop, Lunge = k.Lunge };
 
         static TechClip C(string name, params ClipKey[] keys) => new TechClip { Name = name, Base = ClipBase.Stance, Keys = keys };
+
+        /// <summary>
+        /// Rennen (nur Darstellung, z. B. die Flucht am Ende einer Episode). Ein ganzer Doppelschritt auf der Zeitachse 0..2:
+        /// 0 = linkes Bein vorne, 1 = rechtes Bein vorne, 2 = wie 0. Zum Wiederholen t = Phase mod 2 abspielen.
+        /// </summary>
+        public static readonly TechClip RunCycle = C("Run",
+            K(0f, sp: V(18f), hd: V(-10f), shL: V(35f), elL: V(-95f), shR: V(-55f), elR: V(-80f),
+              hipL: V(-45f), knL: V(25f), hipR: V(25f), knR: V(80f), drop: 0.04f, lunge: 0.05f),
+            K(0.5f, sp: V(18f), hd: V(-10f), shL: V(-10f), elL: V(-90f), shR: V(-10f), elR: V(-90f),
+              hipL: V(-5f), knL: V(70f), hipR: V(-5f), knR: V(30f), drop: -0.03f, lunge: 0.05f),
+            K(1f, sp: V(18f), hd: V(-10f), shL: V(-55f), elL: V(-80f), shR: V(35f), elR: V(-95f),
+              hipL: V(25f), knL: V(80f), hipR: V(-45f), knR: V(25f), drop: 0.04f, lunge: 0.05f),
+            K(1.5f, sp: V(18f), hd: V(-10f), shL: V(-10f), elL: V(-90f), shR: V(-10f), elR: V(-90f),
+              hipL: V(-5f), knL: V(30f), hipR: V(-5f), knR: V(70f), drop: -0.03f, lunge: 0.05f),
+            K(2f, sp: V(18f), hd: V(-10f), shL: V(35f), elL: V(-95f), shR: V(-55f), elR: V(-80f),
+              hipL: V(-45f), knL: V(25f), hipR: V(25f), knR: V(80f), drop: 0.04f, lunge: 0.05f));
         static TechClip Ground(string name, params ClipKey[] keys) => new TechClip { Name = name, Base = ClipBase.Lying, Keys = keys };
         static TechClip Kneeling(string name, params ClipKey[] keys) => new TechClip { Name = name, Base = ClipBase.Kneel, Keys = keys };
 
