@@ -219,6 +219,26 @@ BJJ = Boden und Befreiungen; Aikido, Ju-Jutsu = Hebel; Krav Maga, Wing Tsun = of
 Die Richtung (wer worin besser ist) folgt aus dem Trainingsinhalt, die genauen Grössen sind **Annahmen**. Darum prüft `docs/TECHNIKEN.md` per Sensitivitätsanalyse (Stärken ±50 %, Technik-Kennzahlen ±20 %),
 ob die Ranglisten davon abhängen.
 
+**Abgleich mit der Literatur: «Mixed Membership Martial Arts» (Hackett & Storey 2016).** Die Studie wertet 257 582 MMA-Kämpfe
+aus dem Sherdog Fight Finder aus (bis Oktober 2016, rund 17 800 Kämpfer mit mindestens vier Siegen) und beschreibt 10 typische
+Kampfstile über die Art, wie Kämpfer gewinnen. Sie misst *Kampfausgänge im Sport*, nicht Selbstverteidigung gegen einen grösseren
+Angreifer. Sie ist also keine Datenquelle für unsere Zahlen, aber ein Abgleich für die Richtung der Annahmen:
+
+| Aussage der Studie | Bezug zum Modell | Bewertung |
+|---|---|---|
+| Tritte, Ellbogen und Knie sagen Erfolg besser voraus als Fauststösse, obwohl Fauststösse am häufigsten zum Abbruch führen. | Knie-Techniken (`KneeGroin`, `ClinchKnee`) sind bei Kickboxen, Muay Thai, Ju-Jutsu, Krav Maga und MMA die wirksamste Technik (docs/TECHNIKEN.md). Clinch-Stufe 2 für Muay Thai und MMA. | **gestützt** |
+| Titelverteidiger in der UFC setzen vor allem auf dynamisches Schlagen und Treten. | MMA hat Stufe 2 bei Clinch, Stufe 1 bei Schlägen und Tritten. | **teilweise gestützt** (Schläge/Tritte könnten bei MMA eher Stufe 2 sein) |
+| BJJ-Würgegriffe und Hebel wirken aus kontrollierenden Positionen (Rücken, Mount, Seitenkontrolle). Die erfolgreichsten BJJ-Kämpfer schlagen zuerst. | Das Modell hat keine Aufgabegriffe (Submissions) für die kleinere Person, weil sie fliehen und nicht gewinnen soll. BJJ ist bei Boden und Befreiungen stark, bei Schlägen auf Stufe 0. | **nicht prüfbar** (andere Fragestellung) |
+| Guillotine und Beinhebel sind weniger erfolgreich, weil ein misslungener Versuch eine schlechte Position hinterlässt. | Entspricht dem Prinzip «Blösse» (`Exposure`): riskante Techniken machen verwundbar. | **gestützt** (als Prinzip) |
+| Ringen und Judo wurden nicht ausgewertet, Takedown-Abwehr ebenfalls nicht. | Takedown-Abwehr (Ringen 50 %, Judo 45 %, MMA 40 %) und Wurf-Stufen bleiben **ohne Datenstütze**. | **offen** |
+
+Fazit: Die Studie stützt die Annahme, dass Knie, Ellbogen und Tritte für die Wirkung wichtiger sind als einfache Fauststösse, und das
+Prinzip, dass riskante Techniken bestraft werden. Für Takedown-Abwehr, Wurf-Stärke und Griff-Abwehr gibt sie keine Auskunft. Diese Werte
+bleiben reine Annahmen und sind in der Sensitivitätsanalyse mit ±50 % abgedeckt. Daten und Code der Studie sind nicht öffentlich verfügbar.
+
+Quelle: Hackett, S. R. & Storey, J. D. (2016). *Mixed Membership Martial Arts: Data-Driven Analysis of Winning Martial Arts Styles.*
+MIT Sloan Sports Analytics Conference, Research Paper Competition, Paper 1575.
+
 **Prüfung:** Mit `style_skills: 0` und `extended_techniques: 0` rechnet die Simulation Zahl für Zahl wie vor Dezember 2026
 (`mono simcheck.exe 1.5 flee classic` usw., identisch geprüft). Mit `noskills` statt `classic` lässt sich der volle Katalog ohne Stärken rechnen.
 
