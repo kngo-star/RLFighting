@@ -47,7 +47,7 @@ config/
 scripts/make_style_configs.py   erzeugt die Stil-Configs neu
 analysis/analyze_episodes.py    Heatmaps & Tabellen aus der CSV
 tools/SimCheck.cs               Plausibilitätscheck des Modells ohne Unity (auch: validate, calibrated, classic, techniques)
-tools/kalibrierung/             Skripte: UFC-Statistik und Motion Capture auswerten → CalibrationData.*.cs, Mocap-Clips (CMU, karate_clips.py)
+tools/kalibrierung/             Skripte: UFC-Statistik und Motion Capture auswerten → CalibrationData.*.cs, Mocap-Clips (CMU, karate_clips.py; lokal video_clips.py)
 tools/QLearning.cs              Q-Learning ohne Unity, ausführliche Version (3 Seeds, Rangliste, Sensitivität)
 tools/QLearningEinfach.cs       Q-Learning ohne Unity, einfache Lernversion (epsilon-greedy, Softmax, UCB)
 tools/Kursplaner.cs             Business-Anwendung: Selbstschutz-Kurs pro Berufsgruppe (nutzt QLearningEinfach.cs)
@@ -261,6 +261,8 @@ kommen aus Aufnahmen einer Frau bzw. eines Karateka, die Schläge der grösseren
 Clips in `Resources/Mocap/clips.json`, erzeugt mit `tools/kalibrierung/mocap_clips.py`). Alle anderen Techniken
 (Ellbogen, Knie, Würfe, Befreiungen, Boden) laufen weiter über Schlüsselbilder. Knopf **„Mocap (M)“**: Vorschau aller
 Aufnahmen in Zeitlupe. Abschalten pro Figur: `HumanoidFigure → useMocap`.
+Nur lokal: Bewegungen aus Wettkampfvideos (`tools/kalibrierung/video_clips.py` → `clips_wettkampf.json`, nicht im Repo)
+und eine Strichliste, wie oft Techniken im Wettkampf gelingen (`wettkampf_statistik.py`), siehe `docs/KALIBRIERUNG.md` (3).
 
 Umschalten: Config `calibrated: 1` oder im Dashboard der Knopf **„Daten: Annahmen / echt“**. Standard bleibt das alte
 Modell, damit bereits trainierte Modelle gültig bleiben. Daten neu auswerten: `python tools/kalibrierung/ufc_kalibrierung.py`

@@ -27,7 +27,7 @@ Grössenverhältnisse 1.0–1.8x. Details: `README.md`, Modellannahmen: `docs/MO
 | `Editor/SceneBuilder.cs` | Menü „SelfDefenseRL“: baut Demo-, Trainings- und Auswertungs-Szene |
 | `Calibration.cs` | Kalibrierter Modus (`calibrated: 1`): Kraft Arme/Beine, Trefferquoten, Dauer aus echten Daten |
 | `CalibrationData.Ufc.cs`, `CalibrationData.Mocap.cs` | **automatisch erzeugt** von `tools/kalibrierung/*.py`, nie von Hand ändern |
-| `MocapLibrary.cs`, `MocapPreview.cs` | Motion-Capture-Clips (Resources/Mocap/clips.json, erzeugt von `tools/kalibrierung/mocap_clips.py`) und Vorschau (Taste M) |
+| `MocapLibrary.cs`, `MocapPreview.cs` | Motion-Capture-Clips (Resources/Mocap/clips.json, erzeugt von `tools/kalibrierung/mocap_clips.py`; lokal zusätzlich `clips_wettkampf.json` aus `video_clips.py`) und Vorschau (Taste M) |
 | `SimValidation.cs`, `Editor/ValidationMenu.cs` | Prüfung gegen echte Fälle (Gegenwehr vs. Nichtstun) → `docs/VALIDIERUNG.md` |
 
 ## Regeln
@@ -53,4 +53,5 @@ Grössenverhältnisse 1.0–1.8x. Details: `README.md`, Modellannahmen: `docs/MO
 - Stil-Varianten als `Add(clip, Style.X)`, deutsche Namen in `Names`, Reichweite für Kontakt in `Reaches`.
 
 ## Nicht committen
-`venv/`, `results/`, `overrides.txt`, `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `tools/kalibrierung/daten/` (heruntergeladene Rohdaten).
+`venv/`, `results/`, `overrides.txt`, `Library/`, `Temp/`, `Logs/`, `UserSettings/`, `tools/kalibrierung/daten/` (heruntergeladene Rohdaten),
+`Assets/SelfDefenseRL/Resources/Mocap/clips_wettkampf.json` (Bewegungen aus Wettkampfvideos, `tools/kalibrierung/video_clips.py`).
