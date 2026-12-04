@@ -84,19 +84,52 @@ namespace SelfDefenseRL
         [Serializable] class FileData { public int perFrame; public ClipData[] clips; }
 
         static Dictionary<string, MocapClip> clips;
+        static List<string> competition;
+
+        /// <summary>
+        /// Bewegungen aus Wettkampfvideos verwenden (Resources/Mocap/clips_wettkampf.json, erzeugt von
+        /// tools/kalibrierung/video_clips.py). Die Datei gibt es nur lokal, sie ist nicht im Repo.
+        /// </summary>
+        public static bool UseCompetitionClips = true;
 
         public static int Count { get { Load(); return clips.Count; } }
+
+        /// <summary>Namen der lokal geladenen Wettkampf-Clips (Video_…), leer, wenn es die Datei nicht gibt.</summary>
+        public static IList<string> CompetitionClips { get { Load(); return competition; } }
 
         static void Load()
         {
             if (clips != null) return;
             clips = new Dictionary<string, MocapClip>();
+            competition = new List<string>();
             var asset = Resources.Load<TextAsset>("Mocap/clips");
-            if (asset == null) { Debug.LogWarning("[SelfDefenseRL] Mocap/clips.json fehlt – Animationen nur aus Schlüsselbildern."); return; }
-            var file = JsonUtility.FromJson<FileData>(asset.text);
+            if (asset == null) Debug.LogWarning("[SelfDefenseRL] Mocap/clips.json fehlt – Animationen nur aus Schlüsselbildern.");
+            else AddFile(asset.text, null);
+
+            // Nur lokal: Bewegungen aus Wettkampfvideos (nicht im Repo, siehe docs/KALIBRIERUNG.md)
+            var local = Resources.Load<TextAsset>("Mocap/clips_wettkampf");
+            if (local != null)
+            {
+                AddFile(local.text, competition);
+                Debug.Log($"[SelfDefenseRL] {competition.Count} Bewegungen aus Wettkampfvideos geladen (Mocap/clips_wettkampf.json, nur lokal).");
+            }
+        }
+
+        static void AddFile(string json, List<string> names)
+        {
+            var file = JsonUtility.FromJson<FileData>(json);
             if (file == null || file.clips == null) return;
+            if (names != null && file.perFrame != (MocapClip.Bones + 1) * 3)
+            {
+                Debug.LogWarning("[SelfDefenseRL] Mocap/clips_wettkampf.json hat ein anderes Format – nicht geladen.");
+                return;
+            }
             foreach (var c in file.clips)
+            {
+                if (c.frames == null || c.frames.Length < file.perFrame) continue;
                 clips[c.name] = new MocapClip(c.name, c.source, c.fps, c.onset, c.impact, c.end, c.frames, file.perFrame);
+                if (names != null && !names.Contains(c.name)) names.Add(c.name);
+            }
         }
 
         public static MocapClip Get(string name)
@@ -111,6 +144,12 @@ namespace SelfDefenseRL
         /// </summary>
         public static MocapClip ForDefender(string technique, Style style)
         {
+            // Wettkampfvideo (nur lokal): zuerst die Aufnahme für genau diesen Stil, sonst die für alle Stile
+            if (UseCompetitionClips)
+            {
+                var video = First(Get("Video_" + technique + "_" + style), Get("Video_" + technique));
+                if (video != null) return video;
+            }
             bool karate = style == Style.Karate || style == Style.Taekwondo;
             switch (technique)
             {

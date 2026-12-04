@@ -33,11 +33,21 @@ namespace SelfDefenseRL
         public static MocapPreview Active { get; private set; }
         public static float Speed = 0.35f;   // Zeitlupe
 
+        Item[] items = Items;   // feste Liste plus lokale Wettkampf-Clips (siehe BuildItems)
         ArenaView view;
         HumanoidFigure def, att, origDef, origAtt;
         int index;
         float t, pause;
         readonly List<GameObject> hidden = new List<GameObject>();
+
+        /// <summary>Feste Liste plus Bewegungen aus Wettkampfvideos, falls lokal vorhanden (MocapLibrary.CompetitionClips).</summary>
+        static Item[] BuildItems()
+        {
+            var list = new List<Item>(Items);
+            foreach (var name in MocapLibrary.CompetitionClips)
+                list.Add(new Item { clip = name, label = "Kleinere Person: " + name + " (Wettkampfvideo, nur lokal)" });
+            return list.ToArray();
+        }
 
         /// <summary>Vorschau für die gewählte Arena ein- oder ausschalten.</summary>
         public static void Toggle(ArenaView v)
@@ -53,6 +63,7 @@ namespace SelfDefenseRL
         {
             Active = this;
             view = v;
+            items = BuildItems();
             def = Clone(v.defender, new Vector3(0f, 0f, -0.75f), 0f);
             att = Clone(v.attacker, new Vector3(0f, 0f, 0.75f), 180f);
             att.transform.localScale = new Vector3(1.12f, 1.07f, 1.12f);
@@ -82,7 +93,7 @@ namespace SelfDefenseRL
         void Update()
         {
             if (def == null || att == null) { Destroy(gameObject); return; }
-            var item = Items[index];
+            var item = items[index];
             var clip = MocapLibrary.Get(item.clip);
             float dur = clip != null ? Mathf.Max(0.1f, (clip.End - clip.Onset) / Mathf.Max(1f, clip.Fps)) : 1f;
             float dt = Time.unscaledDeltaTime * Speed;
@@ -91,7 +102,7 @@ namespace SelfDefenseRL
             else
             {
                 t += 2f * dt / dur;
-                if (t > 2.2f) { t = 0f; pause = 0.6f; index = (index + 1) % Items.Length; }
+                if (t > 2.2f) { t = 0f; pause = 0.6f; index = (index + 1) % items.Length; }
             }
 
             var stance = TechniqueAnimations.GetStance(Style.Kickboxing);
@@ -108,7 +119,7 @@ namespace SelfDefenseRL
         void OnGUI()
         {
             if (def == null) return;
-            var item = Items[index];
+            var item = items[index];
             var clip = MocapLibrary.Get(item.clip);
             string phase = pause > 0f ? "" : (t < 1f ? "Ausholen → Treffer" : "zurück in die Stellung");
             var r = new Rect(Screen.width * 0.5f - 300f, Screen.height - 86f, 600f, 70f);
@@ -116,7 +127,7 @@ namespace SelfDefenseRL
             GUI.DrawTexture(r, Texture2D.whiteTexture);
             GUI.color = Color.white;
             var st = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 15, wordWrap = true };
-            GUI.Label(r, $"Mocap-Vorschau {index + 1}/{Items.Length}: {item.label}\n" +
+            GUI.Label(r, $"Mocap-Vorschau {index + 1}/{items.Length}: {item.label}\n" +
                          $"{phase}   ·   Zeitlupe {Speed:0.##}x   ·   {(clip != null ? clip.Source : "Clip fehlt")}\n" +
                          "Taste M oder Knopf „Mocap“ = beenden", st);
         }
