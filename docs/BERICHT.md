@@ -2,7 +2,7 @@
 
 Datengestützte Selbstschutz-Trainings für Berufsgruppen mit Aggressionsrisiko
 
-Stand: 27. November 2026 · Kopie des Online-Berichts: https://claude.ai/artifact/6KYNCDy6Zj8LvNM8nm3tvf
+Stand: 27. November 2026, Ergebnisse in Python am 4. Dezember 2026 mit dem Modell vom Dezember neu gerechnet (`docs/ERGEBNISSE_DEZEMBER.md`) · Kopie des Online-Berichts: https://claude.ai/artifact/6KYNCDy6Zj8LvNM8nm3tvf
 (Die Grafiken sind nur im Online-Bericht. Wer dort weiterschreibt, muss diese Datei neu exportieren.)
 
 ## Management Summary
@@ -125,15 +125,16 @@ Der Ausdruck in der Klammer ist der TD-Fehler (Temporal Difference). Der Agent l
 
 **Exploration vs. Exploitation (Woche 6/7 und 11):** ε-greedy mit ε von 1.0 auf 0.05. Zum Vergleich kann die einfache Version auch mit Softmax (Probability Matching) und UCB (Optimismus bei Unsicherheit) lernen.
 
-**Vergleich der drei Explorationsarten** (Karate, `tools/QLearningEinfach.cs`, 20'000 Trainings-Episoden, Test mit 300 Episoden pro Notlage):
+**Vergleich der drei Explorationsarten** (alle 15 Stile, `python/qlearning.py`, Modell vom Dezember 2026, 5'000 Trainings-Episoden pro Stil, Test mit 150 Episoden pro Notlage; volle Tabelle in `docs/ERGEBNISSE_DEZEMBER.md`):
 
-| Strategie | Idee | Fluchtquote Zufall | Fluchtquote Q-Learning |
-| --- | --- | ---: | ---: |
-| UCB | probiert gezielt, was selten getestet wurde | 36 % | 68 % |
-| ε-greedy | probiert mit Wahrscheinlichkeit ε zufällig | 36 % | 65 % |
-| Softmax | probiert vor allem, was schon gut bewertet ist | 34 % | 53 % |
+| Strategie | Idee | Fluchtquote im Mittel | bester Stil-Wert bei | im alten Modell (27. Nov.) |
+| --- | --- | ---: | ---: | ---: |
+| UCB | probiert gezielt, was selten getestet wurde | 73 % | 12 von 15 Stilen | 69 % |
+| ε-greedy | probiert mit Wahrscheinlichkeit ε zufällig | 68 % | 3 von 15 Stilen | 65 % |
+| Softmax | probiert vor allem, was schon gut bewertet ist | 45 % | 0 von 15 Stilen | 51 % |
+| Zufall (zum Vergleich) | – | 31 % | | 26 % |
 
-UCB lernte bei Karate am besten, knapp vor ε-greedy. Ein möglicher Grund: Karate hat viele Techniken, und UCB stellt sicher, dass jede in jeder Lage einmal ausprobiert wird. Softmax blieb deutlich zurück. Warum, ist offen. Möglich ist, dass die Temperatur (von 1.0 auf 0.05) nicht gut zur Grösse unserer Rewards passt und sich der Agent zu früh auf wenige Techniken festlegt. Das ist ein einzelner Lauf: Für eine sichere Aussage bräuchte es mehrere Zufallsstarts.
+UCB lernt am besten, in beiden Modellen. UCB probiert jede erlaubte Technik in jeder Lage mindestens einmal aus und übersieht so auch seltene, aber rettende Techniken. Softmax fällt bei Stilen mit vielen Techniken weit zurück (Wing Tsun 21 %, alle Techniken 29 %, Ju-Jutsu 31 %), bei Stilen mit wenigen hält es mit (Boxen 72 %, Krav Maga 93 %). Mit dem grösseren Katalog verteilt Softmax die Versuche auf zu viele mittelmässige Techniken und legt sich auf frühe Schätzungen fest. Pro Stil und Verfahren ist es ein Trainingslauf: Unterschiede unter etwa 5 Prozentpunkten sind nicht sicher.
 
 **PPO in Unity (Woche 9/11):** Ein neuronales Netz (2 × 256 Neuronen) ist die Policy π(a|s,θ). PPO ist ein Actor-Critic-Verfahren: Der Actor wählt die Aktion, der Critic schätzt, wie gut die Lage ist. Es baut auf REINFORCE aus Woche 9 auf. Zwei Ergänzungen machen das Lernen stabiler: Jedes Update darf die Policy nur begrenzt ändern (Clip ε = 0.2), und der Vorteil mischt Monte Carlo und TD (λ = 0.95). Weitere Werte: γ = 0.99, Lernrate 3·10⁻⁴, Update nach 10'240 Schritten, 16 Arenen parallel. Optional gibt es Curriculum Learning: Der Angreifer wird schrittweise grösser.
 
@@ -153,7 +154,7 @@ Value Iteration (Dynamic Programming) setzen wir nicht um. Sie braucht ein bekan
 
 ### Werkzeuge: Python für die Ergebnisse, Unity für die Demo
 
-Die Ergebnisse entstehen in Python mit **Gymnasium und Stable-Baselines3**, so wie in der Coding-Session aus Woche 10. Unity zeigt sie als Demo. Dafür haben wir die Simulation 1:1 von C# nach Python übersetzt. Mit derselben Zufallsstrategie liegen die Fluchtquoten beider Versionen in allen 90 Kombinationen aus Stil und Notlage nur wenige Prozentpunkte auseinander.
+Die Ergebnisse entstehen in Python mit **Gymnasium und Stable-Baselines3**, so wie in der Coding-Session aus Woche 10. Unity zeigt sie als Demo. Dafür haben wir die Simulation 1:1 von C# nach Python übersetzt, auch den erweiterten Katalog, die Stärken pro Stil und den Realismus vom Dezember. `python/abgleich_csharp.py` liest `TechniqueLibrary.cs` und bestätigt: alle 59 Techniken, Stil-Tabellen, Stärken und Realismus-Werte sind gleich. Mit derselben Zufallsstrategie liegen die Fluchtquoten bei Stilen ohne Schläge höchstens 0.6 Prozentpunkte auseinander; bei Stilen mit vielen Schlägen rechnet Python 3 bis 5 Punkte günstiger (offener Punkt, `docs/ERGEBNISSE_DEZEMBER.md`, Abschnitt 3).
 
 - `python/selfdefense/env.py`: die Gymnasium-Umgebung mit `reset()`, `step()`, `terminated` (Flucht oder Niederlage) und `truncated` (30 s abgelaufen). Sie hat Action Masking und denselben Reward wie in Unity.
 - `python/qlearning.py`: Q-Learning mit ε-greedy, Softmax oder UCB.
@@ -165,12 +166,13 @@ Gründe für die Aufteilung: Python passt zum Unterricht, ist leichter zu instal
 
 | Verfahren | Training pro Stil | Fluchtquote im Mittel |
 | --- | --- | ---: |
-| Zufall | – | 26 % |
-| Q-Learning (Tabelle, 648 Zustände) | 5'000 Episoden | 66 % |
-| DQN (neuronales Netz, mit Maske) | 100'000 Entscheidungen | 70 % |
-| PPO (neuronales Netz, Actor-Critic) | 100'000 Entscheidungen | 74 % |
+| Zufall | – | 31 % (alt 26 %) |
+| Q-Learning (Tabelle, 648 Zustände), ε-greedy | 5'000 Episoden | 68 % (alt 66 %) |
+| Q-Learning (Tabelle, 648 Zustände), UCB | 5'000 Episoden | 73 % (alt 69 %) |
+| DQN (neuronales Netz, mit Maske) | 100'000 Entscheidungen | 70 %, altes Modell: neu zu trainieren |
+| PPO (neuronales Netz, Actor-Critic) | 100'000 Entscheidungen | 74 %, altes Modell: neu zu trainieren |
 
-PPO lernt am besten, weil das Netz die volle Lage sieht statt 648 grober Stufen. Die Rangliste der Stile bleibt bei allen drei Verfahren fast gleich: Wing Tsun, Krav Maga und Ju-Jutsu erreichen 95–100 %, Aikido und Boxen kommen auf höchstens 35 %. Volle Tabelle und Lernkurven: `python/results/vergleich.md`.
+Im alten Modell lernte PPO am besten, weil das Netz die volle Lage sieht statt 648 grober Stufen. DQN und PPO müssen mit dem Modell vom Dezember neu trainiert werden (59 statt 28 Techniken, Befehle in `docs/ERGEBNISSE_DEZEMBER.md`). Die Spitze der Stil-Rangliste bleibt gleich: Wing Tsun, Krav Maga und Ju-Jutsu erreichen mit UCB 96–97 %. Neu kommen Karate (90 %) und Muay Thai (88 %) dicht dahinter; Aikido steigt durch den erweiterten Katalog von 23 auf 58 %, Untrainiert fällt durch Stress und kampferfahrene Angreifer von 25 auf 12 %. Volle Tabelle und Lernkurven: `python/results/vergleich.md`.
 
 **Lehre aus DQN:** Normales DQN kam zuerst auf nur 5 %, also schlechter als Zufall. Es kennt keine Maske und überschätzte den Wert von «nichts tun». Das Problem der Überschätzung kennt man von DQN. Zwei Ergänzungen haben es gelöst: Die Maske ist Teil der Beobachtung, damit auch das TD-Ziel nur erlaubte Aktionen berücksichtigt. Und das Ziel wird nach *Double DQN* berechnet: Das Online-Netz wählt die nächste Aktion, das Target-Netz bewertet sie. Danach erreichte DQN bei Karate 73 %.
 
