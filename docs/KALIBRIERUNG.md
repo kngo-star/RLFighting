@@ -319,6 +319,8 @@ Die UFC-Daten werden täglich aktualisiert; ein neuer Lauf kann die Zahlen leich
 - Szczęsna A, Błaszczyszyn M, Pawlyta M (2021). Optical motion capture dataset of selected techniques in beginner and advanced
   Kyokushin karate athletes. *Scientific Data* 8:13. https://doi.org/10.1038/s41597-021-00801-5 · Daten (CC0):
   https://doi.org/10.6084/m9.figshare.12925757
+- Hackett SR, Storey JD (2016). Mixed Membership Martial Arts: Data-Driven Analysis of Winning Martial Arts Styles.
+  MIT Sloan Sports Analytics Conference, Paper 1575. Nur Abgleich der Annahmen, keine Kalibrierung (docs/MODELL.md, 3b).
 - Kleck G, Tark J (2004). The Impact of Victim Self-Protection on Rape Completion and Injury. NIJ, NCJ 211201.
   https://www.ojp.gov/pdffiles1/nij/grants/211201.pdf
 - Tark J, Kleck G (2014). Resisting Rape: The Effects of Victim Self-Protection on Rape Completion and Injury.
