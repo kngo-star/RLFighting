@@ -7,7 +7,7 @@ Modus** ersetzt einen Teil davon durch Werte aus echten Daten:
 |---|---|---|
 | Kraft | Studien zu Kraftunterschieden (Miller et al. 1993, Jaric 2002), Mikrozensus 2025 | wie stark die grössere Person in Armen und Beinen ist |
 | Trefferquoten | 8 722 UFC-Kämpfe (2001–2026, offizielle Statistik) | wie oft Schläge, Tritte und Würfe ankommen, nach Ziel und Lage |
-| Bewegungen | Motion Capture der CMU (Frau mit Schlägen und Tritten, Karate, Boxen) | wie lange eine Technik bis zum Treffer dauert, wie Becken und Rumpf drehen |
+| Bewegungen | Motion Capture der CMU (Schläge und Tritte, Karate, Boxen) | wie lange eine Technik bis zum Treffer dauert, wie Becken und Rumpf drehen |
 | Prüfung | US-Opferbefragung NCVS 1992–2002 (Kleck & Tark) | ob die Simulation in dieselbe Richtung zeigt wie echte Fälle |
 
 **Wichtig:** Die Daten dienen zur **Kalibrierung** (Zahlen begründen) und zur **Validierung** (Ergebnis prüfen).
@@ -27,7 +27,7 @@ Standard ist das **alte Modell**. Es rechnet Zahl für Zahl genau wie vorher (mi
 Ergebnisse). Darum bleiben bereits trainierte Modelle (`alle_stile_v1`) gültig, und man kann alt und kalibriert sauber vergleichen.
 
 Zusätzlicher Parameter `strength_composition` (Standard 1):
-`1` = typischer Unterschied im Körperbau (Frau gegen Mann), `0` = nur der Grössenunterschied zählt. Gut für die Sensitivitätsanalyse.
+`1` = typischer Unterschied im Körperbau zwischen kleinerer und grösserer Person (Daten: Miller 1993), `0` = nur der Grössenunterschied zählt. Gut für die Sensitivitätsanalyse.
 
 ---
 
@@ -38,7 +38,8 @@ Zusätzlicher Parameter `strength_composition` (Standard 1):
 **Jetzt:** zwei Zahlen, aus drei Quellen zusammengesetzt:
 
 1. **Körperbau-Unterschied:** In der Studie von Miller et al. (1993) hatten Frauen etwa **52 %** der Oberkörperkraft und
-   **66 %** der Unterkörperkraft der Männer.
+   **66 %** der Unterkörperkraft der Männer. Wir nutzen diese Messungen nur, weil es dazu gute Daten gibt: als Beispiel
+   für einen typischen Kraftunterschied zwischen einer kleineren und einer grösseren Person. Die Simulation legt kein Geschlecht fest.
 2. **Grösse:** Kraft wächst mit Körpermasse hoch **0.67** (allometrische Skalierung, Jaric 2002).
 3. **Herausrechnen der Grösse:** Ein Teil der 52 % kommt nur daher, dass Frauen im Schnitt leichter sind.
    Mit dem Gewichtsverhältnis aus dem Mikrozensus 2025 (Männer 86,5 kg, Frauen 69,7 kg, Faktor 1.24) bleibt als
@@ -148,8 +149,8 @@ Skript: `tools/kalibrierung/mocap_timing.py`, Einzelwerte in `docs/kalibrierung/
 
 | Aufnahmen | Bewegung | Anzahl | bis zum Treffer (Median) | zurück |
 |---|---|---:|---:|---:|
-| 144_20, 144_13 (Frau) | gerade Schläge | 45 | **0.24 s** | 0.17 s |
-| 144_05, 144_09 (Frau), 135_04 (Karate) | Frontaltritte | 27 | **0.53 s** | 0.29 s |
+| 144_20, 144_13 (CMU 144) | gerade Schläge | 45 | **0.24 s** | 0.17 s |
+| 144_05, 144_09 (CMU 144), 135_04 (Karate) | Frontaltritte | 27 | **0.53 s** | 0.29 s |
 | 13_17, 14_01, 14_02 (Männer) | Boxen | 92 | **0.25 s** | 0.25 s |
 | 135_09 (Karate) | Oi-Zuki mit Schritt | 6 | 0.50 s | – |
 | 135_07 (Karate) | Mawashi-Geri | 4 | 0.42 s | 0.32 s |
@@ -177,7 +178,7 @@ Die gemessenen Drehungen wurden nur teilweise übernommen, weil in der Figur das
 (volle 39° würden die Füsse rutschen lassen). Beim Treffer ist das Knie im Frontaltritt gemessen noch 33° gebeugt;
 die Figur streckt es weiter, weil die Kontaktprüfung mit gestrecktem Bein rechnet.
 
-**Weiterer Befund:** Die Hand der Frau ist beim Schlag etwa 2.1 Körpergrössen pro Sekunde schnell, die der Boxer etwa 3.9.
+**Weiterer Befund:** Die Hand der Person aus Aufnahme 144 ist beim Schlag etwa 2.1 Körpergrössen pro Sekunde schnell, die der Boxer etwa 3.9.
 Das passt zur Darstellung der kleineren Person als schwächer (Boxer sind aber zusätzlich trainiert).
 
 Alle Darstellungswerte lassen sich im Inspector abschalten (`ArenaView.mocapTiming`, `HumanoidFigure.mocapChain`).
@@ -277,9 +278,9 @@ Danach beide Ranglisten (alle_stile_v1 gegen alle_stile_kalibriert) im Bericht v
 - **Strassen-Tricks** (Augen, Leiste, Beissen) sind in der UFC verboten. Für sie gibt es keine Trefferdaten,
   nur den Abschlag aus der Modellannahme.
 - **Kraftstudien** messen Mittelwerte. Einzelne Personen weichen stark ab. `strength_composition` erlaubt, das zu variieren.
-- **Motion Capture:** wenige Personen (eine Frau, ein Karateka, zwei Boxer). Timing ist gut gesichert (45 bzw. 92 Bewegungen),
+- **Motion Capture:** wenige Personen (CMU 144, ein Karateka, zwei Boxer). Timing ist gut gesichert (45 bzw. 92 Bewegungen),
   einzelne Gelenkwinkel weniger.
-- **Kriminologie:** US-Daten, Frauen als Opfer, Selbstauskunft. Es gibt keine Daten, welche *Kampfstil-Technik* in echten
+- **Kriminologie:** US-Daten zu Übergriffen auf Frauen, Selbstauskunft. Die Simulation selbst legt kein Geschlecht fest. Es gibt keine Daten, welche *Kampfstil-Technik* in echten
   Notlagen wie oft wirkt. Das Ergebnis bleibt eine gut begründete Modellaussage, **keine Garantie**.
 
 ---

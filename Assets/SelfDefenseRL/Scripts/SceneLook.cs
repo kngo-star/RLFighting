@@ -8,7 +8,7 @@ namespace SelfDefenseRL
     /// Schönere Darstellung, nur Optik (keine Auswirkung auf Simulation oder Training):
     ///  - warmes Hauptlicht mit weichen Schatten + kühles Fülllicht, Himmel, Umgebungslicht, Kantenglättung
     ///  - Trainingsmatte als Boden (Matten-Fugen, Mittelkreis), Betonwände, dunkler Hallenboden rundherum
-    ///  - Fluchtradius: Ring um den Angreifer – ist die Verteidigerin ausserhalb, ist die Flucht gelungen
+    ///  - Fluchtradius: Ring um den Angreifer – ist die kleinere Person ausserhalb, ist die Flucht gelungen
     /// Wird automatisch in jeder Szene mit Arenen erzeugt; man muss die Szene dafür nicht neu bauen.
     /// Alle Änderungen gelten nur während Play und werden danach zurückgesetzt.
     /// </summary>
@@ -290,7 +290,7 @@ namespace SelfDefenseRL
                 }
                 r.line.SetPositions(ringPoints);
 
-                // je näher die Verteidigerin am Ring, desto heller; geflohen = türkis
+                // je näher die kleinere Person am Ring, desto heller; geflohen = türkis
                 float t = Mathf.Clamp01(s.Distance / Mathf.Max(0.1f, radius));
                 Color col = s.Done && s.Success ? new Color(0.3f, 0.9f, 1f, 0.9f)
                                                 : Color.Lerp(new Color(1f, 1f, 1f, 0.18f), new Color(0.35f, 0.95f, 0.5f, 0.75f), t * t);

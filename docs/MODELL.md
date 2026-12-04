@@ -14,8 +14,8 @@ Arena: 8 × 8 m mit Wänden. Zeitschritt 0.02 s, Entscheidung alle 0.1 s, Episod
 
 ## 2. Grössen- und Kraftverhältnis
 
-- `massRatio` = Masse Angreifer / Masse Verteidigerin (Training: zufällig 1.0–1.8)
-- `strengthRatio` = Kraft Angreifer / Kraft Verteidigerin, Standard: `massRatio^1.3 × 1.1`
+- `massRatio` = Masse Angreifer / Masse der kleineren Person (Training: zufällig 1.0–1.8)
+- `strengthRatio` = Kraft Angreifer / Kraft der kleineren Person, Standard: `massRatio^1.3 × 1.1`
   (Annahme: Kraftunterschied wächst schneller als der Gewichtsunterschied, v. a. Oberkörperkraft)
 - **Kalibrierter Modus** (`calibrated: 1`): Arme und Beine getrennt, aus Kraftstudien statt angenommen
   (z. B. bei gleichem Gewicht Arme 1.66x, Beine 1.31x; bei 1.8x Gewicht 2.47x bzw. 1.94x).
@@ -396,7 +396,7 @@ Entscheidet alle 0.4–0.8 s:
 - **Würgen:** verursacht laufend Schaden, festigt den Griff, selten Takedown
 - **Umklammerung / Clinch:** Takedown-Chance 12–16 % → Mount
 - **Handgelenk:** zieht in den Clinch (25 %) oder schlägt (40 %)
-- **frei:** verfolgt mit 3.0 m/s (Verteidigerin 3.5 m/s), packt (50 %) oder schlägt
+- **frei:** verfolgt mit 3.0 m/s (kleinere Person 3.5 m/s), packt (50 %) oder schlägt
 
 Nach einem gelösten Griff braucht der Angreifer 0.6 s, um sich zu fangen.
 Benommenheit und Schaden machen ihn langsamer und lockern den Griff.
@@ -419,14 +419,14 @@ ein Vergleich: Training **mit** und **ohne** Shaping.
 
 ## 6. Wände und Körpergrösse
 
-- Wände sind fest. Jede Figur hat einen Platzbedarf: Verteidigerin 0.28 m, Angreifer `0.3 × massRatio^0.6` m.
+- Wände sind fest. Jede Figur hat einen Platzbedarf: kleinere Person 0.28 m, Angreifer `0.3 × massRatio^0.6` m.
   Liegende Figuren brauchen 1 m Abstand zur Wand (Kopf und Füsse bleiben in der Arena).
-- Im **Clinch** und beim **Würgen** drückt der Angreifer die Verteidigerin mit `0.6 m/s × √strengthRatio × Griffstärke`
+- Im **Clinch** und beim **Würgen** drückt der Angreifer die kleinere Person mit `0.6 m/s × √strengthRatio × Griffstärke`
   rückwärts, bis sie mit dem Rücken an der Wand steht. Gemessen wird `time_pinned_wall` (Sekunden an der Wand fixiert).
-- Der Angreifer bleibt auf der Seite, von der er gegriffen hat. Passt er nicht mehr zwischen Verteidigerin und Wand,
+- Der Angreifer bleibt auf der Seite, von der er gegriffen hat. Passt er nicht mehr zwischen kleinerer Person und Wand,
   werden beide verschoben.
 - **Underhook** (Unterhaken) kann im Clinch/Würgen die Position drehen: danach steht der Angreifer an der Wand und hält nur noch den Arm.
-- Darstellung: Verteidigerin 92 % der Standardgrösse, Angreifer Höhe `massRatio^0.25`, Breite `massRatio^0.6`.
+- Darstellung: kleinere Person 92 % der Standardgrösse, Angreifer Höhe `massRatio^0.25`, Breite `massRatio^0.6`.
 
 ## 7. Kennzahlen für die Auswertung
 

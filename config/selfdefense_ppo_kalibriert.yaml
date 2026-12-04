@@ -48,4 +48,4 @@ environment_parameters:
   injuries: 1                # verletzte Arme/Beine schwächen passende Techniken und das Tempo
   environment_variation: 1   # manchmal enger Gang (2.2 m), manchmal Griff in die Kleidung
   calibrated: 1             # 1 = kalibriertes Modell (echte Daten), 0 = altes Modell mit Annahmen
-  strength_composition: 1   # 1 = typischer Körperbau-Unterschied Frau/Mann, 0 = nur Grössenunterschied (Sensitivität)
+  strength_composition: 1   # 1 = typischer Körperbau-Unterschied kleinere/grössere Person (Daten: Miller 1993), 0 = nur Grössenunterschied (Sensitivität)

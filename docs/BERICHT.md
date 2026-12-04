@@ -81,7 +81,7 @@ Die echten Daten stellen nur die Umgebung ein. Die Vorfallstatistik des Kunden f
 
 | MDP-Teil | Umsetzung |
 | --- | --- |
-| Agent | die kleinere Verteidigerin (`DefenderAgent.cs`) |
+| Agent | die kleinere Person (`DefenderAgent.cs`) |
 | Umgebung | Kampfsimulation mit skriptgesteuertem Angreifer, 1.0- bis 1.8-mal so schwer |
 | Start (6 Notlagen) | Handgelenk gepackt, an die Wand gedrückt, Umklammerung von hinten, Würgen von vorne, am Boden unten, in der Ecke mit Schlägen |
 | Zustand s | PPO: 47 Werte (Szenario, Stil, Grössen- und Kraftverhältnis, Gesundheit, Griff, Zustand des Angreifers, Abstand, Wand, Zeit). Q-Learning: 648 Stufen (Griff × Abstand × Gesundheit × Angreifer × Wand × Boden) |
@@ -215,7 +215,7 @@ Unser System soll Menschen schützen, nicht Gewalt optimieren. Diese Haltung ist
 
 **Missbrauchsrisiko:** Das System lernt nur, sich aus Griffen zu befreien und wegzukommen. Es bewertet keine Angriffe und gibt keine Anleitung, jemanden zu verletzen. Die Techniken sind abstrakt modelliert (Treffer ja/nein, Wirkung als Zahl) und keine Bewegungsanleitungen.
 
-**Fairness:** Wir modellieren bewusst die körperlich unterlegene Person, weil sie in solchen Situationen am meisten gefährdet ist. Die Annahmen zu Kraftunterschieden stützen sich auf Studien und sind in `docs/KALIBRIERUNG.md` belegt.
+**Fairness:** Wir modellieren bewusst die körperlich unterlegene Person, weil sie in solchen Situationen am meisten gefährdet ist. Die Simulation legt dabei **kein Geschlecht** fest: Es geht um eine kleinere, schwächere Person gegen eine grössere, kräftigere, egal welchen Geschlechts. Wo Studien Frauen und Männer vergleichen (Kraft, Opferbefragung), nutzen wir sie nur als Datenquelle für typische Grössen- und Kraftunterschiede. Die Annahmen zu Kraftunterschieden stützen sich auf Studien und sind in `docs/KALIBRIERUNG.md` belegt.
 
 ## Grenzen und Ausblick
 

@@ -44,5 +44,5 @@ In der Befragung gehören zu *ran away* auch Fälle mit freiem Fluchtweg. Um die
 
 - Die Prüfung zeigt nur, ob die *Richtung* stimmt. Sie misst nicht, ob einzelne Techniken realistisch wirken.
 - In der Simulation hört die grössere Person nie von selbst auf. In echten Fällen lassen manche Täter ab, auch ohne Gegenwehr.
-- Die Befragungsdaten stammen aus den USA (1992–2002) und betreffen Frauen als Opfer; die Simulation ist geschlechtsneutral formuliert.
+- Die Befragungsdaten stammen aus den USA (1992–2002) und betreffen Übergriffe auf Frauen. Die Simulation legt kein Geschlecht fest: Sie gilt für jede kleinere Person gegen eine grössere.
 - Die Studie misst, was Menschen *taten*, nicht welche Technik. Für Kampfstile gibt es keine vergleichbaren Daten.

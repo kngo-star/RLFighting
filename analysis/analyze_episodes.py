@@ -86,7 +86,7 @@ def main(csv_path: str) -> None:
     fig, ax = plt.subplots(figsize=(8, 4.5))
     for st in ordered(by_mass.columns, STYLE_ORDER):
         ax.plot(by_mass.index, by_mass[st], marker="o", label=st)
-    ax.set_xlabel("Masseverhältnis Angreifer / Verteidigerin"); ax.set_ylabel("Erfolgsrate"); ax.set_ylim(0, 1)
+    ax.set_xlabel("Masseverhältnis Angreifer / kleinere Person"); ax.set_ylabel("Erfolgsrate"); ax.set_ylim(0, 1)
     ax.legend(ncol=2, fontsize=8); ax.set_title("Wie stark sinkt der Erfolg, wenn der Gegner grösser wird?")
     fig.tight_layout(); fig.savefig(out / "2_erfolg_nach_groesse.png", dpi=150); plt.close(fig)
 

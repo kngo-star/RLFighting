@@ -88,7 +88,7 @@ def main(folder: str) -> None:
     for g, c in COLORS.items():
         ax.plot([], [], color=c, label=g)
     ax.set_xlim(0.98, 1.95); ax.set_ylim(0, 1.02); ax.set_xticks(list(bm.index))
-    ax.set_xlabel("Masseverhältnis Angreifer / Verteidigerin"); ax.set_ylabel("Erfolgsrate")
+    ax.set_xlabel("Masseverhältnis Angreifer / kleinere Person"); ax.set_ylabel("Erfolgsrate")
     ax.set_title("Trainierter Agent: Was passiert, wenn der Gegner grösser wird?")
     ax.legend(fontsize=8, loc="lower left"); ax.grid(alpha=0.3)
     fig.tight_layout(); fig.savefig(root / "groesse.png", dpi=150); plt.close(fig)

@@ -1,7 +1,7 @@
 """Die Kampfsimulation = die Umgebung (übersetzt aus CombatSimulation.cs).
 
-Eine kleinere Verteidigerin startet in einer Notlage. Ein skriptgesteuerter, grösserer Angreifer hält fest,
-schlägt, drückt an die Wand oder bringt zu Boden. Die Verteidigerin wählt Techniken und Bewegungen.
+Eine kleinere Person startet in einer Notlage. Ein skriptgesteuerter, grösserer Angreifer hält fest,
+schlägt, drückt an die Wand oder bringt zu Boden. Die kleinere Person wählt Techniken und Bewegungen.
 Ziel: Griff lösen und mindestens 3 m Abstand gewinnen (Flucht).
 
 Gleiche Regeln wie in Unity. Weggelassen ist nur, was in Unity der Darstellung dient (Trefferanimationen).
@@ -178,7 +178,7 @@ class CombatSimulation:
         return self.def_stamina >= t.stamina_cost * 0.5
 
     def space_behind(self):
-        """Platz hinter der Verteidigerin (weg vom Angreifer) bis zur Wand."""
+        """Platz hinter der kleineren Person (weg vom Angreifer) bis zur Wand."""
         vx, vz = self.dx - self.ax, self.dz - self.az
         n = math.hypot(vx, vz)
         if n < 1e-4:
@@ -199,7 +199,7 @@ class CombatSimulation:
     def _base_accuracy(self, t):
         return cal.accuracy(t, self.context()) if self.S.calibrated else t.accuracy
 
-    # ------------------------------------------------------------------ Entscheidung der Verteidigerin
+    # ------------------------------------------------------------------ Entscheidung der kleineren Person
     def apply_decision(self, move: Move, technique: int):
         if self.done:
             return
@@ -234,7 +234,7 @@ class CombatSimulation:
         self._update_attacker(dt)
 
         if self.def_health <= 0:
-            self._end(False, "Verteidigerin ausgeschaltet")
+            self._end(False, "kleinere Person kampfunfähig")
         elif self.grip == Grip.None_ and not self.def_grounded and self.distance >= self.S.escape_distance:
             self._end(True, "Flucht gelungen")
         elif self.time >= self.S.max_episode_time:

@@ -1,9 +1,12 @@
 # RLFighting – Selbstverteidigung unter Grössenunterschied (Unity ML-Agents)
 
-Reinforcement-Learning-Projekt: Eine kleinere, schwächere Person (die **Verteidigerin**) steckt
+Reinforcement-Learning-Projekt: Eine kleinere, schwächere Person (im Code `Defender`) steckt
 in einer Notlage fest (gepackt, gegen die Wand gedrückt, gewürgt, am Boden …). Ein PPO-Agent lernt,
 welche **Entscheidungen und Techniken** am zuverlässigsten zur **Befreiung und Flucht** führen –
 und wie sich das mit dem **Grössen- und Kraftverhältnis** zum Angreifer verändert.
+
+Die Simulation legt **kein Geschlecht** fest: Es geht um eine kleinere, schwächere Person gegen eine grössere, kräftigere,
+egal welchen Geschlechts.
 
 > **Trainingsempfehlung, mit Bedingungen:** Aus der Simulation leiten wir ab, welche Techniken ein kurzer
 > Selbstschutz-Kurs zuerst lehren sollte (Kursplaner, [`docs/TECHNIKEN.md`](docs/TECHNIKEN.md)). Wo möglich stützt sich das
@@ -146,7 +149,7 @@ In Unity in der Menüleiste: **SelfDefenseRL → Trainings-Szene erstellen (16 A
 Die Szene wird unter `Assets/SelfDefenseRL/Scenes/Training.unity` gespeichert.
 Für eine einzelne Arena zum Anschauen: **SelfDefenseRL → Demo-Szene erstellen (1 Arena)**.
 
-Darstellung: blaue Figur = Verteidigerin, rote Figur = Angreifer (grösser und breiter je nach Masseverhältnis).
+Darstellung: blaue Figur = kleinere Person, rote Figur = Angreifer (grösser und breiter je nach Masseverhältnis).
 Die Figuren nehmen zu jeder Technik eine passende Haltung ein (Schlag, Knie, Abstossen, Würgen, am Boden …);
 gelb = Angreifer benommen, grau = Angreifer am Boden, orange Linie = aktiver Griff, grün = Flucht gelungen.
 
@@ -182,7 +185,7 @@ Build exportieren und mit `--env=<pfad> --num-envs=4 --no-graphics` starten.
 
 ## Wie lernt der Agent? (Daten, Training, wird er immer besser?)
 
-- **Man braucht keine Daten.** Reinforcement Learning erzeugt seine Daten selbst: Die Verteidigerin spielt Tausende
+- **Man braucht keine Daten.** Reinforcement Learning erzeugt seine Daten selbst: Die kleinere Person spielt Tausende
   Episoden, probiert Bewegungen und Techniken aus und bekommt Belohnungen (Flucht +1, Griff gelöst +0.2, Treffer −…).
   `mlagents-learn` sammelt diese Erfahrungen und verbessert damit das neuronale Netz (PPO).
 - **Ablauf:** Training starten → in Unity Play → laufen lassen (z. B. 6 Mio. Schritte, je nach Rechner 1–4 h mit 16 Arenen)
@@ -204,7 +207,7 @@ Die Figuren sind prozedural animiert (keine Motion-Capture-Animationen wie in EA
   Einstellbar am Figur-Objekt (*Treffer-Physik*: Steifigkeit, Dämpfung, Stärke).
 - **Verletzungsanzeige pro Körperteil** (Kopf, Rumpf, Leiste, linker/rechter Arm, linkes/rechtes Bein):
   **grün = unverletzt, gelb = angeschlagen, rot = schwer verletzt**; beim Treffer blitzt das Teil weiss auf.
-  Die Teamfarbe steckt in Stirnband, Armbändern und Bodenring (blau = Verteidigerin, rot = Angreifer,
+  Die Teamfarbe steckt in Stirnband, Armbändern und Bodenring (blau = kleinere Person, rot = Angreifer,
   violett = benommen, grau = am Boden, türkis = geflohen).
 - **Gelenke sichtbar:** Nacken, Schultern, Ellbogen, Handgelenke, Hüften, Knie und Knöchel sind als dunkle Kugeln zu sehen.
 - **Demo-Szene:** Kamera folgt seitlich aus der Nähe und wackelt bei harten Treffern. Im StatsHUD gibt es **Zeitlupe**
@@ -277,13 +280,13 @@ Immer mit der Baseline (ohne RL) vergleichen und die Modellannahmen in `docs/MOD
 
 Ein Teil der Modellzahlen lässt sich mit echten Daten belegen (Details und Quellen: `docs/KALIBRIERUNG.md`):
 
-- **Kraft:** Arme und Beine getrennt (Studie: Frauen ≈ 52 % Oberkörper-, 66 % Unterkörperkraft), Grösse über Masse^0.67
+- **Kraft:** Arme und Beine getrennt (Messdaten aus Miller 1993 als Beispiel für einen typischen Kraftunterschied: ≈ 52 % Oberkörper-, 66 % Unterkörperkraft), Grösse über Masse^0.67
 - **Trefferquoten:** 8 722 UFC-Kämpfe, nach Ziel (Kopf 37 %, Körper 69 %, Beine 81 %) und Lage (Distanz 40 %, Clinch 70 %, Boden 69 %)
 - **Dauer der Techniken:** Motion Capture (gerader Schlag 0.24 s, Frontaltritt 0.53 s bis zum Treffer), kinetische Kette Becken → Schulter → Hand
 - **Prüfung:** Wie in der US-Opferbefragung (Kleck & Tark) muss Gegenwehr besser abschneiden als Nichtstun → `docs/VALIDIERUNG.md`
 
 **Echte Bewegungen (Motion Capture):** Gerade Schläge, Frontaltritt, Teep und Seitwärtstritt der kleineren Person
-kommen aus Aufnahmen einer Frau bzw. eines Karateka, die Schläge der grösseren Person aus Box-Aufnahmen (CMU-Datenbank).
+kommen aus Aufnahmen einer Person (CMU 144) bzw. eines Karateka, die Schläge der grösseren Person aus Box-Aufnahmen (CMU-Datenbank).
 Übertragen wird über Knochenrichtungen auf das Skelett der Figur (`MocapLibrary.cs`, `HumanoidFigure.ApplyMocap`,
 Clips in `Resources/Mocap/clips.json`, erzeugt mit `tools/kalibrierung/mocap_clips.py`). Alle anderen Techniken
 (Ellbogen, Knie, Würfe, Befreiungen, Boden) laufen weiter über Schlüsselbilder. Knopf **„Mocap (M)“**: Vorschau aller

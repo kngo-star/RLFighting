@@ -115,7 +115,7 @@ namespace SelfDefenseRL
 
         public static Stance GetStance(Style style) => Stances.TryGetValue(style, out var s) ? s : Stances[Style.MMA];
 
-        // ================================================================== Techniken der Verteidigerin
+        // ================================================================== Techniken der kleineren Person
         static readonly Dictionary<string, TechClip> Clips = new Dictionary<string, TechClip>();
 
         static void Add(TechClip c, params Style[] styles)

@@ -37,7 +37,7 @@ namespace SelfDefenseRL
             /// false = ursprüngliches Modell (ältere trainierte Modelle bleiben damit gültig). Siehe Calibration.cs.
             /// </summary>
             public bool Calibrated = false;
-            /// <summary>Nur kalibriert: 1 = typischer Körperbau-Unterschied Frau/Mann, 0 = nur Grössenunterschied.</summary>
+            /// <summary>Nur kalibriert: 1 = typischer Körperbau-Unterschied kleinere/grössere Person (Daten: Miller 1993), 0 = nur Grössenunterschied.</summary>
             public float StrengthComposition = 1f;
             /// <summary>
             /// true = voller Technik-Katalog pro Stil (TechniqueLibrary.StyleTableExtended, Standard seit Dezember 2026).
@@ -98,8 +98,8 @@ namespace SelfDefenseRL
         public float HalfZ { get; private set; } = 4f;
         Realism.AttackerProfile ap = Realism.Profile(AttackerKind.Untrainiert);
         public Style Style { get; private set; }
-        public float MassRatio { get; private set; }     // Angreifer / Verteidigerin (>= 1)
-        public float StrengthRatio { get; private set; } // Angreifer / Verteidigerin (>= 1); kalibriert = Oberkörper
+        public float MassRatio { get; private set; }     // Angreifer / kleinere Person (>= 1)
+        public float StrengthRatio { get; private set; } // Angreifer / kleinere Person (>= 1); kalibriert = Oberkörper
         public float StrengthUpper { get; private set; } // Oberkörper (Arme, Griffe, Schläge)
         public float StrengthLower { get; private set; } // Beine und Hüfte (Tritte, Gewicht senken, Brücke)
 
@@ -109,7 +109,7 @@ namespace SelfDefenseRL
             : (float)Math.Sqrt(StrengthUpper * StrengthLower);
         public float Time { get; private set; }
 
-        // ------------------------------------------------------------------ Verteidigerin
+        // ------------------------------------------------------------------ kleinere Person
         public float DX, DZ;
         public float DefHealth;      // 1 = unverletzt, 0 = verloren
         public float DefStamina;     // 0..1
@@ -161,7 +161,7 @@ namespace SelfDefenseRL
         /// <summary>Treffer für die Darstellung (Kopf fliegt zurück usw.). Wird von ArenaView abgeholt.</summary>
         public struct HitEvent
         {
-            public bool OnDefender;   // true = Verteidigerin wurde getroffen, false = Angreifer
+            public bool OnDefender;   // true = kleinere Person wurde getroffen, false = Angreifer
             public BodyPart Part;
             public float Strength;    // ~0..1
             public float DirX, DirZ;  // Richtung der Kraft (Welt, x/z)
@@ -177,7 +177,7 @@ namespace SelfDefenseRL
         int resolvingTechnique;            // Technik, die gerade ausgewertet wird
         StyleSkills.Defense defense;       // Verteidigung des Stils in dieser Episode (leer, wenn StyleSkills aus)
         int lastEffectiveTechnique;
-        float gripDirX, gripDirZ = 1f;     // Richtung Verteidigerin → Angreifer beim Greifen
+        float gripDirX, gripDirZ = 1f;     // Richtung kleinere Person → Angreifer beim Greifen
 
         // Körpermasse → Platzbedarf (Meter)
         public float DefRadius => 0.28f;
@@ -354,7 +354,7 @@ namespace SelfDefenseRL
             return true;
         }
 
-        /// <summary>Wie viel Platz hinter der Verteidigerin (weg vom Angreifer) bis zur Wand ist.</summary>
+        /// <summary>Wie viel Platz hinter der kleineren Person (weg vom Angreifer) bis zur Wand ist.</summary>
         public float SpaceBehind()
         {
             float vx = DX - AX, vz = DZ - AZ;
@@ -369,7 +369,7 @@ namespace SelfDefenseRL
             return Math.Max(0f, best);
         }
 
-        // ================================================================== Entscheidung der Verteidigerin
+        // ================================================================== Entscheidung der kleineren Person
         public void ApplyDecision(MoveAction move, int technique, float dt)
         {
             if (Done) return;
@@ -492,10 +492,10 @@ namespace SelfDefenseRL
             if (Done) return;
             Time += dt;
 
-            // --- Verteidigerin: Bewegung
+            // --- Kleinere Person: Bewegung
             if (CanMove && pendingMove != MoveAction.Stay) MoveDefender(pendingMove, dt);
 
-            // --- Verteidigerin: laufende Technik abschliessen
+            // --- Kleinere Person: laufende Technik abschliessen
             if (DefBusy > 0f)
             {
                 DefBusy -= dt;
@@ -515,7 +515,7 @@ namespace SelfDefenseRL
             UpdateAttacker(dt);
 
             // --- Ende prüfen
-            if (DefHealth <= 0f) { End(false, "Verteidigerin ausgeschaltet"); return; }
+            if (DefHealth <= 0f) { End(false, "kleinere Person kampfunfähig"); return; }
             if (Grip == GripType.None && !DefGrounded && Distance >= S.EscapeDistance)
             {
                 End(true, "Flucht gelungen");
@@ -658,7 +658,7 @@ namespace SelfDefenseRL
             }
             if (FirstReleaseTime < 0f) FirstReleaseTime = Time;
             AttStun = Math.Max(AttStun, S.ReleaseRecovery); // kurz aus dem Gleichgewicht
-            // Angreifer kommt nicht direkt auf der Verteidigerin zu stehen
+            // Angreifer kommt nicht direkt auf der kleineren Person zu stehen
             if (Distance < 0.6f || wasMount) PushAttacker(0.7f);
         }
 
@@ -730,7 +730,7 @@ namespace SelfDefenseRL
                 DefPartDamage[0] = Clamp01(DefPartDamage[0] + c * 1.5f); // Hals/Kopf
             }
 
-            // Griff → Angreifer klebt an der Verteidigerin
+            // Griff → Angreifer klebt an der kleineren Person
             if (Grip != GripType.None) FollowDefender(dt);
             else if (Distance > 0.8f)
             {
@@ -854,7 +854,7 @@ namespace SelfDefenseRL
 
         /// <summary>
         /// Angreifer hält fest: er bleibt auf der Seite, von der er gegriffen hat, und drückt die
-        /// Verteidigerin bei Clinch/Würgen rückwärts gegen die Wand. Wände sind fest.
+        /// kleinere Person bei Clinch/Würgen rückwärts gegen die Wand. Wände sind fest.
         /// </summary>
         void FollowDefender(float dt)
         {

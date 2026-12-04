@@ -15,7 +15,7 @@ namespace SelfDefenseRL.EditorTools
         const string ModelName = "MakeHuman";
         enum Target { Defender, Attacker, Both }
 
-        [MenuItem("SelfDefenseRL/MakeHuman/Ausgewählte FBX auf Verteidigerin legen", priority = 200)]
+        [MenuItem("SelfDefenseRL/MakeHuman/Ausgewählte FBX auf kleinere Person legen", priority = 200)]
         static void ApplyDefender() => Apply(Target.Defender);
 
         [MenuItem("SelfDefenseRL/MakeHuman/Ausgewählte FBX auf Angreifer legen", priority = 201)]
@@ -27,15 +27,15 @@ namespace SelfDefenseRL.EditorTools
         const string CharacterFolder = "Assets/SelfDefenseRL/Characters";
         const string DemoScenePath = "Assets/SelfDefenseRL/Scenes/Demo.unity";
 
-        [MenuItem("SelfDefenseRL/MakeHuman/Verteidigerin.fbx + Angreifer.fbx auf Demo-Szene legen", priority = 210)]
+        [MenuItem("SelfDefenseRL/MakeHuman/KleinerePerson.fbx + Angreifer.fbx auf Demo-Szene legen", priority = 210)]
         static void ApplyStandardCharacters()
         {
             AssetDatabase.Refresh();
-            string defPath = CharacterFolder + "/Verteidigerin.fbx";
+            string defPath = CharacterFolder + "/KleinerePerson.fbx";
             string attPath = CharacterFolder + "/Angreifer.fbx";
             if (AssetImporter.GetAtPath(defPath) == null || AssetImporter.GetAtPath(attPath) == null)
             {
-                EditorUtility.DisplayDialog(Title, "Verteidigerin.fbx und Angreifer.fbx wurden in " + CharacterFolder + " nicht gefunden.", "OK");
+                EditorUtility.DisplayDialog(Title, "KleinerePerson.fbx und Angreifer.fbx wurden in " + CharacterFolder + " nicht gefunden.", "OK");
                 return;
             }
 

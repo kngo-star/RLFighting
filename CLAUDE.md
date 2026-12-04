@@ -41,7 +41,7 @@ Grössenverhältnisse 1.0–1.8x. Details: `README.md`, Modellannahmen: `docs/MO
   (siehe README) und die Erfolgsraten vor/nach vergleichen. Änderungen dort machen alte Modelle (`.onnx`) ungültig.
 - Observation-Grösse (`DefenderAgent.ObservationSize`) oder Anzahl Techniken ändern → Szenen neu bauen
   (Menü SelfDefenseRL) und neu trainieren.
-- Figuren neutral benennen: „kleinere, schwächere Person“ (Verteidigerin) und „grössere, kräftigere Person“ (Angreifer).
+- Figuren neutral benennen: „kleinere, schwächere Person“ (im Code `Defender`) und „grössere, kräftigere Person“ (Angreifer).
 - Keine `?.`/`??` auf Unity-Objekten (Unity-Null-Prüfung), kein `GetInstanceID()` (Fehler ab Unity 6.5).
 
 ## Animations-Konventionen (`TechniqueAnimations.cs`)

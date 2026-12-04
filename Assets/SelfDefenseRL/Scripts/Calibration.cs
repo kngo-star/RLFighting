@@ -46,7 +46,7 @@ namespace SelfDefenseRL
 
         /// <summary>
         /// Kraftverhältnis grössere / kleinere Person für eine Körperregion.
-        /// composition = 1: typischer Körperbau-Unterschied (Frau gegen Mann), 0: nur der Grössenunterschied zählt.
+        /// composition = 1: typischer Körperbau-Unterschied zwischen kleinerer und grösserer Person, 0: nur der Grössenunterschied zählt.
         /// </summary>
         public static float StrengthRatio(float massRatio, BodyRegion region, float composition)
         {

@@ -48,7 +48,7 @@ namespace SelfDefenseRL
         public float MaxRange = 1.2f; // nur relevant im Kontext StandingFree (Meter)
         public float MinRange = 0f;
 
-        public float Duration = 0.4f; // Sekunden, in denen die Verteidigerin "busy" ist
+        public float Duration = 0.4f; // Sekunden, in denen die kleinere Person "busy" ist
         public float Accuracy = 1f;   // Trefferwahrscheinlichkeit (Basis)
 
         public float Damage;          // Schaden am Angreifer (0..1 Skala)

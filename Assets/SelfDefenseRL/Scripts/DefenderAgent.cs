@@ -9,7 +9,7 @@ using UnityEngine;
 namespace SelfDefenseRL
 {
     /// <summary>
-    /// RL-Agent "Verteidigerin". Entscheidet auf hoher Ebene (Bewegung + Technik),
+    /// RL-Agent «kleinere Person». Entscheidet auf hoher Ebene (Bewegung + Technik),
     /// die eigentliche Kampflogik steckt in <see cref="CombatSimulation"/>.
     ///
     /// Actions (diskret):
@@ -187,7 +187,7 @@ namespace SelfDefenseRL
 
         /// <summary>
         /// Annahme: Kraftunterschied wächst schneller als der Masseunterschied
-        /// (Oberkörperkraft Männer/Frauen deutlich höher als das Gewichtsverhältnis).
+        /// (die Oberkörperkraft der grösseren Person ist meist deutlich höher, als das Gewicht allein erwarten lässt).
         /// Im Bericht begründen und per Sensitivitätsanalyse variieren!
         /// </summary>
         public static float DefaultStrengthRatio(float massRatio) => Mathf.Pow(massRatio, 1.3f) * 1.1f;

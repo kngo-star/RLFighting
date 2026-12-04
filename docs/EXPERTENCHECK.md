@@ -17,7 +17,7 @@ keine Feldforschung, macht die Annahmen aber prüfbar und nachvollziehbar.
 | Gruppe | Anzahl | Warum |
 |---|---:|---|
 | Trainerin oder Trainer pro Stil (Boxen, Kickboxen, Muay Thai, Karate, Taekwondo, BJJ, Ju-Jutsu, Judo, Ringen, Aikido, Krav Maga, Wing Tsun, MMA) | je 1–2 | kennen Techniken, Lernaufwand und Stärken ihres Stils |
-| Selbstverteidigungs-Kursleitung (Frauenselbstverteidigung, z. B. Wen-Do, Polizei-Präventionskurse) | 2 | wissen, was nach einem Kurs unter Stress funktioniert |
+| Selbstverteidigungs-Kursleitung (z. B. Präventionskurse der Polizei, Kurse für Gewaltprävention) | 2 | wissen, was nach einem Kurs unter Stress funktioniert |
 | Einsatztrainerin oder Einsatztrainer der Polizei | 1 | Erfahrung mit Stress und echten Angriffen |
 | Sportwissenschaft oder Biomechanik (Hochschule) | 1 | Plausibilität der Kraftdaten und des Modells |
 

@@ -36,11 +36,11 @@ RAW = "https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/master/data/"
 
 # Aufnahme → (Art der Bewegung, Beschreibung laut CMU-Index)
 TAKES = {
-    # Frau (Subject 144 "punching female") → Timing für die kleinere Person
-    "144_20": ("punch", "Frau, Schlagserie"),
-    "144_13": ("punch", "Frau, Schlagserie links"),
-    "144_05": ("front_kick", "Frau, Frontaltritte"),
-    "144_09": ("front_kick", "Frau, Frontaltritte links"),
+    # CMU Subject 144 → Timing für die kleinere Person
+    "144_20": ("punch", "CMU 144, Schlagserie"),
+    "144_13": ("punch", "CMU 144, Schlagserie links"),
+    "144_05": ("front_kick", "CMU 144, Frontaltritte"),
+    "144_09": ("front_kick", "CMU 144, Frontaltritte links"),
     # Karate (Subject 135 "Martial Arts")
     "135_09": ("karate_punch", "Karate Oi-Zuki (Fauststoss mit Schritt)"),
     "135_04": ("front_kick", "Karate Mae-Geri (Frontaltritt)"),
@@ -299,7 +299,7 @@ def plot_example(rows, ctx):
     ax.text(0.005, 1.03, "Beginn", fontsize=8, color="gray")
     ax.text(r["bis_treffer_s"] + 0.005, 1.03, "Treffer", fontsize=8, color="gray")
     ax.set_xlabel("Zeit seit Bewegungsbeginn (s)")
-    ax.set_title(f"Gerader Schlag, Motion Capture CMU {r['aufnahme']} (Frau)")
+    ax.set_title(f"Gerader Schlag, Motion Capture CMU {r['aufnahme']}")
     ax.set_ylim(0, 1.12)
     ax.grid(alpha=0.3)
     ax.legend(frameon=False, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)

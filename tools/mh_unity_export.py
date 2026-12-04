@@ -7,7 +7,7 @@ OUT = '/Users/student/RLFighting/Assets/SelfDefenseRL/Characters'
 LOG = '/Users/student/RLFighting/tools/mh_unity_export.log'
 
 FIGURES = [
-    dict(name='Verteidigerin', gender=1.0, age=24, muscle=0.6, weight=0.4, height=0.3,
+    dict(name='KleinerePerson', gender=1.0, age=24, muscle=0.6, weight=0.4, height=0.3,
          clothes=['male_casualsuit01', 'shoes02'], hair='short04'),
     dict(name='Angreifer', gender=1.0, age=32, muscle=0.65, weight=0.6, height=0.6,
          clothes=['male_casualsuit03', 'shoes01'], hair='short02'),

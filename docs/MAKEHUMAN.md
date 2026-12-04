@@ -6,7 +6,7 @@ und die MakeHuman-Figur übernimmt sie jedes Frame. Simulation und Training änd
 
 | Kämpfer | Datei | Aussehen |
 |---|---|---|
-| Kleinere Person (Verteidiger, blau) | `Assets/SelfDefenseRL/Characters/Verteidigerin.fbx` | junger Mann, schlank, Freizeitkleidung, kurze Haare |
+| Kleinere Person (Verteidiger, blau) | `Assets/SelfDefenseRL/Characters/KleinerePerson.fbx` | junger Mann, schlank, Freizeitkleidung, kurze Haare |
 | Grössere Person (Angreifer, rot) | `Assets/SelfDefenseRL/Characters/Angreifer.fbx` | Mann, kräftiger, gestreiftes Hemd, Jeans |
 
 ## Ausprobieren
@@ -15,7 +15,7 @@ und die MakeHuman-Figur übernimmt sie jedes Frame. Simulation und Training änd
 
 ## Menü *SelfDefenseRL → MakeHuman*
 
-- **Verteidigerin.fbx + Angreifer.fbx auf Demo-Szene legen**: legt die beiden Figuren auf die Kämpfer und speichert die Szene.
+- **KleinerePerson.fbx + Angreifer.fbx auf Demo-Szene legen**: legt die beiden Figuren auf die Kämpfer und speichert die Szene.
   Nötig, nachdem die Demo-Szene mit *SelfDefenseRL → Demo-Szene erstellen* neu gebaut wurde.
 - **Materialien der Figuren reparieren**: nach jedem neuen Export aus MakeHuman einmal ausführen
   (Normalen neu berechnen, Normal-Maps markieren, Hautfarbe, Haare mit Alpha-Ausschnitt).
@@ -28,8 +28,8 @@ MakeHuman 1.2 gibt es gratis auf makehumancommunity.org.
 
 **Von Hand:** In MakeHuman die Figur bauen, unter *Pose/Animate → Skeleton* das Skelett **Game engine** wählen,
 dann *Files → Export → Filmbox (fbx)* mit der Einheit **meter** in den Ordner `Assets/SelfDefenseRL/Characters`
-exportieren (Dateiname `Verteidigerin` oder `Angreifer`). Danach in Unity *Materialien der Figuren reparieren* und
-*Verteidigerin.fbx + Angreifer.fbx auf Demo-Szene legen* wählen.
+exportieren (Dateiname `KleinerePerson` oder `Angreifer`). Danach in Unity *Materialien der Figuren reparieren* und
+*KleinerePerson.fbx + Angreifer.fbx auf Demo-Szene legen* wählen.
 
 **Per Skript:** `tools/mh_unity_export.py` baut die Figuren mit festen Werten (Geschlecht, Alter, Grösse, Kleidung, Haare)
 und exportiert sie direkt. In MakeHuman unter *Utilities → Shell* ausführen:

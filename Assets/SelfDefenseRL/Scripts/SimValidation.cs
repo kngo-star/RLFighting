@@ -161,7 +161,7 @@ namespace SelfDefenseRL
             sb.AppendLine();
             sb.AppendLine("- Die Prüfung zeigt nur, ob die *Richtung* stimmt. Sie misst nicht, ob einzelne Techniken realistisch wirken.");
             sb.AppendLine("- In der Simulation hört die grössere Person nie von selbst auf. In echten Fällen lassen manche Täter ab, auch ohne Gegenwehr.");
-            sb.AppendLine("- Die Befragungsdaten stammen aus den USA (1992–2002) und betreffen Frauen als Opfer; die Simulation ist geschlechtsneutral formuliert.");
+            sb.AppendLine("- Die Befragungsdaten stammen aus den USA (1992–2002) und betreffen Übergriffe auf Frauen. Die Simulation legt kein Geschlecht fest: Sie gilt für jede kleinere Person gegen eine grössere.");
             sb.AppendLine("- Die Studie misst, was Menschen *taten*, nicht welche Technik. Für Kampfstile gibt es keine vergleichbaren Daten.");
             return sb.ToString();
         }

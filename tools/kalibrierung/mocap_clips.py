@@ -28,11 +28,11 @@ FPS = 60
 
 # Name in Unity → (Aufnahme, Art, Seite, wievielte passende Bewegung, Beschreibung)
 CLIPS = [
-    ("Punch_R",      "144_20", "punch",      "Right", 0, "Frau, gerader Schlag rechts (hintere Hand)"),
-    ("Punch_R2",     "144_20", "punch",      "Right", 3, "Frau, gerader Schlag rechts, zweite Aufnahme"),
-    ("Punch_L",      "144_13", "punch",      "Left",  2, "Frau, gerader Schlag links (Führhand)"),
-    ("FrontKick_R",  "144_05", "front_kick", "Right", 1, "Frau, Frontaltritt rechts"),
-    ("FrontKick_L",  "144_09", "front_kick", "Left",  1, "Frau, Frontaltritt links (Führbein)"),
+    ("Punch_R",      "144_20", "punch",      "Right", 0, "gerader Schlag rechts (hintere Hand)"),
+    ("Punch_R2",     "144_20", "punch",      "Right", 3, "gerader Schlag rechts, zweite Aufnahme"),
+    ("Punch_L",      "144_13", "punch",      "Left",  2, "gerader Schlag links (Führhand)"),
+    ("FrontKick_R",  "144_05", "front_kick", "Right", 1, "Frontaltritt rechts"),
+    ("FrontKick_L",  "144_09", "front_kick", "Left",  1, "Frontaltritt links (Führbein)"),
     ("RoundKick_R",  "135_07", "round_kick", "Right", 0, "Karate, Mawashi-Geri rechts"),
     ("SideKick_R",   "135_11", "side_kick",  "Right", 0, "Karate, Yoko-Geri rechts"),
     ("Att_Jab",      "14_01",  "box_punch",  "Left",  0, "Boxer, Jab"),

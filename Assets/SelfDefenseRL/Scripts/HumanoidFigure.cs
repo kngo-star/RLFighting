@@ -335,7 +335,7 @@ namespace SelfDefenseRL
         static readonly float[] ChainLeadModel = { 0.03f, -0.03f, 0f, -0.04f, 0f, -0.04f, 0.05f, 0.03f, 0.05f, 0.03f, 0.06f };
 
         /// <summary>
-        /// Kinetische Kette aus Motion Capture (CMU, Frau, gerade Schläge; tools/kalibrierung/mocap_timing.py):
+        /// Kinetische Kette aus Motion Capture (CMU 144, gerade Schläge; tools/kalibrierung/mocap_timing.py):
         /// Das Becken dreht am schnellsten etwa 28 % der Schlagdauer vor der Hand, die Schulterachse etwa 21 % davor.
         /// Ellbogen und Knie (Hand bzw. Fuss) bleiben der Bezug und kommen genau beim Treffer an.
         /// </summary>
@@ -789,7 +789,7 @@ namespace SelfDefenseRL
         [Header("Organische Bewegung")]
         [Tooltip("Dämpfung der Gelenkfedern (1 = kein Überschwingen, kleiner = mehr Nachschwingen)")]
         [Range(0.4f, 1f)] public float jointDamping = 0.72f;
-        [Tooltip("Masse relativ zur Verteidigerin (wird von ArenaView gesetzt): schwerer = träger")]
+        [Tooltip("Masse relativ zur kleineren Person (wird von ArenaView gesetzt): schwerer = träger")]
         public float massFactor = 1f;
 
         Vector3[] tgtE, curE, velE;

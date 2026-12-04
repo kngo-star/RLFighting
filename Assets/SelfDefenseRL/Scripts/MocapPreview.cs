@@ -14,11 +14,11 @@ namespace SelfDefenseRL
 
         static readonly Item[] Items =
         {
-            new Item { clip = "Punch_R",     label = "Kleinere Person: gerader Schlag, hintere Hand (CMU 144, Frau)" },
-            new Item { clip = "Punch_L",     label = "Kleinere Person: gerader Schlag, Führhand (CMU 144, Frau)" },
-            new Item { clip = "Punch_R2",    label = "Kleinere Person: Handballen / Schlag ins Gesicht (CMU 144, Frau)" },
-            new Item { clip = "FrontKick_R", label = "Kleinere Person: Frontaltritt (CMU 144, Frau)" },
-            new Item { clip = "FrontKick_L", label = "Kleinere Person: Teep mit dem Führbein (CMU 144, Frau)" },
+            new Item { clip = "Punch_R",     label = "Kleinere Person: gerader Schlag, hintere Hand (CMU 144)" },
+            new Item { clip = "Punch_L",     label = "Kleinere Person: gerader Schlag, Führhand (CMU 144)" },
+            new Item { clip = "Punch_R2",    label = "Kleinere Person: Handballen / Schlag ins Gesicht (CMU 144)" },
+            new Item { clip = "FrontKick_R", label = "Kleinere Person: Frontaltritt (CMU 144)" },
+            new Item { clip = "FrontKick_L", label = "Kleinere Person: Teep mit dem Führbein (CMU 144)" },
             new Item { clip = "SideKick_R",  label = "Kleinere Person: Seitwärtstritt Yoko-Geri (CMU 135, Karate)" },
             new Item { clip = "Karate_GyakuZuki_R",     label = "Kleinere Person: Gyaku-Zuki (Kyokushin-Karate, Szczęsna et al. 2021)" },
             new Item { clip = "Karate_MaeGeri_R",       label = "Kleinere Person: Mae-Geri (Kyokushin-Karate)" },

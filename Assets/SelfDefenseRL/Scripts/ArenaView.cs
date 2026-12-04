@@ -5,7 +5,7 @@ namespace SelfDefenseRL
 {
     /// <summary>
     /// Zeigt den Zustand der Simulation mit zwei menschlichen Figuren an (nur Darstellung, keine Logik).
-    /// Blau = Verteidigerin, Rot = Angreifer (grösser und breiter je nach Masseverhältnis).
+    /// Blau = kleinere Person, Rot = Angreifer (grösser und breiter je nach Masseverhältnis).
     /// </summary>
     public class ArenaView : MonoBehaviour
     {
@@ -20,9 +20,9 @@ namespace SelfDefenseRL
         public float smoothing = 12f;
         [Tooltip("So lange (Sekunden Simulationszeit) bleibt eine Schlag-/Technik-Pose sichtbar")]
         public float poseHold = 0.3f;
-        [Tooltip("Grösse der Verteidigerin relativ zur Standardfigur (1.75 m)")]
+        [Tooltip("Grösse der kleineren Person relativ zur Standardfigur (1.75 m)")]
         public float defenderScale = 0.92f;
-        [Tooltip("Arme, Beine und Rumpf der Verteidigerin schmaler als beim Angreifer (wirkt schwächer)")]
+        [Tooltip("Arme, Beine und Rumpf der kleineren Person schmaler als beim Angreifer (wirkt schwächer)")]
         public float defenderThickness = 0.82f;
         [Tooltip("Ausholzeit des Angreifers (s): so lange nach dem Entschluss trifft die Faust")]
         public float attackerWindup = 0.22f;
@@ -200,7 +200,7 @@ namespace SelfDefenseRL
             }
             else fleeStarted = false;
 
-            // --- Verteidigerin
+            // --- kleinere Person
             Vector3 dForward = Quaternion.Euler(0f, defenderYaw, 0f) * Vector3.forward;
             defender.transform.localPosition = Vector3.Lerp(defender.transform.localPosition, dPos, k);
             defender.transform.localRotation = Quaternion.Slerp(defender.transform.localRotation, Quaternion.Euler(0f, defenderYaw, 0f), k);
@@ -224,7 +224,7 @@ namespace SelfDefenseRL
             }
             DetectAttackerStrike(s);
 
-            // --- Grössen: Verteidigerin kleiner, Angreifer grösser und deutlich breiter
+            // --- Grössen: kleinere Person kleiner, Angreifer grösser und deutlich breiter
             defender.transform.localScale = new Vector3(defenderScale, defenderScale, defenderScale);
             float height = Mathf.Pow(s.MassRatio, 0.25f);
             float width = Mathf.Pow(s.MassRatio, 0.6f);
@@ -255,8 +255,8 @@ namespace SelfDefenseRL
             attacker.SetDamage(s.AttPartDamage);
 
             // --- Treffer-Reaktionen (Kopf fliegt zurück, Rumpf klappt ein, Knie geben nach)
-            // Reaktion skaliert mit der Masse: der schwerere Angreifer wird von der leichteren Verteidigerin
-            // weniger bewegt, umgekehrt wirft ein Treffer des Angreifers die Verteidigerin stärker.
+            // Reaktion skaliert mit der Masse: der schwerere Angreifer wird von der leichteren, kleineren Person
+            // weniger bewegt, umgekehrt wirft ein Treffer des Angreifers die kleinere Person stärker.
             // Schläge des Angreifers wirken erst, wenn seine Faust nach dem Ausholen wirklich ankommt.
             if (s.Time < lastSimTime) pending.Clear(); // neue Episode
             lastSimTime = s.Time;
@@ -319,7 +319,7 @@ namespace SelfDefenseRL
         string attStrikeClip = "Att_Cross";
 
         /// <summary>
-        /// Animation der Verteidigerin: während die Technik läuft 0 → 1 (Ausholen bis Treffer),
+        /// Animation der kleineren Person: während die Technik läuft 0 → 1 (Ausholen bis Treffer),
         /// danach 1 → 2 (zurück in die Kampfstellung). null = alte, feste Pose verwenden.
         /// </summary>
         TechClip DefenderClip(CombatSimulation s, out float t)
@@ -398,7 +398,7 @@ namespace SelfDefenseRL
         }
 
         /// <summary>
-        /// Neuer Schlag des Angreifers: Variante wählen. Verfehlt er (laut Simulation), weicht die Verteidigerin
+        /// Neuer Schlag des Angreifers: Variante wählen. Verfehlt er (laut Simulation), weicht die kleinere Person
         /// aus oder blockt – kurz bevor die Faust ankommt –, statt getroffen zu werden.
         /// </summary>
         void DetectAttackerStrike(CombatSimulation s)
@@ -417,9 +417,9 @@ namespace SelfDefenseRL
         }
 
         /// <summary>
-        /// Schläge und Tritte der Verteidigerin: Trifft die Technik (laut Simulation), wird der Ausfallschritt so
+        /// Schläge und Tritte der kleineren Person: Trifft die Technik (laut Simulation), wird der Ausfallschritt so
         /// angepasst, dass Faust oder Fuss den Angreifer wirklich erreichen. Verfehlt sie, weicht der Angreifer
-        /// rechtzeitig aus, der Schlag geht ins Leere und die Verteidigerin kommt kurz aus dem Gleichgewicht.
+        /// rechtzeitig aus, der Schlag geht ins Leere und die kleinere Person kommt kurz aus dem Gleichgewicht.
         /// Rückgabe: zusätzlicher Ausfallschritt in Metern (lokal).
         /// </summary>
         float DefenderStrikeContact(CombatSimulation s)
@@ -448,7 +448,7 @@ namespace SelfDefenseRL
                     extra = ReachAssist(s, TechniqueLibrary.All[s.LastDefTechnique].Name, 1f + e / recoilTime, s.LastDefHit);
             }
 
-            // gerade ausgewertet: daneben → Angreifer weicht aus (falls noch nicht), Verteidigerin überzieht
+            // gerade ausgewertet: daneben → Angreifer weicht aus (falls noch nicht), kleinere Person überzieht
             if (!Mathf.Approximately(s.LastDefTechniqueTime, lastResolveTime))
             {
                 lastResolveTime = s.LastDefTechniqueTime;
