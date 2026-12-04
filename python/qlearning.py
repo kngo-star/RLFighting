@@ -100,17 +100,21 @@ def main():
     p.add_argument("--explore", default="epsilon", choices=["epsilon", "softmax", "ucb"])
     p.add_argument("--calibrated", action="store_true", help="Modell mit echten Daten")
     p.add_argument("--test", type=int, default=150, help="Test-Episoden pro Notlage")
+    p.add_argument("--modell", default="standard", choices=["standard", "classic", "norealism"],
+                   help="standard = Stand Dezember 2026 (wie Unity), classic = vor Dezember 2026")
     a = p.parse_args()
+    kw = dict(calibrated=a.calibrated, model=a.modell)
 
     styles = [s.name for s in Style] if a.style == "alle" else [a.style]
-    folder = os.path.join("results", "qlearning", a.explore + ("_kalibriert" if a.calibrated else ""))
+    folder = os.path.join("results", "qlearning", a.explore + ("_kalibriert" if a.calibrated else "")
+                          + ("" if a.modell == "standard" else "_" + a.modell))
     os.makedirs(folder, exist_ok=True)
     curve, rows = [], []
-    print(f"Q-Learning, {a.episodes} Episoden pro Stil, Exploration={a.explore}\n\nStil          Zufall   Q-Learning")
+    print(f"Q-Learning, {a.episodes} Episoden pro Stil, Exploration={a.explore}, Modell={a.modell}\n\nStil          Zufall   Q-Learning")
     for style in styles:
-        Q = train(style, a.episodes, a.explore, curve=curve, calibrated=a.calibrated)
-        rnd = evaluate(random_policy(), style, a.test, calibrated=a.calibrated)
-        learned = evaluate(q_policy(Q), style, a.test, calibrated=a.calibrated)
+        Q = train(style, a.episodes, a.explore, curve=curve, **kw)
+        rnd = evaluate(random_policy(), style, a.test, **kw)
+        learned = evaluate(q_policy(Q), style, a.test, **kw)
         for sc in rnd:
             rows.append((style, sc, rnd[sc], learned[sc]))
         print(f"{style:<12} {np.mean(list(rnd.values())):6.0%}   {np.mean(list(learned.values())):6.0%}")

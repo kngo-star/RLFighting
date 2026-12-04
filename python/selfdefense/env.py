@@ -1,11 +1,13 @@
 """Gymnasium-Umgebung für die Kampfsimulation (wie Woche 10: reset, step, terminated, truncated).
 
-Aktion:      eine Technik (Discrete(28), 0 = keine Technik). Die Bewegung macht eine feste Regel:
-             weg vom Angreifer, an der Wand seitlich ausweichen.
-Beobachtung: 59 Zahlen zwischen -1 und 1: Szenario (6), Griff (6), Zustand (19: Grösse, Kraft, Gesundheit,
-             Ausdauer, Boden, Angreifer benommen/am Boden, Abstand, Wand, Zeit ...) und die Maske (28: welche
+Aktion:      eine Technik (Discrete(59), 0 = keine Technik; mit model="classic" sind nur die ersten 28 erlaubt).
+             Die Bewegung macht eine feste Regel: weg vom Angreifer, an der Wand seitlich ausweichen.
+Beobachtung: 90 Zahlen zwischen -1 und 1: Szenario (6), Griff (6), Zustand (19: Grösse, Kraft, Gesundheit,
+             Ausdauer, Boden, Angreifer benommen/am Boden, Abstand, Wand, Zeit ...) und die Maske (59: welche
              Techniken gerade erlaubt sind). Wie die Observations in DefenderAgent.cs, aber ohne Stil (pro Stil
              trainiert). Die Maske steht am Ende, damit DQN sie im Replay Buffer mitspeichert (masked_dqn.py).
+Modell:      model="standard" (Stand Dezember 2026, wie config/*.yaml: voller Katalog, Stärken pro Stil, Realismus),
+             "classic" (vor Dezember 2026) oder "norealism"; experience = Kurs / Fortgeschritten / Experte.
 Reward:      gleiche Werte wie in DefenderAgent.cs (Flucht +1, Griff gelöst +0.2, Schaden -0.5 pro Einheit ...).
 Ein Schritt: dauert, bis die gewählte Technik fertig ist (mindestens 0.1 s). So entscheidet der Agent nur,
              wenn er wirklich etwas wählen kann.
@@ -16,7 +18,7 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-from .simulation import CombatSimulation, Settings, default_strength_ratio
+from .simulation import CombatSimulation, default_strength_ratio, make_settings
 from .techniques import INDEX, NUM_TECHNIQUES, TECHNIQUES, Grip, Move, Scenario, Style
 
 DT = 0.02             # Sekunden pro Simulationsschritt (wie Time.fixedDeltaTime in Unity)
@@ -48,7 +50,7 @@ class SelfDefenseEnv(gym.Env):
     metadata = {"render_modes": ["ansi"]}
 
     def __init__(self, style="Mixed", scenario=None, calibrated=False, mass_range=(1.0, 1.8),
-                 techniques=None, excluded=(), seed=None):
+                 techniques=None, excluded=(), seed=None, model="standard", experience=None):
         super().__init__()
         self.style = Style[style] if isinstance(style, str) else Style(style)
         self.fixed_scenario = None if scenario is None else (Scenario[scenario] if isinstance(scenario, str) else Scenario(scenario))
@@ -56,7 +58,7 @@ class SelfDefenseEnv(gym.Env):
         # Optional: nur bestimmte Techniken erlauben (z. B. die eines Firmenkurses)
         self.only = None if techniques is None else {INDEX[n] for n in techniques} | {0}
         self.excluded = {INDEX[n] for n in excluded}
-        self.sim = CombatSimulation(seed, Settings(calibrated=calibrated))
+        self.sim = CombatSimulation(seed, make_settings(model, calibrated, experience))
         self.action_space = spaces.Discrete(NUM_TECHNIQUES)
         self.observation_space = spaces.Box(-1.0, 1.0, shape=(OBS_SIZE,), dtype=np.float32)
 
@@ -126,6 +128,6 @@ class SelfDefenseEnv(gym.Env):
             s.dx / h, s.dz / h, min(1.0, s.space_behind() / (2 * h)),
             min(1.0, s.time / s.S.max_episode_time),
         ]
-        # 6 Szenario + 6 Griff + 19 Zustand + 28 Maske = 59
+        # 6 Szenario + 6 Griff + 19 Zustand + 59 Maske = 90
         obs = np.concatenate([scenario, grip, np.array(rest, dtype=np.float32), self.action_masks().astype(np.float32)])
         return np.clip(obs, -1, 1).astype(np.float32)
