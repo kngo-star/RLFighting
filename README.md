@@ -5,9 +5,20 @@ in einer Notlage fest (gepackt, gegen die Wand gedrückt, gewürgt, am Boden …
 welche **Entscheidungen und Techniken** am zuverlässigsten zur **Befreiung und Flucht** führen –
 und wie sich das mit dem **Grössen- und Kraftverhältnis** zum Angreifer verändert.
 
-> **Wichtig:** Die Simulation ist ein abstraktes Modell mit festgelegten Annahmen (siehe
-> [`docs/MODELL.md`](docs/MODELL.md)). Ergebnisse sind Einsichten über Strategien *in diesem Modell*,
-> keine Trainingsempfehlung für echte Selbstverteidigung.
+> **Trainingsempfehlung, mit Bedingungen:** Aus der Simulation leiten wir ab, welche Techniken ein kurzer
+> Selbstschutz-Kurs zuerst lehren sollte (Kursplaner, [`docs/TECHNIKEN.md`](docs/TECHNIKEN.md)). Wo möglich stützt sich das
+> Modell auf Messdaten und ist gegen echte Fälle geprüft ([`docs/VALIDIERUNG.md`](docs/VALIDIERUNG.md)), der Rest sind
+> dokumentierte Annahmen ([`docs/MODELL.md`](docs/MODELL.md)). Die Empfehlung ist deshalb ein **begründeter Vorschlag für
+> Trainerinnen und Trainer**, kein fertiger Lehrplan: Eine Fachperson prüft sie, bevor sie unterrichtet wird, und ein
+> Pilotkurs muss die Wirkung bestätigen.
+>
+> Am belastbarsten (bleibt auch, wenn die Annahmen ±20–50 % falsch sind):
+> - **Wenige Techniken gut üben** statt vieler: Mit 5 Techniken entkommt der Agent öfter als mit allen.
+> - **Einfache Techniken zuerst** (Kniestoss, Handballen, Daumen-Griff lösen, Gewicht senken): Sie funktionieren auch nach einem
+>   kurzen Kurs und unter Stress, komplexe Würfe und Hebel brauchen Jahre.
+> - **Befreien, dann sofort fliehen**, nicht weiterkämpfen.
+> - **Training wirkt mehr als die Wahl des Stils.** Welcher Stil vorne liegt, hängt dagegen an einer offenen Annahme
+>   (Wirkung von Treffern an Augen und Leiste, [`docs/EMPFINDLICHE_ZIELE.md`](docs/EMPFINDLICHE_ZIELE.md)).
 
 ## Forschungsfrage
 
