@@ -81,8 +81,15 @@ Jeder Stil hat ausserdem eigene Stärken (z. B. Boxer treffen mit Schlägen bess
 seltener zu Boden gebracht): `StyleSkills`, Abschnitt 3b, Schalter `style_skills`.
 Welche Technik pro Stil am wirksamsten ist: [`docs/TECHNIKEN.md`](docs/TECHNIKEN.md) und im StatsHUD (Tab *Techniken*, Stil wählen).
 
+**Realismus (Dezember 2026, docs/MODELL.md 3c)**, jede Erweiterung einzeln schaltbar in `config/*.yaml`:
+`force_data` (Schaden aus gemessenen Kraftverhältnissen), `stress` (Angst senkt die Trefferquote komplexer Techniken),
+`experience` (0 = Kurs, 1 = Fortgeschritten, 2 = Experte), `attacker_types` (untrainiert / betrunken / kampferfahren, passt sich an),
+`injuries` (verletzte Arme und Beine), `environment_variation` (enge Gänge, Kleidungsgriffe). Alle 0 und `experience: 2` = Modell
+wie vorher. Was sich nicht messen lässt, prüft der Expertencheck: [`docs/EXPERTENCHECK.md`](docs/EXPERTENCHECK.md).
+
 > **Seit dem erweiterten Technik-Katalog (Dezember 2026) passen ältere `.onnx`-Modelle nicht mehr** (Technik-Branch 59 statt 28).
-> Szenen neu bauen (Menü *SelfDefenseRL*) und neu trainieren.
+> Szenen neu bauen (Menü *SelfDefenseRL*) und neu trainieren. Die Realismus-Erweiterungen ändern die Beobachtungen und Aktionen
+> nicht, verändern aber die Simulation: Modelle, die vor ihnen trainiert wurden, ebenfalls neu trainieren.
 
 ## Einrichtung (einmalig)
 
@@ -271,6 +278,9 @@ mono simcheck.exe 1.5 flee baseline.csv   # Baseline-CSV für analysis/analyze_e
 mono simcheck.exe validate                # Gegenwehr vs. Nichtstun → docs/VALIDIERUNG.md
 mono simcheck.exe 1.5 flee classic        # ursprünglicher Katalog, keine Stärken pro Stil: muss wie vor Dezember 2026 rechnen
 mono simcheck.exe 1.5 flee noskills       # voller Katalog, aber alle Stile gleich gut
+mono simcheck.exe 1.5 flee norealism      # ohne Realismus-Erweiterungen (Stand vor 3c)
+mono simcheck.exe 1.5 flee off=stress,env # einzelne Erweiterungen aus (force, stress, attacker, injuries, env)
+mono simcheck.exe 1.5 flee kurs           # Erfahrung: kurs / fortgeschritten / experte (Standard)
 mono simcheck.exe techniques 1.5 300 docs/TECHNIKEN.md   # Wirksamkeit jeder Technik pro Stil + Sensitivitätsanalyse
 ```
 
@@ -279,10 +289,10 @@ Modellparametern (siehe `docs/MODELL.md`).
 
 ## Ideen für Erweiterungen
 
-- Sensitivitätsanalyse: Technik-Parameter ±30 % und prüfen, ob die Rangfolge der Stile stabil bleibt
+- Expertencheck durchführen (`docs/EXPERTENCHECK.md`) und die Annahmen mit den Antworten anpassen
 - Angreifer ebenfalls per RL trainieren (Self-Play / MA-POCA) statt Skript
 - Vorphase mit Situationsbewusstsein, Abstand halten und lautem Widerstand
-- Physikbasierte Ragdolls (ArticulationBody) statt abstrakter Techniken
+- Physikbasierte Ragdolls (ArticulationBody) statt abstrakter Techniken (im Bericht als Ausblick begründet: viel Aufwand, wenig Daten)
 
 ## Hinweis: ML-Agents ist eingebettet
 

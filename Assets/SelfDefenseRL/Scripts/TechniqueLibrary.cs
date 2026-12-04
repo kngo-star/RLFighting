@@ -746,26 +746,164 @@ namespace SelfDefenseRL
         public static int Level(Style s, Technique t) => Level(s, ClassOf(t));
 
         /// <summary>Trefferquote mit Stärke des Stils (p = Basis-Trefferquote der Technik).</summary>
-        public static float Accuracy(float p, Style s, Technique t)
+        public static float Accuracy(float p, Style s, Technique t, float levelScale = 1f)
         {
-            int lv = Level(s, t);
-            if (lv == 0) return p;
+            float lv = Level(s, t) * levelScale;
+            if (lv == 0f) return p;
             p = Math.Min(0.99f, Math.Max(0.01f, p));
             double x = Math.Log(p / (1 - p)) + AccuracyLogitPerLevel * lv;
             return (float)(1.0 / (1.0 + Math.Exp(-x)));
         }
 
         /// <summary>Faktor auf Schaden, Gleichgewicht und Griff lösen.</summary>
-        public static float Effect(Style s, Technique t) => 1f + EffectPerLevel * Level(s, t);
+        public static float Effect(Style s, Technique t, float levelScale = 1f) => 1f + EffectPerLevel * Level(s, t) * levelScale;
 
-        public static Defense DefenseOf(Style s)
+        public static Defense DefenseOf(Style s, float levelScale = 1f)
         {
             if (!Defenses.TryGetValue(s, out var d)) return default(Defense);
-            float k = DefenseScale;
+            float k = DefenseScale * levelScale;
             return new Defense { Strike = d.Strike * k, Ground = d.Ground * k, Takedown = Math.Min(0.95f, d.Takedown * k), Grab = Math.Min(0.95f, d.Grab * k) };
         }
 
         static readonly string[] ClassDe = { "–", "Schläge", "Offene Hand", "Clinch (Knie, Ellbogen)", "Tritte", "Würfe", "Hebel", "Befreiungen", "Boden" };
         public static string ClassName(TechniqueClass c) => ClassDe[(int)c];
+    }
+
+    /// <summary>Wie erfahren die kleinere Person ist (Schalter experience).</summary>
+    public enum Experience { Kurs = 0, Fortgeschritten = 1, Experte = 2 }
+
+    /// <summary>Art des Angreifers in einer Episode (Schalter attacker_types).</summary>
+    public enum AttackerKind { Untrainiert = 0, Betrunken = 1, Kampferfahren = 2 }
+
+    /// <summary>
+    /// Realismus-Erweiterungen (Dezember 2026), jede einzeln schaltbar (docs/MODELL.md, Abschnitt 3c):
+    ///   force_data            Schaden aus gemessenen Kraftverhältnissen, Stil-Stärke bei Schlägen/Tritten aus trainiert vs. Anfänger
+    ///   stress                Leistung sinkt unter Angst, bei komplexen Techniken stärker, bei Erfahrenen weniger
+    ///   experience            Kurs / Fortgeschritten / Experte: komplexe Techniken brauchen Jahre
+    ///   attacker_types        Angreifer betrunken / untrainiert / kampferfahren; passt sich an wiederholte Techniken an
+    ///   injuries              verletzte Arme schlagen schlechter, verletzte Beine treten und rennen schlechter
+    ///   environment_variation enge Gänge, Griffe in die Kleidung
+    /// Alle Zahlen sind entweder aus Studien abgeleitet (Quelle im Kommentar) oder als Annahme gekennzeichnet.
+    /// </summary>
+    public static class Realism
+    {
+        // ---------------------------------------------------------------- Kraft (force_data)
+        /// <summary>
+        /// Kraft relativ zur Geraden, nur wo es Messungen gibt (sonst bleibt der Modellwert):
+        ///   Haken 1.11 (Busko &amp; Nikolaidis, Taekwondo: Haken 1843 N / Gerade 1659 N)
+        ///   Handballen 1.34, Ellbogen 1.26 (Beranek et al. 2020, Männer: 4750 / 4490 / 3550 N; Frauen sogar 1.73 / 1.47)
+        ///   Halbkreistritt ans Bein 1.19, Frontaltritt 1.45, Seitwärtstritt 1.68, Rückwärts-/Drehtritt 1.60
+        ///   (Corcoran et al. 2024, Höchstwerte 6400 / 7790 / 9015 / 8569 N gegenüber der Geraden 5358 N)
+        ///   Kopftritte über die Kopfbeschleunigung am Dummy (Fife et al. 2013): Halbkreistritt 130 g gegenüber Haken 71 g
+        ///   → 1.83 × Haken = 2.03; Axttritt 34–55 g, also 0.34 × Halbkreistritt = 0.69 (grobe Werte: andere Dummy-Köpfe)
+        /// Bezug: Schaden der Geraden zum gleichen Ziel im Modell (Kopf: JabCross 0.10, Körper: ReversePunch 0.12).
+        /// Techniken gegen empfindliche Ziele (Augen, Leiste, Kehlkopf) wirken nicht über Kraft und bleiben unverändert.
+        /// </summary>
+        public static readonly Dictionary<string, float> ForceRatio = new Dictionary<string, float>
+        {
+            { "Hook", 1.11f }, { "BodyHook", 1.11f },
+            { "PalmStrike", 1.34f }, { "Elbow", 1.26f },
+            { "RoundKickThigh", 1.19f }, { "RoundKickHead", 2.03f }, { "AxeKick", 0.69f },
+            { "FrontKick", 1.45f }, { "SideKick", 1.68f }, { "SpinningBackKick", 1.60f },
+        };
+
+        public static float ForceDamage(Technique t)
+        {
+            if (!ForceRatio.TryGetValue(t.Name, out float r)) return t.Damage;
+            float reference = t.Target == HitZone.Head ? 0.10f : 0.12f;
+            return reference * r;
+        }
+
+        public static bool HasForceData(Technique t) => ForceRatio.ContainsKey(t.Name);
+
+        /// <summary>
+        /// Stil-Stärke bei Schlägen und Tritten aus Messungen trainiert vs. Anfänger (gleiche Studie, gleiches Gerät):
+        /// Gerade Elite 4800 N, Fortgeschritten 3722 N, Anfänger 2381 N (Smith et al. 2000, Übersicht Pinto et al. 2025) → ×1.0 / ×1.56 / ×2.02.
+        /// Die kleinere Person ist keine Wettkampf-Athletin: Stufe 2 (Stil-Kernkompetenz) = Fortgeschrittene der Studie (×1.56),
+        /// Stufe 1 = halber Weg (×1.28), Stufe 0 = Anfänger-Niveau. Elite (×2.02) nur als Variante in der Sensitivitätsanalyse.
+        /// </summary>
+        public static float ForceSkillAtLevel2 = 3722f / 2381f;
+
+        public static float ForceSkillFactor(float level) =>
+            1f + (ForceSkillAtLevel2 - 1f) * 0.5f * Math.Max(0f, Math.Min(2f, level));
+
+        public static bool IsStrikeClass(TechniqueClass c) =>
+            c == TechniqueClass.Punch || c == TechniqueClass.OpenHand || c == TechniqueClass.Clinch || c == TechniqueClass.Kick;
+
+        // ---------------------------------------------------------------- Komplexität (stress, experience)
+        /// <summary>0 = einfach (an einem Kurstag lernbar), 1 = mittel, 2 = komplex (braucht Jahre). Annahme nach Trainingspraxis.</summary>
+        static readonly HashSet<string> Simple = new HashSet<string>
+        {
+            "PushOff", "DropWeight", "HammerFist", "PalmStrike", "KneeGroin", "GroinKick", "EyePoke", "FaceStrike",
+            "Bite", "Headbutt", "Elbow", "GripReleaseThumb", "ThroatStrike", "Frame", "Guard", "StandUp",
+        };
+        static readonly HashSet<string> Complex = new HashSet<string>
+        {
+            "WristLock", "IkkyoArm", "Nikyo", "ShihoNage", "KimuraBearHug", "HipThrow", "SeoiNage", "UchiMata", "OsotoGari",
+            "OuchiGari", "FootSweep", "DoubleLeg", "SingleLeg", "ClinchSweep", "IriminNage", "KokyuNage", "SideKick",
+            "RoundKickHead", "SpinningBackKick", "AxeKick", "ChiSaoTrap", "StandingSwitch", "SlipCounter",
+        };
+
+        public static int Complexity(Technique t) =>
+            t == null ? 0 : Simple.Contains(t.Name) ? 0 : Complex.Contains(t.Name) ? 2 : 1;
+
+        /// <summary>Abzug auf der Logit-Skala für fehlende Erfahrung pro Komplexitätsstufe (Annahme): Kurs 0.6, Fortgeschritten 0.3, Experte 0.</summary>
+        public static float ExperiencePenaltyPerComplexity = 0.6f;
+        /// <summary>Stress: Abzug auf der Logit-Skala = (Basis + pro Komplexitätsstufe) × Erfahrungsfaktor (Annahme, Richtung nach Renden et al. 2014/2015).</summary>
+        public static float StressBase = 0.2f, StressPerComplexity = 0.25f;
+        static readonly float[] StressByExperience = { 1.0f, 0.75f, 0.5f };
+        /// <summary>Wie viel der Stil-Stärken und -Verteidigung je Erfahrungsstufe greift.</summary>
+        static readonly float[] SkillScaleByExperience = { 0f, 0.5f, 1f };
+
+        public static float SkillScale(Experience e) => SkillScaleByExperience[(int)e];
+
+        public static float AccuracyPenalty(Technique t, Experience e, bool stress)
+        {
+            int c = Complexity(t);
+            float pen = ExperiencePenaltyPerComplexity * c * (1f - SkillScaleByExperience[(int)e]);
+            if (stress) pen += (StressBase + StressPerComplexity * c) * StressByExperience[(int)e];
+            return pen;
+        }
+
+        // ---------------------------------------------------------------- Angreifer (attacker_types)
+        /// <summary>Anteile der Angreifer-Typen (Annahme): untrainiert 50 %, betrunken 25 %, kampferfahren 25 %.</summary>
+        public static float DrunkShare = 0.25f, TrainedShare = 0.25f;
+
+        public static AttackerKind Draw(float r) =>
+            r < DrunkShare ? AttackerKind.Betrunken : r < DrunkShare + TrainedShare ? AttackerKind.Kampferfahren : AttackerKind.Untrainiert;
+
+        public struct AttackerProfile
+        {
+            public float Speed, HitBonus, Takedown, Grab, BalanceLoss, BalanceRecovery, Stun;
+        }
+
+        public static AttackerProfile Profile(AttackerKind k)
+        {
+            switch (k)
+            {
+                // Alkohol: langsamer, ungenauer, schlechteres Gleichgewicht, aber weniger schmerzempfindlich (Annahme)
+                case AttackerKind.Betrunken:
+                    return new AttackerProfile { Speed = 0.8f, HitBonus = -0.08f, Takedown = 0.8f, Grab = 0.9f, BalanceLoss = 1.3f, BalanceRecovery = 0.6f, Stun = 0.7f };
+                // Kampferfahren: trifft besser, bringt öfter zu Boden, steht stabiler (Annahme)
+                case AttackerKind.Kampferfahren:
+                    return new AttackerProfile { Speed = 1.05f, HitBonus = 0.08f, Takedown = 1.4f, Grab = 1.15f, BalanceLoss = 0.75f, BalanceRecovery = 1.2f, Stun = 0.9f };
+                default:
+                    return new AttackerProfile { Speed = 1f, HitBonus = 0f, Takedown = 1f, Grab = 1f, BalanceLoss = 1f, BalanceRecovery = 1f, Stun = 1f };
+            }
+        }
+
+        /// <summary>Anpassung: ab der vierten gleichen Technik pro Episode −5 % Wirkung je Wiederholung, höchstens −20 % (Annahme).</summary>
+        public static float Predictability(int usesThisEpisode) =>
+            Math.Max(0.8f, 1f - 0.05f * Math.Max(0, usesThisEpisode - 3));
+
+        // ---------------------------------------------------------------- Umgebung (environment_variation)
+        /// <summary>Anteil Episoden in einem engen Gang (2.2 m breit) und mit Griff in die Kleidung (Annahmen).</summary>
+        public static float CorridorChance = 0.3f, CorridorHalfWidth = 1.1f, ClothingChance = 0.5f;
+        /// <summary>Griffe in die Kleidung (Kragen, Jacke) sind schwerer zu lösen als am nackten Handgelenk (Annahme).</summary>
+        public static float ClothingReleaseFactor = 0.8f;
+
+        // ---------------------------------------------------------------- Verletzungen (injuries)
+        /// <summary>Verletzte Arme/Beine: Wirkung und Treffer × (1 − 0.5 × Verletzung), Tempo × (1 − 0.3 × Beinverletzung) (Annahme).</summary>
+        public static float InjuryEffect = 0.5f, InjurySpeed = 0.3f;
     }
 }

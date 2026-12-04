@@ -38,3 +38,10 @@ environment_parameters:
   dirty_tricks: 0           # 1 = jeder Stil darf zusätzlich beissen, Augen stechen, Hoden treten, Kopfstoss
   extended_techniques: 1    # 1 = voller Technik-Katalog pro Stil (52 Techniken), 0 = ursprünglicher Katalog (27)
   style_skills: 1           # 1 = Stärken und Verteidigung pro Stil (docs/MODELL.md 3b), 0 = alle Stile gleich gut
+  # Realismus (docs/MODELL.md 3c). Alle 0 und experience 2 = Modell wie vor Dezember 2026.
+  force_data: 1              # Schaden aus gemessenen Kraftverhältnissen (Studien), Schlagkraft trainiert vs. Anfänger
+  stress: 1                  # Angst/Adrenalin: komplexe Techniken gelingen schlechter
+  experience: 2              # Erfahrung der kleineren Person: 0 = Kurs, 1 = Fortgeschritten, 2 = Experte
+  attacker_types: 1          # Angreifer untrainiert / betrunken / kampferfahren, passt sich an wiederholte Techniken an
+  injuries: 1                # verletzte Arme/Beine schwächen passende Techniken und das Tempo
+  environment_variation: 1   # manchmal enger Gang (2.2 m), manchmal Griff in die Kleidung

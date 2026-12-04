@@ -242,6 +242,136 @@ MIT Sloan Sports Analytics Conference, Research Paper Competition, Paper 1575.
 **Prüfung:** Mit `style_skills: 0` und `extended_techniques: 0` rechnet die Simulation Zahl für Zahl wie vor Dezember 2026
 (`mono simcheck.exe 1.5 flee classic` usw., identisch geprüft). Mit `noskills` statt `classic` lässt sich der volle Katalog ohne Stärken rechnen.
 
+### 3c. Realismus-Erweiterungen (Dezember 2026)
+
+Sechs Erweiterungen machen Schaden, Ausführung, Gegner und Umgebung realistischer. Jede hat einen eigenen Schalter
+(Umgebungsparameter in `config/*.yaml`, Code in `Realism` am Ende von `TechniqueLibrary.cs`). Alle aus und `experience: 2`
+ergibt Zahl für Zahl das Modell von 3b (geprüft mit SimCheck `norealism` gegen den Stand vorher; `classic` schaltet zusätzlich
+3a/3b aus und rechnet wie vor Dezember 2026).
+
+| Schalter | Was passiert | Herkunft der Zahlen |
+|---|---|---|
+| `force_data` | Grundschaden aus gemessenen Kraftverhältnissen statt geschätzt; Schlagkraft der Stile aus trainiert vs. Anfänger | Studien (siehe unten) |
+| `stress` | Angst und Adrenalin senken die Trefferquote, bei komplexen Techniken stärker, bei Erfahrenen weniger | Richtung aus Studien, Grösse Annahme |
+| `experience` | 0 = Selbstverteidigungskurs, 1 = Fortgeschritten (1–2 Jahre), 2 = Experte (Standard) | Annahme |
+| `attacker_types` | Angreifer untrainiert (50 %), betrunken (25 %) oder kampferfahren (25 %); passt sich an wiederholte Techniken an | Annahme |
+| `injuries` | Treffer an Armen schwächen Handtechniken, Treffer an Beinen Tritte und das Tempo | Annahme |
+| `environment_variation` | 30 % der Episoden in einem 2.2 m breiten Gang, 50 % mit Griff in die Kleidung | Annahme |
+
+**Schaden aus Kraftmessungen (`force_data`).** Der Schaden einer Technik ist ihre gemessene Spitzenkraft relativ zur Geraden,
+mal dem Schaden der Geraden im Modell (Kopf 0.10, Körper 0.12). Es werden nur Verhältnisse aus *derselben* Studie verwendet,
+weil Messgeräte stark voneinander abweichen (Corcoran et al. 2024 weisen ausdrücklich darauf hin).
+
+| Technik | Kraft / Gerade | Quelle | Schaden vorher → jetzt |
+|---|---:|---|---|
+| Handballenstoss (`PalmStrike`) | 1.34 | Beranek et al. 2020, 60 Männer: 4750 / 3550 N (Frauen sogar 1.73) | 0.12 → 0.13 |
+| Ellbogen (`Elbow`) | 1.26 | Beranek et al. 2020: 4490 / 3550 N | 0.15 → 0.13 |
+| Haken (`Hook`, `BodyHook`) | 1.11 | Busko & Nikolaidis (Taekwondo): 1843 / 1659 N | 0.14 → 0.11, 0.11 → 0.13 |
+| Halbkreistritt ans Bein (`RoundKickThigh`) | 1.19 | Corcoran et al. 2024 (Übersicht): 6400 / 5358 N | 0.15 → 0.14 |
+| Halbkreistritt an den Kopf (`RoundKickHead`) | 2.03 | Fife et al. 2013: Kopfbeschleunigung 130 g gegenüber Haken 71 g (× 1.11 Haken/Gerade) | 0.26 → 0.20 |
+| Axttritt (`AxeKick`) | 0.69 | Fife et al. 2013: 34–55 g, also rund ein Drittel des Halbkreistritts | 0.22 → 0.07 |
+| Frontaltritt (`FrontKick`) | 1.45 | Corcoran et al. 2024: 7790 / 5358 N | 0.10 → 0.17 |
+| Seitwärtstritt (`SideKick`) | 1.68 | Corcoran et al. 2024: 9015 / 5358 N | 0.14 → 0.20 |
+| Rückwärts-/Drehtritt (`SpinningBackKick`) | 1.60 | Corcoran et al. 2024: 8569 / 5358 N | 0.20 → 0.19 |
+
+Für Kopftreffer ist die Beschleunigung des Kopfes aussagekräftiger als die Kraft auf eine Platte; Fife et al. massen sie an
+Dummy-Köpfen (Taekwondo am Hybrid-II-, Boxen am Hybrid-III-Kopf). Der Vergleich zwischen den beiden Gruppen ist darum grob,
+innerhalb des Taekwondo (Halbkreis- gegen Axttritt) belastbarer. Der Aufwärtshaken erreichte dort nur 17 g; als einzelner,
+sehr tiefer Wert wird er nicht übernommen.
+Techniken gegen empfindliche Ziele (Augen, Leiste, Kehlkopf, Biss) wirken nicht über Kraft. Für sie gibt es keine sinnvolle
+Kraftmessung, ihr Schaden bleibt die Annahme aus Abschnitt 3. Auch Uppercut, Knie und Handkante bleiben ohne Messung.
+Zur Einordnung der Grössenordnung: Beranek et al. schätzen, dass Männer mit Handballen oder Ellbogen in rund 36 % der Schläge
+mehr als 5.1 kN erreichen (Bruchgrenze des Schädels in ihrer Arbeit), mit der Faust nur in 18 %.
+
+Die **Schlagkraft der Stile** folgt bei Schlägen, Tritten und Knien aus einem Vergleich innerhalb derselben Messung: Gerade
+Elite 4800 N, Fortgeschrittene 3722 N, Anfänger 2381 N (Smith et al. 2000, in der Übersicht von Pinto et al. 2025). Die kleinere Person ist keine
+Wettkampfathletin, darum entspricht Stufe 2 den Fortgeschrittenen (× 1.56), Stufe 1 dem halben Weg (× 1.28). Die Elite-Werte (× 2.02)
+deckt die Sensitivitätsanalyse ab (± 50 % auf den Zuschlag). Für Würfe, Hebel und Befreiungen bleibt es bei + 10 % pro Stufe (3b).
+
+**Stress und Erfahrung (`stress`, `experience`).** Jede Technik hat einen Komplexitätsgrad: 0 = an einem Kurstag lernbar
+(Handballen, Knie in die Leiste, Daumen lösen, Wegstossen), 1 = mittel (Gerade, Haken, Tritte ans Bein, Befreiungen am Boden),
+2 = braucht Jahre (Würfe, Hebel, hohe und gedrehte Tritte, Chi Sao). Die Trefferquote sinkt auf der Logit-Skala um
+
+- *fehlende Erfahrung:* 0.6 × Komplexität × (1 − Erfahrungsanteil), Erfahrungsanteil Kurs 0, Fortgeschritten 0.5, Experte 1,
+- *Stress:* (0.2 + 0.25 × Komplexität) × Stressfaktor, Stressfaktor Kurs 1.0, Fortgeschritten 0.75, Experte 0.5.
+
+Beispiel: Eine Technik mit 60 % Trefferquote und Komplexität 2 trifft beim Experten unter Stress noch mit 52 %, nach einem Kurs mit 19 %.
+Befreiungen und Unterhaken (ohne Trefferwurf) werden gleich behandelt (Ausführungsqualität). Die Erfahrungsstufe skaliert ausserdem
+die Stil-Stärken und die Verteidigung aus 3b (Kurs 0, Fortgeschritten halb, Experte voll).
+
+Die Richtung stützen Studien mit Polizistinnen und Polizisten: Unter hoher Angst (Stromschlag-Messer statt Gummimesser) wurden
+Tritt-, Block- und Festnahmetechniken schlechter ausgeführt, mit Ausweichverhalten (Renden et al. 2014). Wer zusätzlich Kampfsport
+trainierte (Kickboxen, Karate/Ju-Jutsu, auch Krav Maga einmal pro Woche), schnitt unter Angst besser ab, verlor aber ebenfalls
+Leistung (Renden et al. 2015). Wie viel genau, messen diese Studien auf einer Bewertungsskala, nicht als Trefferquote. Die
+Grösse ist darum eine **Annahme** und wird in der Sensitivitätsanalyse mit ± 50 % variiert. Die Einteilung in Komplexitätsgrade
+ist ebenfalls eine Annahme und Teil des Expertenchecks (`docs/EXPERTENCHECK.md`).
+
+**Angreifer-Typen (`attacker_types`).** Pro Episode wird ein Typ gezogen:
+
+| Typ | Anteil | Tempo | Trefferchance | Takedowns | Packen | Gleichgewicht verlieren | erholen | betäubbar |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| untrainiert | 50 % | × 1 | ± 0 | × 1 | × 1 | × 1 | × 1 | × 1 |
+| betrunken | 25 % | × 0.8 | − 8 Pp | × 0.8 | × 0.9 | × 1.3 | × 0.6 | × 0.7 |
+| kampferfahren | 25 % | × 1.05 | + 8 Pp | × 1.4 | × 1.15 | × 0.75 | × 1.2 | × 0.9 |
+
+Dazu **Anpassung:** Setzt die kleinere Person dieselbe Technik in einer Episode öfter als dreimal ein, sinkt ihre Trefferquote
+ab der vierten um 5 % pro Wiederholung (höchstens − 20 %). Der Agent lernt so, Techniken zu kombinieren statt eine zu wiederholen.
+Alle Zahlen sind Annahmen (Alkohol: langsamer, schlechteres Gleichgewicht, weniger Schmerzempfinden).
+
+**Verletzungen (`injuries`).** Die Simulation führte schon Schaden pro Körperteil (`DefPartDamage`), er wirkte aber nur in der
+Anzeige. Jetzt: Handtechniken × (1 − 0.5 × Armverletzung), Tritte × (1 − 0.5 × Beinverletzung), Würfe und Bodentechniken
+mit dem Mittel aus beiden; Tempo × (1 − 0.3 × Beinverletzung). Arme werden vor allem beim Decken getroffen.
+
+**Umgebung (`environment_variation`).** In einem engen Gang ist der Raum 2.2 m breit statt 8 m (ausweichen zur Seite fast unmöglich,
+liegen nur in der Mitte). Die Darstellung zeigt dann zwei zusätzliche Wände. Die Beobachtung des Agenten bleibt bei 47 Werten:
+Den Gang spürt er über den Platz hinter sich und seine Position. Ein Griff in die Kleidung (Kragen, Ärmel, Jacke) ist bei
+Handgelenk- und Frontgriff um 20 % schwerer zu lösen.
+
+**Wirkung ohne RL** (SimCheck, Politik *flee*, Grösse 1.5, Ø Fluchtquote über die sechs Szenarien, je 1000 Episoden):
+
+| Stil | ohne | nur Kraft | nur Stress | nur Angreifer | nur Verletzungen | nur Umgebung | **alles (Experte)** | alles, Fortgeschritten | alles, Kurs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Untrainiert | 9 | 8 | 7 | 6 | 7 | 8 | **5** | 5 | 4 |
+| Boxen | 38 | 50 | 35 | 37 | 38 | 37 | **44** | 19 | 6 |
+| Kickboxen | 58 | 63 | 55 | 54 | 55 | 56 | **59** | 44 | 28 |
+| Muay Thai | 70 | 75 | 68 | 70 | 68 | 68 | **69** | 53 | 33 |
+| Karate | 65 | 87 | 61 | 53 | 57 | 63 | **65** | 40 | 16 |
+| Taekwondo | 37 | 46 | 32 | 34 | 36 | 36 | **40** | 22 | 7 |
+| BJJ | 49 | 48 | 44 | 47 | 46 | 41 | **37** | 26 | 17 |
+| Ju-Jutsu | 85 | 87 | 81 | 81 | 84 | 79 | **77** | 61 | 44 |
+| Judo | 68 | 68 | 62 | 65 | 67 | 61 | **53** | 31 | 17 |
+| Ringen | 53 | 53 | 49 | 53 | 53 | 48 | **43** | 26 | 16 |
+| Aikido | 19 | 20 | 15 | 20 | 19 | 17 | **15** | 7 | 3 |
+| Krav Maga | 94 | 97 | 94 | 94 | 94 | 94 | **95** | 89 | 73 |
+| Wing Tsun | 95 | 98 | 94 | 96 | 95 | 95 | **96** | 91 | 75 |
+| MMA | 67 | 73 | 62 | 64 | 65 | 60 | **59** | 34 | 15 |
+| Mixed | 70 | 75 | 66 | 67 | 69 | 64 | **65** | 47 | 29 |
+
+Lesart:
+- Die Kraftdaten helfen den Schlag- und Trittstilen (Boxen + 12, Karate + 22 Prozentpunkte), weil Tritte gemessen deutlich mehr Kraft
+  haben als Fauststösse. Stress, Umgebung und kampferfahrene Angreifer treffen vor allem Wurf- und Bodenstile (Judo − 15, BJJ − 12),
+  weil ihre Techniken komplex sind und am Boden im engen Gang wenig Platz bleibt.
+- **Die Erfahrung wirkt stärker als der Stil.** Nach einem Kurs liegen Boxen, Taekwondo und Aikido kaum über Untrainiert. Nur Stile
+  mit einfachen Techniken gegen empfindliche Ziele (Krav Maga, Wing Tsun, Ju-Jutsu) bleiben deutlich besser. Das passt zum Anspruch
+  dieser Stile, schnell lernbar zu sein, beruht aber auf der Annahme aus Abschnitt 3, dass Augen, Leiste und Kehlkopf unabhängig
+  von der Kraft wirken (`MassScaling` ≈ 0). Diese Annahme ist der wichtigste offene Punkt für den Expertencheck.
+- Mit dem Realismus stimmt auch die vierte Prüfung gegen echte Fälle (Weglaufen senkt Verletzungen), siehe `docs/KALIBRIERUNG.md` Abschnitt 4.
+
+**Training:** Die Erfahrungsstufe ist pro Trainingslauf fest (Umgebungsparameter `experience`), weil die Beobachtung bei 47 Werten
+bleibt. Für einen Vergleich Kurs / Fortgeschritten / Experte braucht es drei Läufe. Alle Erweiterungen verändern die Simulation,
+**ältere `.onnx`-Modelle mit `extended_techniques: 1` müssen neu trainiert werden**. Modelle aus dem ursprünglichen Katalog
+bleiben mit allen Schaltern auf 0 gültig.
+
+Quellen:
+- Beranek, V., Stastny, P., Novacek, V., Votapek, P. & Formanek, J. (2020). Upper Limb Strikes Reactive Forces in Mix Martial Art Athletes during Ground and Pound Tactics. *IJERPH* 17(21), 7782 (CC BY 4.0).
+- Corcoran, D., Climstein, M., Whitting, J. & Del Vecchio, L. (2024). Impact Force and Velocities for Kicking Strikes in Combat Sports: A Literature Review. *Sports* 12(3), 74 (CC BY 4.0).
+- Buśko, K. & Nikolaidis, P. T. (2018). Biomechanical characteristics of Taekwondo athletes: kicks and punches vs. laboratory tests. *Biomedical Human Kinetics* 10, 81–88.
+- Fife, G. P., O'Sullivan, D. & Pieter, W. (2013). Biomechanics of head injury in Olympic taekwondo and boxing. *Biology of Sport* 30(4), 263–268.
+- Smith, M. S., Dyson, R. J., Hale, T. & Janaway, L. (2000). Development of a boxing dynamometer and its punch force discrimination efficacy. *Journal of Sports Sciences* 18(6), 445–450 (Werte Elite/Fortgeschritten/Anfänger, zitiert nach Pinto et al. 2025).
+- Pinto, M., Crisóstomo, J., Silva, G. & Monteiro, L. (2025). The Influence of Anthropometric Characteristics on Punch Impact: A Systematic Review. *Sports* 13(1), 12.
+- Renden, P. G., Landman, A., Geerts, S. F., Jansen, S. E. M., Faber, G. S., Savelsbergh, G. J. P. & Oudejans, R. R. D. (2014). Effects of anxiety on the execution of police arrest and self-defense skills. *Anxiety, Stress & Coping* 27(1). doi:10.1080/10615806.2013.810213
+- Renden, P. G., Landman, A., Savelsbergh, G. J. P. & Oudejans, R. R. D. (2015). Police arrest and self-defence skills: performance under anxiety of officers with and without additional experience in martial arts. *Ergonomics* 58(9). doi:10.1080/00140139.2015.1013578
+
 ## 4. Angreifer (Skript, `CombatSimulation.UpdateAttacker`)
 
 Entscheidet alle 0.4–0.8 s:

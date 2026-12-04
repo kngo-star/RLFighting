@@ -140,6 +140,10 @@ namespace SelfDefenseRL
             var all = TechniqueLibrary.All;
             var saved = all.Select(t => new[] { t.Accuracy, t.Damage, t.StunFactor, t.GripBreak, t.Balance, t.Push }).ToList();
             float savedAcc = StyleSkills.AccuracyLogitPerLevel, savedEff = StyleSkills.EffectPerLevel, savedDef = StyleSkills.DefenseScale;
+            var savedForce = new Dictionary<string, float>(Realism.ForceRatio);
+            float savedForceSkill = Realism.ForceSkillAtLevel2, savedStressBase = Realism.StressBase,
+                  savedStressC = Realism.StressPerComplexity, savedExpPen = Realism.ExperiencePenaltyPerComplexity;
+            var def = new CombatSimulation.Settings();
             int nStyles = baseResults.Count;
             var top1Same = new int[nStyles]; var top2 = new int[nStyles]; var rho = new double[nStyles];
             var winners = new List<Dictionary<int, int>>();
@@ -162,6 +166,14 @@ namespace SelfDefenseRL
                         StyleSkills.EffectPerLevel = savedEff * f50();
                         StyleSkills.DefenseScale = savedDef * f50();
                     }
+                    // Realismus-Annahmen (nur wenn eingeschaltet): Kraftverhältnisse ±20 %, Annahmen zu Training/Stress ±50 %
+                    if (def.ForceData)
+                    {
+                        foreach (var kv in savedForce) Realism.ForceRatio[kv.Key] = kv.Value * f20();
+                        if (skills) Realism.ForceSkillAtLevel2 = 1f + (savedForceSkill - 1f) * f50();
+                    }
+                    if (def.Stress) { Realism.StressBase = savedStressBase * f50(); Realism.StressPerComplexity = savedStressC * f50(); }
+                    if (def.Experience != Experience.Experte) Realism.ExperiencePenaltyPerComplexity = savedExpPen * f50();
                     var res = RunAll(mass, episodes, extended, skills);
                     for (int i = 0; i < nStyles; i++)
                     {
@@ -188,6 +200,9 @@ namespace SelfDefenseRL
                     t.Accuracy = v[0]; t.Damage = v[1]; t.StunFactor = v[2]; t.GripBreak = v[3]; t.Balance = v[4]; t.Push = v[5];
                 }
                 StyleSkills.AccuracyLogitPerLevel = savedAcc; StyleSkills.EffectPerLevel = savedEff; StyleSkills.DefenseScale = savedDef;
+                foreach (var kv in savedForce) Realism.ForceRatio[kv.Key] = kv.Value;
+                Realism.ForceSkillAtLevel2 = savedForceSkill; Realism.StressBase = savedStressBase;
+                Realism.StressPerComplexity = savedStressC; Realism.ExperiencePenaltyPerComplexity = savedExpPen;
             }
 
             var sb = new StringBuilder();
@@ -195,6 +210,8 @@ namespace SelfDefenseRL
             sb.AppendLine();
             sb.AppendLine($"{draws} Ziehungen, in jeder werden alle Kennzahlen jeder Technik (Trefferquote, Schaden, Betäubung, Griff lösen, " +
                           "Gleichgewicht, Abstand) zufällig um bis zu ±20 % verändert" + (skills ? " und die Stärken/Verteidigung pro Stil um bis zu ±50 %" : "") +
+                          (def.ForceData ? ", die gemessenen Kraftverhältnisse um ±20 %" : "") +
+                          (def.Stress ? ", die Stress-Annahmen um ±50 %" : "") +
                           $". {episodes} Episoden pro Zelle. **Gleiche beste Technik** = wie oft die Nummer 1 dieselbe bleibt, " +
                           "**unter den ersten zwei** = wie oft sie mindestens Platz 2 bleibt, **Rangkorrelation** = Spearman zwischen der Rangliste oben " +
                           "und der gestörten (1 = identische Reihenfolge).");
@@ -259,6 +276,18 @@ namespace SelfDefenseRL
             sb.AppendLine();
             sb.AppendLine("**Wichtig:** Alle Kennzahlen der Techniken sind Modellannahmen (docs/MODELL.md). Die Rangliste zeigt, was *im Modell* wirkt, " +
                           "und ist kein Beweis für die echte Welt.");
+            sb.AppendLine();
+
+            // Welche Realismus-Schalter galten (docs/MODELL.md 3c)
+            var cfg = new CombatSimulation.Settings();
+            var on = new List<string>();
+            if (cfg.ForceData) on.Add("Schaden aus Kraftmessungen");
+            if (cfg.Stress) on.Add("Stress");
+            if (cfg.AttackerTypes) on.Add("Angreifer-Typen und Anpassung an wiederholte Techniken");
+            if (cfg.Injuries) on.Add("Verletzungen");
+            if (cfg.EnvironmentVariation) on.Add("enge Gänge und Kleidungsgriffe");
+            sb.AppendLine("Realismus (docs/MODELL.md 3c): " + (on.Count == 0 ? "aus" : string.Join(", ", on)) +
+                          "; Erfahrung der kleineren Person: " + cfg.Experience + ".");
             sb.AppendLine();
 
             // Übersicht: beste Technik pro Stil
