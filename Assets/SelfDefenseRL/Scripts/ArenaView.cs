@@ -44,6 +44,77 @@ namespace SelfDefenseRL
         {
         }
 
+        // ------------------------------------------------------------------ Ergebnis am Ende einer Episode (nur Optik)
+        [Tooltip("Tempo der Flucht-Animation am Ende einer Episode (m/s)")]
+        public float fleeSpeed = 3f;
+        bool fleeStarted;
+        Vector3 fleeDir = Vector3.forward;
+        TextMesh resultText;
+
+        /// <summary>Wie weit die Figur in Fluchtrichtung rennen kann, bis eine Wand kommt (Raum aus der Simulation).</summary>
+        static float FleeRoom(CombatSimulation s, Vector3 from, Vector3 dir)
+        {
+            const float margin = 0.35f;
+            float best = 6f;
+            if (dir.x > 1e-3f) best = Mathf.Min(best, (s.HalfX - margin - from.x) / dir.x);
+            if (dir.x < -1e-3f) best = Mathf.Min(best, (-s.HalfX + margin - from.x) / dir.x);
+            if (dir.z > 1e-3f) best = Mathf.Min(best, (s.HalfZ - margin - from.z) / dir.z);
+            if (dir.z < -1e-3f) best = Mathf.Min(best, (-s.HalfZ + margin - from.z) / dir.z);
+            return Mathf.Max(0f, best);
+        }
+
+        /// <summary>Grosse Schrift über der Arena: «Flucht geschafft!» oder «Nicht entkommen», solange die Demo-Pause läuft.</summary>
+        void UpdateResultBanner(CombatSimulation s)
+        {
+            bool show = agent.EndPauseElapsed >= 0f && s.Done;
+            if (resultText == null)
+            {
+                if (!show) return;
+                var go = new GameObject("Ergebnis");
+                go.transform.SetParent(transform, false);
+                resultText = go.AddComponent<TextMesh>();
+                var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+                if (font != null)
+                {
+                    resultText.font = font;
+                    go.GetComponent<MeshRenderer>().sharedMaterial = font.material;
+                }
+                resultText.fontSize = 96;
+                resultText.characterSize = 0.045f;
+                resultText.anchor = TextAnchor.MiddleCenter;
+                resultText.alignment = TextAlignment.Center;
+                resultText.fontStyle = FontStyle.Bold;
+            }
+            if (resultText.gameObject.activeSelf != show) resultText.gameObject.SetActive(show);
+            if (!show) return;
+
+            resultText.text = ResultHeadline(s) + "\n<size=48>" + ResultDetail(s) + "</size>";
+            resultText.color = s.Success ? new Color(0.35f, 0.95f, 0.5f) : new Color(1f, 0.42f, 0.38f);
+            // kurz grösser werden lassen, dann ruhig stehen
+            float pop = 1f + 0.25f * Mathf.Exp(-6f * agent.EndPauseElapsed);
+            resultText.transform.localScale = Vector3.one * pop;
+            resultText.transform.localPosition = new Vector3(0f, 3.1f, 0f);
+            var cam = Camera.main;
+            if (cam) resultText.transform.rotation = Quaternion.LookRotation(resultText.transform.position - cam.transform.position);
+        }
+
+        /// <summary>Überschrift für das Ergebnis (auch vom StatsHUD verwendet).</summary>
+        public static string ResultHeadline(CombatSimulation s) => s.Success ? "Flucht geschafft!" : "Nicht entkommen";
+
+        public static string ResultDetail(CombatSimulation s)
+        {
+            if (s.Success)
+            {
+                string d = $"nach {s.Time:0.0} s";
+                if (s.DecisiveTechnique > 0 && s.DecisiveTechnique < TechniqueLibrary.Count)
+                    d += "  ·  entscheidend: " + TechniqueAnimations.DisplayName(TechniqueLibrary.All[s.DecisiveTechnique].Name, s.Style);
+                return d;
+            }
+            if (s.EndReason == "Zeit abgelaufen") return $"nach {s.S.MaxEpisodeTime:0} s noch nicht frei";
+            if (s.DefHealth <= 0f) return $"die kleinere Person ist nach {s.Time:0.0} s kampfunfähig";
+            return string.IsNullOrEmpty(s.EndReason) ? $"nach {s.Time:0.0} s" : s.EndReason;
+        }
+
         // ------------------------------------------------------------------ Enger Gang (nur Optik)
         GameObject[] corridorWalls;
 
@@ -109,17 +180,46 @@ namespace SelfDefenseRL
             }
             if (s.Grip == GripType.Mount) attackerYaw = defenderYaw + 180f;
 
+            // --- Flucht am Ende (Demo-Pause des Agenten): die kleinere Person rennt sichtbar weg
+            bool fleeing = agent.EndPauseElapsed >= 0f && s.Done && s.Success;
+            float fleeRun = 0f, fleeMax = 0f;
+            if (fleeing)
+            {
+                if (!fleeStarted)
+                {
+                    Vector3 away = dPos - aPos; away.y = 0f;
+                    fleeDir = away.sqrMagnitude > 1e-4f ? away.normalized : Vector3.forward;
+                    fleeStarted = true;
+                }
+                fleeMax = FleeRoom(s, dPos, fleeDir);
+                fleeRun = Mathf.Min(fleeSpeed * agent.EndPauseElapsed, fleeMax);
+                dPos += fleeDir * fleeRun;
+                defenderYaw = Mathf.Atan2(fleeDir.x, fleeDir.z) * Mathf.Rad2Deg;
+            }
+            else fleeStarted = false;
+
             // --- Verteidigerin
             Vector3 dForward = Quaternion.Euler(0f, defenderYaw, 0f) * Vector3.forward;
             defender.transform.localPosition = Vector3.Lerp(defender.transform.localPosition, dPos, k);
             defender.transform.localRotation = Quaternion.Slerp(defender.transform.localRotation, Quaternion.Euler(0f, defenderYaw, 0f), k);
             var stance = TechniqueAnimations.GetStance(s.Style);
             defender.SetStance(stance.A, stance.Drop, stance.Bounce);
-            var dClip = DefenderClip(s, out float dT);
-            if (dClip != null) defender.PlayClip(dClip, dT);
-            else defender.SetPose(DefenderPose(s));
-            defender.SetMocap(DefenderMocap(s, dClip), dT); // echte Bewegung, falls es eine Aufnahme gibt
-            defender.SetExtraLunge(DefenderStrikeContact(s));
+            if (fleeing)
+            {
+                // rennen, bis die Wand kommt, dann stehen bleiben
+                if (fleeRun < fleeMax - 0.01f) defender.PlayClip(TechniqueAnimations.RunCycle, (agent.EndPauseElapsed * 3.2f) % 2f);
+                else defender.SetPose(Pose.Idle);
+                defender.SetMocap(null, 0f);
+                defender.SetExtraLunge(0f);
+            }
+            else
+            {
+                var dClip = DefenderClip(s, out float dT);
+                if (dClip != null) defender.PlayClip(dClip, dT);
+                else defender.SetPose(DefenderPose(s));
+                defender.SetMocap(DefenderMocap(s, dClip), dT); // echte Bewegung, falls es eine Aufnahme gibt
+                defender.SetExtraLunge(DefenderStrikeContact(s));
+            }
             DetectAttackerStrike(s);
 
             // --- Grössen: Verteidigerin kleiner, Angreifer grösser und deutlich breiter
@@ -197,6 +297,8 @@ namespace SelfDefenseRL
                     gripLine.SetPosition(1, attacker.ChestPosition);
                 }
             }
+
+            UpdateResultBanner(s);
 
             // --- Text
             if (label)

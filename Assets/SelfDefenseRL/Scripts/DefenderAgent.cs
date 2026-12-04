@@ -41,6 +41,14 @@ namespace SelfDefenseRL
         [Tooltip("Geht systematisch alle Kombinationen Szenario × Stil × Grösse durch (für faire Auswertung)")]
         public bool evaluationSweep = false;
 
+        [Tooltip("Nur Demo (ohne Trainer): so viele Sekunden bleibt das Ende einer Episode stehen, damit man die Flucht " +
+                 "bzw. das Scheitern sieht. Im Training (mit Trainer) und im Auswertungs-Durchlauf immer aus.")]
+        public float endPauseSeconds = 3f;
+        /// <summary>Für die Darstellung: Sekunden seit Ende der Episode während der Demo-Pause, sonst −1.</summary>
+        [System.NonSerialized] public float EndPauseElapsed = -1f;
+        float endPauseStart;
+        bool ShowEndPause => endPauseSeconds > 0f && !evaluationSweep && !Academy.Instance.IsCommunicatorOn;
+
         /// <summary>Wird nach jeder Episode aufgerufen (für Live-Statistik im StatsHUD).</summary>
         public static event System.Action<CombatSimulation> EpisodeFinished;
 
@@ -122,6 +130,7 @@ namespace SelfDefenseRL
         // ================================================================== Episode
         public override void OnEpisodeBegin()
         {
+            EndPauseElapsed = -1f;
             var p = Academy.Instance.EnvironmentParameters;
             Sim.S.MassScalingFloor = p.GetWithDefault("mass_scaling_floor", 0f);
             Sim.S.StrengthScalingFloor = p.GetWithDefault("strength_scaling_floor", 0f);
@@ -237,6 +246,16 @@ namespace SelfDefenseRL
         // ================================================================== Actions + Rewards
         public override void OnActionReceived(ActionBuffers actions)
         {
+            // Demo-Pause nach dem Ende: Simulation steht, nur die Darstellung zeigt das Ergebnis (kein Reward, keine Statistik)
+            if (EndPauseElapsed >= 0f)
+            {
+                EndPauseElapsed = Time.time - endPauseStart;
+                if (EndPauseElapsed < endPauseSeconds) return;
+                EndPauseElapsed = -1f;
+                EndEpisode();
+                return;
+            }
+
             var move = (MoveAction)actions.DiscreteActions[0];
             int tech = actions.DiscreteActions[1];
 
@@ -274,7 +293,8 @@ namespace SelfDefenseRL
             if (Sim.Done)
             {
                 RecordStats();
-                EndEpisode();
+                if (ShowEndPause) { endPauseStart = Time.time; EndPauseElapsed = 0f; }
+                else EndEpisode();
             }
         }
 
