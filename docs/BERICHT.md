@@ -28,6 +28,34 @@ Unser Kunde ist ein Arbeitgeber, dessen Personal im Alltag mit Aggression rechne
 
 **Ablauf beim Kunden:** Der Kunde liefert seine Vorfallstatistik, also wie oft welche Notlage vorkommt. Der Kursplaner trainiert den Agenten und liefert den Kursplan. Ein Selbstschutz-Trainer prüft ihn und baut ihn in den bestehenden Deeskalationskurs ein.
 
+## Warum wir simulieren
+
+**Es gibt keine Feldforschung, die Kampfsportarten in echten Notlagen vergleicht.** Niemand kann ethisch vertretbar Menschen
+mit verschiedenen Kampfstilen in echte Übergriffe schicken und messen, wer entkommt. Es gibt zwar Studien zu Sportkämpfen
+(z. B. eine Auswertung von über 250 000 MMA-Kämpfen, Hackett & Storey 2016), Messungen von Schlagkraft im Labor und Umfragen
+zu Gegenwehr bei Übergriffen. Einen direkten Vergleich «welcher Stil hilft einer kleineren Person gegen einen grösseren Angreifer»
+gibt es aber nicht.
+
+**Darum simulieren wir das Ganze digital.** In der Simulation können wir jeden Stil, jede Notlage und jedes Grössenverhältnis
+tausendfach durchspielen, unter gleichen Bedingungen und ohne dass jemand verletzt wird.
+
+**Unser Anspruch: so realitätsgetreu wie möglich.** Dafür haben wir:
+- **58 echte Techniken:** pro Stil die Kerntechniken, die dort wirklich unterrichtet werden (z. B. Haken und Leberhaken beim Boxen, Seoi-Nage und Uchi-Mata beim Judo, Ikkyo und Shiho-Nage beim Aikido).
+- **Stärken und Verteidigung pro Stil:** Ein Boxer schlägt besser und wird seltener getroffen, ein Ringer wird seltener zu Boden gebracht.
+- **Kraftunterschiede aus Studien:** Kraft, Körpergrösse und Gewicht stützen sich auf Studien, die Trefferquoten auf über 8 700 UFC-Kämpfe (`docs/KALIBRIERUNG.md`).
+- **Echte Bewegungen aus Motion Capture:** CMU-Datenbank und Kyokushin-Karate.
+- **Realistische 3D-Menschen in der Demo:** erstellt mit MakeHuman.
+
+**Das Problem: Die Techniken müssen für die Simulation realistisch sein.** Die Simulation ist nur so gut wie ihre Annahmen.
+Wie stark ein Haken trifft, wie oft ein Schulterwurf gelingt oder wann ein Angreifer loslässt, kann man nicht einfach messen.
+Für einen Teil davon gibt es Daten (Trefferquoten aus der UFC, Schlagkraft aus Laborstudien), für den Rest haben wir begründete
+Annahmen getroffen. Wir gehen damit offen um:
+- Alle Annahmen sind dokumentiert (`docs/MODELL.md`) und lassen sich ein- und ausschalten.
+- Eine **Sensitivitätsanalyse** prüft, ob die Ergebnisse stabil bleiben, wenn die Annahmen um ±20 % bzw. ±50 % falsch sind (`docs/TECHNIKEN.md`). Bei den meisten Stilen bleibt die beste Technik dieselbe.
+- Wir vergleichen das Modell mit echten Fällen: Gegenwehr gegen Nichtstun (`docs/VALIDIERUNG.md`).
+
+Die Ergebnisse zeigen deshalb, was *im Modell* am besten wirkt. Ob das in der Wirklichkeit genauso ist, müsste ein Pilotkurs bestätigen (siehe Grenzen).
+
 ## Warum Reinforcement Learning
 
 RL passt, weil es keine Trainingsdaten mit «richtigen Antworten» gibt, wohl aber eine Umgebung, in der man ausprobieren kann. Echte Übergriffe kann man ethisch nicht als Experiment durchführen. In einer Simulation kann ein Agent aber zehntausende Notlagen durchspielen und aus Belohnung und Strafe lernen (Woche 1: Lernen durch Trial-and-Error, ohne Labels, mit verzögertem Feedback).
