@@ -27,7 +27,7 @@ namespace SelfDefenseRL
             public float TakedownChance = 0.12f;
             // Sensitivitätsanalyse: Untergrenzen für MassScaling/StrengthScaling aller Techniken.
             // 0 = Werte wie in TechniqueLibrary. 0.6 = "keine Technik ist unabhängig von Kraft".
-            public float MassScalingFloor = 0f;
+            public float MassScalingFloor = Defaults.MassScalingFloor;
             public float StrengthScalingFloor = 0f;
             /// <summary>true = jeder Stil darf zusätzlich beissen, Augen stechen, in die Hoden treten, Kopfstoss.</summary>
             public bool DirtyTricksForAll = false;
@@ -58,6 +58,8 @@ namespace SelfDefenseRL
             {
                 public static bool ForceData = true, Stress = true, AttackerTypes = true, Injuries = true, EnvironmentVariation = true;
                 public static Experience Experience = Experience.Experte;
+                /// <summary>Startwert für MassScalingFloor (Sensitivitätsanalyse «kraftunabhängige Techniken», Standard 0).</summary>
+                public static float MassScalingFloor = 0f;
                 public static void AllOff()
                 {
                     ForceData = Stress = AttackerTypes = Injuries = EnvironmentVariation = false;

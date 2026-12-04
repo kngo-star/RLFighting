@@ -10,6 +10,9 @@
 //   Realismus-Schalter (Standard alle an, "classic" schaltet alle aus):
 //     "norealism" = alle aus; "off=force,stress,attacker,injuries,env" = einzelne aus;
 //     "kurs" / "fortgeschritten" / "experte" = Erfahrung der kleineren Person (Standard experte).
+//   "massfloor=0.5" = jede Technik verliert mindestens so viel Wirkung mit der Grösse wie MassScaling 0.5 (auch Augen, Leiste)
+//   mono simcheck.exe massfloor [episoden] [datei.md] → Test: hängen die Stil-Ranglisten an Augen/Leiste/Kehlkopf? (docs/EMPFINDLICHE_ZIELE.md)
+//   "sensitive=0.5" = Schaden und Betäubung dieser Techniken × 0.5; "stuncap=0.6" = Betäubung jeder Technik höchstens 0.6
 //   mono simcheck.exe techniques [massRatio] [episoden] → Wirksamkeit jeder Technik pro Stil (docs/TECHNIKEN.md)
 //   (dafür zusätzlich Calibration.cs, CalibrationData.*.cs und SimValidation.cs mitkompilieren)
 //   Mit CSV-Pfad: schreibt Baseline-Episoden (alle Grössen 1.0–1.8) im selben Format wie Unity → analysis/analyze_episodes.py
@@ -18,6 +21,7 @@
 //   flee   = zufällige Technik nur solange festgehalten/am Boden, sonst sofort wegrennen
 // Ziel: weder 0 % noch 100 % überall – sonst gibt es für RL nichts zu lernen.
 using System;
+using System.Collections.Generic;
 using SelfDefenseRL;
 
 public static class SimCheck
@@ -33,6 +37,10 @@ public static class SimCheck
             if (a == "kurs") CombatSimulation.Settings.Defaults.Experience = Experience.Kurs;
             if (a == "fortgeschritten") CombatSimulation.Settings.Defaults.Experience = Experience.Fortgeschritten;
             if (a == "experte") CombatSimulation.Settings.Defaults.Experience = Experience.Experte;
+            if (a.StartsWith("sensitive=")) ScaleSensitive(float.Parse(a.Substring(10), System.Globalization.CultureInfo.InvariantCulture));
+            if (a.StartsWith("stuncap=")) CapStun(float.Parse(a.Substring(8), System.Globalization.CultureInfo.InvariantCulture));
+            if (a.StartsWith("massfloor="))
+                CombatSimulation.Settings.Defaults.MassScalingFloor = float.Parse(a.Substring(10), System.Globalization.CultureInfo.InvariantCulture);
             if (!a.StartsWith("off=")) continue;
             foreach (var f in a.Substring(4).Split(','))
             {
@@ -44,7 +52,7 @@ public static class SimCheck
             }
         }
         args = Array.FindAll(args, a => a != "classic" && a != "noskills" && a != "norealism" && a != "kurs"
-                                        && a != "fortgeschritten" && a != "experte" && !a.StartsWith("off="));
+                                        && a != "fortgeschritten" && a != "experte" && !a.StartsWith("off=") && !a.StartsWith("massfloor=") && !a.StartsWith("sensitive=") && !a.StartsWith("stuncap="));
         skills = !noSkills;
         if (args.Length > 0 && args[0] == "techniques")
         {
@@ -53,6 +61,14 @@ public static class SimCheck
             string md = TechniqueRanking.Run(m, eps, !classic, skills);
             Console.WriteLine(md);
             if (args.Length > 3) System.IO.File.WriteAllText(args[3], md);
+            return;
+        }
+        if (args.Length > 0 && args[0] == "massfloor")
+        {
+            int n = args.Length > 1 ? int.Parse(args[1]) : 400;
+            string md = MassFloorReport(n, !classic);
+            Console.WriteLine(md);
+            if (args.Length > 2) System.IO.File.WriteAllText(args[2], md);
             return;
         }
         if (args.Length > 0 && args[0] == "validate")
@@ -115,6 +131,125 @@ public static class SimCheck
             }
             Console.WriteLine();
         }
+    }
+
+    /// <summary>Techniken gegen empfindliche Ziele (Augen, Leiste, Kehlkopf, Gesicht, Biss): fast kraftunabhängig im Modell.</summary>
+    public static bool IsSensitiveTarget(Technique t) => t.Damage > 0f && t.MassScaling < 0.2f;
+
+    /// <summary>Test: Schaden und Betäubung der Techniken gegen empfindliche Ziele × f.</summary>
+    static void ScaleSensitive(float f)
+    {
+        foreach (var t in TechniqueLibrary.All)
+            if (t != null && IsSensitiveTarget(t)) { t.Damage *= f; t.StunFactor *= f; }
+    }
+
+    /// <summary>Test: Betäubung jeder Technik höchstens c (vorher bis 1.6).</summary>
+    static void CapStun(float c)
+    {
+        foreach (var t in TechniqueLibrary.All) if (t != null) t.StunFactor = Math.Min(t.StunFactor, c);
+    }
+
+    /// <summary>Ø Fluchtquote (Politik flee) pro Stil über alle Szenarien.</summary>
+    static double[] StyleRates(float mass, float massFloor, float strengthFloor, int episodes, bool extended)
+    {
+        var res = new double[EnumCounts.Styles];
+        float strength = (float)Math.Pow(mass, 1.3) * 1.1f;
+        for (int st = 0; st < EnumCounts.Styles; st++)
+        {
+            var rng = new Random(1 + st);
+            var sim = new CombatSimulation(42 + 13 * st);
+            sim.S.MassScalingFloor = massFloor; sim.S.StrengthScalingFloor = strengthFloor;
+            sim.S.ExtendedTechniques = extended;
+            sim.S.StyleSkills = skills;
+            int wins = 0, total = 0;
+            for (int sc = 0; sc < EnumCounts.Scenarios; sc++)
+                for (int ep = 0; ep < episodes; ep++)
+                {
+                    sim.Reset((Scenario)sc, (Style)st, mass, strength);
+                    while (!sim.Done)
+                    {
+                        int choice = Policy(sim, rng, true, out var move);
+                        sim.ApplyDecision(move, choice, 0.02f);
+                        for (int k = 0; k < 5 && !sim.Done; k++) sim.Tick(0.02f);
+                    }
+                    if (sim.Success) wins++;
+                    total++;
+                }
+            res[st] = 100.0 * wins / total;
+        }
+        return res;
+    }
+
+    static string MassFloorReport(int episodes, bool extended)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var sb = new System.Text.StringBuilder();
+        sb.AppendLine("# Test: Wie sehr hängen die Ergebnisse an Augen, Leiste und Kehlkopf?");
+        sb.AppendLine();
+        sb.AppendLine($"*Automatisch erzeugt mit `mono simcheck.exe massfloor {episodes} docs/EMPFINDLICHE_ZIELE.md` (SimCheck.cs). Nicht von Hand ändern.*");
+        sb.AppendLine();
+        sb.AppendLine("Krav Maga und Wing Tsun liegen in allen Auswertungen vorne. Beide haben viele Techniken gegen empfindliche Ziele. " +
+                      "Im Modell gelten für diese Techniken zwei Annahmen: (1) Sie wirken fast unabhängig von der Grösse des Angreifers " +
+                      "(`MassScaling` unter 0.2) und (2) sie betäuben stark (`StunFactor` 1.2–1.6, eine Gerade 0.4). " +
+                      "Hier wird jede Annahme einzeln abgeschwächt. Politik *flee*: zufällige erlaubte Technik, solange festgehalten, sonst wegrennen " +
+                      $"({episodes} Episoden je Szenario und Stil, Ø über alle 6 Szenarien). Alle Realismus-Erweiterungen (MODELL.md 3c) sind an. Rang in Klammern.");
+        sb.AppendLine();
+        sb.Append("Betroffene Techniken:");
+        foreach (var t in TechniqueLibrary.All)
+            if (t != null && IsSensitiveTarget(t))
+                sb.Append($" `{t.Name}` (MassScaling {t.MassScaling.ToString("0.00", inv)}, StunFactor {t.StunFactor.ToString("0.0", inv)}),");
+        sb.Length--; sb.AppendLine(".");
+        sb.AppendLine();
+
+        // Teil A: Kraftabhängigkeit
+        var a = new List<KeyValuePair<string, double[]>>();
+        foreach (float f in new[] { 0f, 0.5f, 1f })
+            a.Add(new KeyValuePair<string, double[]>(f == 0f ? "wie im Modell" : (f == 1f ? "alle voll kraftabhängig" : "mind. 0.5"), StyleRates(1.5f, f, f, episodes, extended)));
+        sb.AppendLine("## A. Annahme 1: kraftunabhängig");
+        sb.AppendLine();
+        sb.AppendLine("Jede Technik verliert mit der Grösse des Angreifers mindestens so viel Wirkung wie mit `MassScaling` (und `StrengthScaling`) = x. " +
+                      "«alle voll kraftabhängig» = auch ein Stoss in die Augen wirkt gegen einen 1.5-mal so schweren Angreifer nur noch zu 2/3. Grösse 1.5×.");
+        sb.AppendLine();
+        Table(sb, a, inv);
+
+        // Teil B: Wirkung
+        var b = new List<KeyValuePair<string, double[]>>();
+        foreach (float f in new[] { 1f, 0.5f, 0.33f, 0.25f })
+        {
+            var saved = new List<float[]>();
+            foreach (var t in TechniqueLibrary.All) saved.Add(t == null ? null : new[] { t.Damage, t.StunFactor });
+            ScaleSensitive(f);
+            b.Add(new KeyValuePair<string, double[]>(f == 1f ? "wie im Modell" : $"Wirkung × {f.ToString("0.##", inv)}", StyleRates(1.5f, 0f, 0f, episodes, extended)));
+            for (int i = 0; i < saved.Count; i++) if (saved[i] != null) { TechniqueLibrary.All[i].Damage = saved[i][0]; TechniqueLibrary.All[i].StunFactor = saved[i][1]; }
+        }
+        sb.AppendLine("## B. Annahme 2: starke Wirkung");
+        sb.AppendLine();
+        sb.AppendLine("Schaden und Betäubung dieser Techniken werden verkleinert (× 0.5 = halb so wirksam wie angenommen). Grösse 1.5×.");
+        sb.AppendLine();
+        Table(sb, b, inv);
+        return sb.ToString();
+    }
+
+    static void Table(System.Text.StringBuilder sb, List<KeyValuePair<string, double[]>> cols, System.Globalization.CultureInfo inv)
+    {
+        sb.Append("| Stil |"); foreach (var c in cols) sb.Append(" " + c.Key + " |"); sb.AppendLine();
+        sb.Append("|---|"); foreach (var c in cols) sb.Append("---:|"); sb.AppendLine();
+        var order = new int[EnumCounts.Styles];
+        for (int i = 0; i < order.Length; i++) order[i] = i;
+        var first = cols[0].Value;
+        Array.Sort(order, (x, y) => first[y].CompareTo(first[x]));
+        foreach (int st in order)
+        {
+            sb.Append($"| {TechniqueRanking.StyleName((Style)st)} |");
+            foreach (var c in cols)
+            {
+                int rank = 1;
+                for (int o = 0; o < EnumCounts.Styles; o++) if (c.Value[o] > c.Value[st]) rank++;
+                sb.Append($" {c.Value[st].ToString("0", inv)} % ({rank}) |");
+            }
+            sb.AppendLine();
+        }
+        sb.AppendLine();
     }
 
     static int Policy(CombatSimulation sim, Random rng, bool flee, out MoveAction move)

@@ -282,6 +282,7 @@ mono simcheck.exe 1.5 flee norealism      # ohne Realismus-Erweiterungen (Stand 
 mono simcheck.exe 1.5 flee off=stress,env # einzelne Erweiterungen aus (force, stress, attacker, injuries, env)
 mono simcheck.exe 1.5 flee kurs           # Erfahrung: kurs / fortgeschritten / experte (Standard)
 mono simcheck.exe techniques 1.5 300 docs/TECHNIKEN.md   # Wirksamkeit jeder Technik pro Stil + Sensitivitätsanalyse
+mono simcheck.exe massfloor 500 docs/EMPFINDLICHE_ZIELE.md  # Test: hängen die Spitzenplätze an Augen/Leiste/Kehlkopf?
 ```
 
 Zeigt die Erfolgsrate einfacher Baseline-Politiken. Nützlich nach jeder Änderung an den

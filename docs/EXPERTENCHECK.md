@@ -128,7 +128,11 @@ stark der Angreifer ist. Schläge an den Kopf oder Körper werden dagegen deutli
 3. … eines Stosses gegen den Kehlkopf?   ☐ gar nicht  ☐ wenig  ☐ mittel  ☐ stark
 4. … eines Handballenstosses unters Kinn?   ☐ gar nicht  ☐ wenig  ☐ mittel  ☐ stark
 5. Wie oft trifft man unter Stress die Augen oder die Leiste eines Angreifers, der sich bewegt? ____ von 10 Versuchen
-6. Kommentar: ______________________________________________
+6. **Wichtigste Frage des Projekts:** Wenn ein Stoss in die Augen oder ein Tritt in die Leiste trifft, wie oft ist der Angreifer
+   danach mindestens 1–2 Sekunden so beeinträchtigt, dass man sich losreissen und fliehen kann? ____ von 10 Treffern
+   (Im Modell meistens. Ist die Wirkung in Wirklichkeit weniger als halb so stark, ändert sich die Rangliste der Stile,
+   siehe `docs/EMPFINDLICHE_ZIELE.md`.)
+7. Kommentar: ______________________________________________
 
 ## F. Ergebnisse der Simulation
 

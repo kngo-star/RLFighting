@@ -372,6 +372,23 @@ Quellen:
 - Renden, P. G., Landman, A., Geerts, S. F., Jansen, S. E. M., Faber, G. S., Savelsbergh, G. J. P. & Oudejans, R. R. D. (2014). Effects of anxiety on the execution of police arrest and self-defense skills. *Anxiety, Stress & Coping* 27(1). doi:10.1080/10615806.2013.810213
 - Renden, P. G., Landman, A., Savelsbergh, G. J. P. & Oudejans, R. R. D. (2015). Police arrest and self-defence skills: performance under anxiety of officers with and without additional experience in martial arts. *Ergonomics* 58(9). doi:10.1080/00140139.2015.1013578
 
+### 3d. Test: Hängen die Spitzenplätze an Augen, Leiste und Kehlkopf?
+
+Krav Maga und Wing Tsun liegen überall vorne. Beide setzen stark auf Techniken gegen empfindliche Ziele, für die das Modell
+zwei Annahmen trifft: fast kraftunabhängig (`MassScaling` unter 0.2) und stark betäubend (`StunFactor` 1.2–1.6). Der Test
+(`mono simcheck.exe massfloor 500 docs/EMPFINDLICHE_ZIELE.md`) schwächt jede Annahme einzeln ab:
+
+| Ø Flucht bei 1.5× | wie im Modell | alle voll kraftabhängig | Wirkung × 0.5 | Wirkung × 0.33 | Wirkung × 0.25 |
+|---|---:|---:|---:|---:|---:|
+| Wing Tsun | 97 % (1) | 93 % (1) | 87 % (1) | 73 % (1) | 62 % (2) |
+| Krav Maga | 96 % (2) | 90 % (2) | 81 % (2) | 65 % (2) | 59 % (4) |
+| Karate | 63 % (6) | 52 % (6) | 63 % (3) | 63 % (3) | 63 % (1) |
+| Muay Thai | 69 % (4) | 60 % (3) | 62 % (4) | 59 % (5) | 57 % (5) |
+
+**Ergebnis:** Nicht die Kraftunabhängigkeit trägt den Vorsprung, sondern die angenommene Wirkung. Bei halber Wirkung bleiben die
+beiden vorne, ab einem Viertel liegt Karate vorne. Die Frage an den Expertencheck heisst darum: *Wie zuverlässig setzt ein Treffer
+in Augen oder Leiste einen Angreifer kurz ausser Gefecht?* Volle Tabellen: [`docs/EMPFINDLICHE_ZIELE.md`](EMPFINDLICHE_ZIELE.md).
+
 ## 4. Angreifer (Skript, `CombatSimulation.UpdateAttacker`)
 
 Entscheidet alle 0.4–0.8 s:
