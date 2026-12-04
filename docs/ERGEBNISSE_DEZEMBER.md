@@ -153,7 +153,7 @@ nicht gerechnet).
 
 **Offener Punkt:** Die Rechenregeln (Treffer, Schaden, Griff lösen, Angreifer, Bewegung, Ausdauer, Lage) sind in beiden
 Versionen Zeile für Zeile gleich übersetzt; die Ursache der Abweichung bei Schlägen ist im Code nicht zu sehen. In Python
-gelingt die Flucht mit einem Schlag oft erst, nachdem die Verteidigerin den Angreifer kampfunfähig geschlagen hat und
+gelingt die Flucht mit einem Schlag oft erst, nachdem die kleinere Person den Angreifer kampfunfähig geschlagen hat und
 ihre Ausdauer aufgebraucht ist (nach 12–15 s); in der C#-Rangliste kommt genau dieser Fall bei einigen Schlägen nie
 vor. Klären lässt es sich nur mit einem Lauf in C# (Mono), zum Beispiel:
 
