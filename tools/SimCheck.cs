@@ -7,6 +7,9 @@
 //   Zusatz-Argument "classic" (irgendwo): ursprünglicher Technik-Katalog und keine Stärken pro Stil → muss genau wie
 //   vor Dezember 2026 rechnen (Prüfung nach CLAUDE.md). Ohne "classic": voller Katalog mit Stärken (Standard).
 //   Zusatz-Argument "noskills": voller Katalog, aber ohne Stärken/Verteidigung pro Stil.
+//   Realismus-Schalter (Standard alle an, "classic" schaltet alle aus):
+//     "norealism" = alle aus; "off=force,stress,attacker,injuries,env" = einzelne aus;
+//     "kurs" / "fortgeschritten" / "experte" = Erfahrung der kleineren Person (Standard experte).
 //   mono simcheck.exe techniques [massRatio] [episoden] → Wirksamkeit jeder Technik pro Stil (docs/TECHNIKEN.md)
 //   (dafür zusätzlich Calibration.cs, CalibrationData.*.cs und SimValidation.cs mitkompilieren)
 //   Mit CSV-Pfad: schreibt Baseline-Episoden (alle Grössen 1.0–1.8) im selben Format wie Unity → analysis/analyze_episodes.py
@@ -24,7 +27,24 @@ public static class SimCheck
     {
         bool classic = Array.IndexOf(args, "classic") >= 0;
         bool noSkills = classic || Array.IndexOf(args, "noskills") >= 0;
-        args = Array.FindAll(args, a => a != "classic" && a != "noskills");
+        if (classic || Array.IndexOf(args, "norealism") >= 0) CombatSimulation.Settings.Defaults.AllOff();
+        foreach (var a in args)
+        {
+            if (a == "kurs") CombatSimulation.Settings.Defaults.Experience = Experience.Kurs;
+            if (a == "fortgeschritten") CombatSimulation.Settings.Defaults.Experience = Experience.Fortgeschritten;
+            if (a == "experte") CombatSimulation.Settings.Defaults.Experience = Experience.Experte;
+            if (!a.StartsWith("off=")) continue;
+            foreach (var f in a.Substring(4).Split(','))
+            {
+                if (f == "force") CombatSimulation.Settings.Defaults.ForceData = false;
+                if (f == "stress") CombatSimulation.Settings.Defaults.Stress = false;
+                if (f == "attacker") CombatSimulation.Settings.Defaults.AttackerTypes = false;
+                if (f == "injuries") CombatSimulation.Settings.Defaults.Injuries = false;
+                if (f == "env") CombatSimulation.Settings.Defaults.EnvironmentVariation = false;
+            }
+        }
+        args = Array.FindAll(args, a => a != "classic" && a != "noskills" && a != "norealism" && a != "kurs"
+                                        && a != "fortgeschritten" && a != "experte" && !a.StartsWith("off="));
         skills = !noSkills;
         if (args.Length > 0 && args[0] == "techniques")
         {

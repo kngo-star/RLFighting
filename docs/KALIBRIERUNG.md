@@ -213,16 +213,20 @@ erhöhten schwere Verletzungen nicht deutlich. Angreifen ohne Waffe und Weglaufe
 `SimValidation.cs` lässt dazu drei Verhaltensweisen ohne Training gegeneinander antreten (Nichtstun, nur Flucht,
 Gegenwehr). Bericht: **`docs/VALIDIERUNG.md`** (Menü *SelfDefenseRL → Validierung* oder `mono simcheck.exe validate`).
 
-| Prüfung | altes Modell | kalibriert |
-|---|:---:|:---:|
-| Gegenwehr verhindert die Tat öfter als Nichtstun | ✅ (35 % gegen 0 %) | ✅ (24 % gegen 0 %) |
-| Gegenwehr erhöht schwere Verletzungen nicht | ✅ | ✅ |
-| Gegenwehr senkt schwere Verletzungen | ✅ (77 % gegen 100 %) | ✅ (83 % gegen 100 %) |
-| Weglaufen allein senkt schwere Verletzungen | ❌ | ❌ |
+| Prüfung | altes Modell | kalibriert | altes Modell + Realismus (3c) | kalibriert + Realismus |
+|---|:---:|:---:|:---:|:---:|
+| Gegenwehr verhindert die Tat öfter als Nichtstun | ✅ (35 % gegen 0 %) | ✅ (24 % gegen 0 %) | ✅ (20 % gegen 0 %) | ✅ (14 % gegen 0 %) |
+| Gegenwehr erhöht schwere Verletzungen nicht | ✅ | ✅ | ✅ | ✅ |
+| Gegenwehr senkt schwere Verletzungen | ✅ (77 % gegen 100 %) | ✅ (83 % gegen 100 %) | ✅ (82 % gegen 100 %) | ✅ (86 % gegen 100 %) |
+| Weglaufen allein senkt schwere Verletzungen | ❌ | ❌ | ✅ (98 % gegen 100 %) | ✅ (98 % gegen 100 %) |
 
-Das ❌ ist ein echter Befund: Alle sechs Szenarien starten festgehalten, am Boden oder in einer Ecke. Dort kommt man
-ohne Gewalt nicht weg. In der Befragung gehören zu „ran away“ auch Fälle mit freiem Fluchtweg. Für den Bericht:
-Die Simulation bildet nur Notlagen ab, in denen Weglaufen allein nicht reicht.
+Ohne die Realismus-Erweiterungen ist das ❌ ein echter Befund: Alle sechs Szenarien starten festgehalten, am Boden oder
+in einer Ecke. Dort kommt man ohne Gewalt nicht weg. In der Befragung gehören zu „ran away“ auch Fälle mit freiem
+Fluchtweg. Mit den Erweiterungen (docs/MODELL.md 3c) gibt es auch betrunkene, langsamere Angreifer und Griffe, die sich
+von selbst lockern; dann gelingt Weglaufen allein manchmal, und alle vier Prüfungen zeigen in dieselbe Richtung wie die
+Befragung. Die Effekte sind aber klein (98 % statt 100 % schwer verletzt): Die Simulation bildet vor allem Notlagen ab,
+in denen Weglaufen allein nicht reicht. Gegenwehr ohne Training gelingt mit Realismus seltener (20 % statt 35 %),
+weil Stress und kampferfahrene Angreifer sie schwerer machen. `docs/VALIDIERUNG.md` zeigt die Variante mit Realismus.
 
 ---
 

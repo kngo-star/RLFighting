@@ -126,6 +126,10 @@ namespace SelfDefenseRL
         static string Neutral(string reason) => string.IsNullOrEmpty(reason) ? "" : reason.Replace("Verteidigerin", "kleinere Person").Replace("Angreifer", "grössere Person");
         static string StyleName(int i) => i >= 0 && i < StyleNames.Length ? StyleNames[i] : ((Style)i).ToString();
         static string ScenarioName(int i) => i >= 0 && i < ScenarioNames.Length ? ScenarioNames[i] : ((Scenario)i).ToString();
+        static string ExperienceName(Experience e) =>
+            e == Experience.Kurs ? "Selbstverteidigungskurs" : e == Experience.Fortgeschritten ? "Fortgeschritten (1–2 Jahre)" : "Experte (viele Jahre)";
+        static string AttackerName(AttackerKind k) =>
+            k == AttackerKind.Betrunken ? "betrunken" : k == AttackerKind.Kampferfahren ? "kampferfahren" : "untrainiert";
         static string GripName(GripType g) => (int)g < GripNames.Length ? GripNames[(int)g] : g.ToString();
         static string MassLabel(int b) => $"{1.0f + 0.2f * b:0.0}x";
         static int MassBin(float m) => Mathf.Clamp(Mathf.FloorToInt((m - 1.0f) / 0.2f + 0.5f), 0, MassBins - 1);
@@ -1257,6 +1261,12 @@ namespace SelfDefenseRL
 
             Txt(new Rect(x, y, w, 20), StyleName((int)s.Style), sBold, CAccent); y += 20;
             Txt(new Rect(x, y, w, 20), ScenarioName((int)s.Scenario), sText, CText); y += 20;
+            if (s.Corridor || s.ClothingGrip)
+            {
+                string env = s.Corridor ? "enger Gang (" + (2f * s.HalfX).ToString("0.0") + " m)" : "";
+                if (s.ClothingGrip) env += (env.Length > 0 ? "  ·  " : "") + "Griff in die Kleidung";
+                Txt(new Rect(x, y, w, 18), env, sSmall, CWarn); y += 18;
+            }
             if (s.S.Calibrated)
             {
                 Txt(new Rect(x, y, w, 18), $"Grössere Person: {s.MassRatio:0.00}x so schwer, Arme {s.StrengthUpper:0.00}x, Beine {s.StrengthLower:0.00}x so stark", sSmall, CDim); y += 18;
@@ -1272,6 +1282,10 @@ namespace SelfDefenseRL
             y += 6;
             Fill(new Rect(x, y + 5, 8, 8), CDefender, 4f);
             Txt(new Rect(x + 14, y, w, 18), "Kleinere, schwächere Person" + (s.DefGrounded ? "  ·  am Boden" : ""), sBold, CText); y += 22;
+            if (s.S.Experience != Experience.Experte || s.S.Stress)
+            {
+                Txt(new Rect(x, y, w, 18), "Erfahrung: " + ExperienceName(s.S.Experience) + (s.S.Stress ? "  ·  unter Stress" : ""), sSmall, CDim); y += 18;
+            }
             Meter(ref y, x, w, "Gesundheit", s.DefHealth, s.DefHealth.ToString("P0"), RateColor(s.DefHealth));
             Meter(ref y, x, w, "Ausdauer", s.DefStamina, s.DefStamina.ToString("P0"), CAccent);
 
@@ -1279,6 +1293,10 @@ namespace SelfDefenseRL
             string attState = s.AttDown > 0f ? "  ·  am Boden" : (s.AttStun > 0f ? "  ·  benommen" : "");
             Fill(new Rect(x, y + 5, 8, 8), CAttacker, 4f);
             Txt(new Rect(x + 14, y, w, 18), "Grössere, kräftigere Person" + attState, sBold, CText); y += 22;
+            if (s.S.AttackerTypes)
+            {
+                Txt(new Rect(x, y, w, 18), "Typ: " + AttackerName(s.Attacker), sSmall, s.Attacker == AttackerKind.Kampferfahren ? CDirty : CDim); y += 18;
+            }
             float attHealth = Mathf.Clamp01(1f - s.AttDamage);
             Meter(ref y, x, w, "Zustand", attHealth, attHealth.ToString("P0"), RateColor(attHealth));
             Meter(ref y, x, w, "Gleichgewicht", s.AttBalance, s.AttBalance.ToString("P0"), CWarn);

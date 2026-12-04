@@ -12,27 +12,27 @@ Stil: Untrained (keine Kampfsport-Techniken). 200 Episoden je Szenario × Gröss
 
 | Verhalten | Episoden | Flucht gelungen | Schwer verletzt | Ø Schaden |
 |---|---:|---:|---:|---:|
-| Nichtstun | 6000 | 0.0 % | 100.0 % | 1.06 |
-| Nur Flucht (keine Gewalt) | 6000 | 0.0 % | 100.0 % | 1.06 |
-| Gegenwehr ohne Training, dann Flucht | 6000 | 34.9 % | 76.7 % | 0.80 |
+| Nichtstun | 6000 | 0.0 % | 99.9 % | 1.06 |
+| Nur Flucht (keine Gewalt) | 6000 | 0.0 % | 97.6 % | 1.03 |
+| Gegenwehr ohne Training, dann Flucht | 6000 | 20.1 % | 82.0 % | 0.86 |
 
-- ✅ **Gegenwehr verhindert die Tat öfter als Nichtstun (deutlich, z > 1.96)**: 34.9 % gegen 0.0 %, z = 50.3
-- ✅ **Gegenwehr erhöht schwere Verletzungen nicht deutlich (z < 1.645)**: 76.7 % gegen 100.0 %, z = -39.8
-- ✅ **Gegenwehr ohne Waffe senkt schwere Verletzungen deutlich (z < −1.96)**: 76.7 % gegen 100.0 %, z = -39.8
-- ❌ **Weglaufen senkt schwere Verletzungen deutlich (z < −1.96)**: 100.0 % gegen 100.0 %, z = -1.0. Grund: Alle Szenarien starten festgehalten, am Boden oder in einer Ecke; ohne Gewalt kommt man dort nicht weg
+- ✅ **Gegenwehr verhindert die Tat öfter als Nichtstun (deutlich, z > 1.96)**: 20.1 % gegen 0.0 %, z = 36.6
+- ✅ **Gegenwehr erhöht schwere Verletzungen nicht deutlich (z < 1.645)**: 82.0 % gegen 99.9 %, z = -34.2
+- ✅ **Gegenwehr ohne Waffe senkt schwere Verletzungen deutlich (z < −1.96)**: 82.0 % gegen 99.9 %, z = -34.2
+- ✅ **Weglaufen senkt schwere Verletzungen deutlich (z < −1.96)**: 97.6 % gegen 99.9 %, z = -11.6
 
 ## Kalibriertes Modell (echte Daten)
 
 | Verhalten | Episoden | Flucht gelungen | Schwer verletzt | Ø Schaden |
 |---|---:|---:|---:|---:|
 | Nichtstun | 6000 | 0.0 % | 100.0 % | 1.06 |
-| Nur Flucht (keine Gewalt) | 6000 | 0.0 % | 100.0 % | 1.06 |
-| Gegenwehr ohne Training, dann Flucht | 6000 | 24.3 % | 82.5 % | 0.87 |
+| Nur Flucht (keine Gewalt) | 6000 | 0.0 % | 97.6 % | 1.04 |
+| Gegenwehr ohne Training, dann Flucht | 6000 | 13.5 % | 85.9 % | 0.91 |
 
-- ✅ **Gegenwehr verhindert die Tat öfter als Nichtstun (deutlich, z > 1.96)**: 24.3 % gegen 0.0 %, z = 40.7
-- ✅ **Gegenwehr erhöht schwere Verletzungen nicht deutlich (z < 1.645)**: 82.5 % gegen 100.0 %, z = -33.8
-- ✅ **Gegenwehr ohne Waffe senkt schwere Verletzungen deutlich (z < −1.96)**: 82.5 % gegen 100.0 %, z = -33.8
-- ❌ **Weglaufen senkt schwere Verletzungen deutlich (z < −1.96)**: 100.0 % gegen 100.0 %, z = 0.6. Grund: Alle Szenarien starten festgehalten, am Boden oder in einer Ecke; ohne Gewalt kommt man dort nicht weg
+- ✅ **Gegenwehr verhindert die Tat öfter als Nichtstun (deutlich, z > 1.96)**: 13.5 % gegen 0.0 %, z = 29.4
+- ✅ **Gegenwehr erhöht schwere Verletzungen nicht deutlich (z < 1.645)**: 85.9 % gegen 100.0 %, z = -30.0
+- ✅ **Gegenwehr ohne Waffe senkt schwere Verletzungen deutlich (z < −1.96)**: 85.9 % gegen 100.0 %, z = -30.0
+- ✅ **Weglaufen senkt schwere Verletzungen deutlich (z < −1.96)**: 97.6 % gegen 100.0 %, z = -11.7
 
 ## Was heisst ❌?
 

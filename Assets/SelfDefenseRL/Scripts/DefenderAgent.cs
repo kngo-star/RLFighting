@@ -136,6 +136,13 @@ namespace SelfDefenseRL
             Sim.S.ExtendedTechniques = p.GetWithDefault("extended_techniques", 1f) > 0.5f;
             // Stärken und Verteidigung pro Stil (Standard). 0 = jede Technik wirkt bei jedem Stil gleich (wie vorher).
             Sim.S.StyleSkills = p.GetWithDefault("style_skills", 1f) > 0.5f;
+            // Realismus (docs/MODELL.md 3c): alle 0 und experience 2 = Rechnung wie vorher.
+            Sim.S.ForceData = p.GetWithDefault("force_data", 1f) > 0.5f;
+            Sim.S.Stress = p.GetWithDefault("stress", 1f) > 0.5f;
+            Sim.S.Experience = (Experience)Mathf.Clamp(Mathf.RoundToInt(p.GetWithDefault("experience", 2f)), 0, 2);
+            Sim.S.AttackerTypes = p.GetWithDefault("attacker_types", 1f) > 0.5f;
+            Sim.S.Injuries = p.GetWithDefault("injuries", 1f) > 0.5f;
+            Sim.S.EnvironmentVariation = p.GetWithDefault("environment_variation", 1f) > 0.5f;
 
             if (evaluationSweep)
             {

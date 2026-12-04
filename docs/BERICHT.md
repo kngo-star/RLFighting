@@ -45,6 +45,9 @@ tausendfach durchspielen, unter gleichen Bedingungen und ohne dass jemand verlet
 - **Kraftunterschiede aus Studien:** Kraft, Körpergrösse und Gewicht stützen sich auf Studien, die Trefferquoten auf über 8 700 UFC-Kämpfe (`docs/KALIBRIERUNG.md`).
 - **Echte Bewegungen aus Motion Capture:** CMU-Datenbank und Kyokushin-Karate.
 - **Realistische 3D-Menschen in der Demo:** erstellt mit MakeHuman.
+- **Schaden aus Kraftmessungen:** Wie stark ein Tritt im Vergleich zu einem Fauststoss wirkt, stammt aus Laborstudien (z. B. Seitwärtstritt 1.7-mal so viel Kraft wie die Gerade, Handballen 1.3-mal). Trainierte schlagen messbar härter als Anfänger.
+- **Stress und Erfahrung:** Unter Angst gelingen komplexe Techniken schlechter (Studien mit Polizistinnen und Polizisten). Die kleinere Person kann einen Kurs besucht haben, fortgeschritten oder Expertin sein.
+- **Realistischere Gegner und Umgebung:** betrunkene, untrainierte und kampferfahrene Angreifer, die sich an wiederholte Techniken anpassen; Verletzungen an Armen und Beinen; enge Gänge und Griffe in die Kleidung.
 
 **Das Problem: Die Techniken müssen für die Simulation realistisch sein.** Die Simulation ist nur so gut wie ihre Annahmen.
 Wie stark ein Haken trifft, wie oft ein Schulterwurf gelingt oder wann ein Angreifer loslässt, kann man nicht einfach messen.
@@ -52,7 +55,8 @@ Für einen Teil davon gibt es Daten (Trefferquoten aus der UFC, Schlagkraft aus 
 Annahmen getroffen. Wir gehen damit offen um:
 - Alle Annahmen sind dokumentiert (`docs/MODELL.md`) und lassen sich ein- und ausschalten.
 - Eine **Sensitivitätsanalyse** prüft, ob die Ergebnisse stabil bleiben, wenn die Annahmen um ±20 % bzw. ±50 % falsch sind (`docs/TECHNIKEN.md`). Bei den meisten Stilen bleibt die beste Technik dieselbe.
-- Wir vergleichen das Modell mit echten Fällen: Gegenwehr gegen Nichtstun (`docs/VALIDIERUNG.md`).
+- Wir vergleichen das Modell mit echten Fällen: Gegenwehr gegen Nichtstun (`docs/VALIDIERUNG.md`). Mit den Realismus-Erweiterungen zeigen alle vier Prüfungen in dieselbe Richtung wie eine grosse US-Opferbefragung.
+- Was sich nicht messen lässt, prüfen erfahrene Trainerinnen und Trainer in einem **Expertencheck** (`docs/EXPERTENCHECK.md`).
 
 Die Ergebnisse zeigen deshalb, was *im Modell* am besten wirkt. Ob das in der Wirklichkeit genauso ist, müsste ein Pilotkurs bestätigen (siehe Grenzen).
 
@@ -219,12 +223,15 @@ Die wichtigste Grenze: Alle Ergebnisse gelten für unser Simulationsmodell, nich
 
 - **Modellannahmen bestimmen das Ergebnis:** Wie stark eine Technik wirkt, haben wir festgelegt oder aus Daten abgeleitet. Ein Beispiel ist der Schlag ins Gesicht (siehe Ergebnisse): Er wirkt im Modell unabhängig von der Grösse und ist deshalb sehr stark.
 - **Der Agent nutzt Schwächen des Modells aus:** Ein RL-Agent findet jede Lücke in den Spielregeln. Ein erster Lauf lernte, den Angreifer endlos zu schlagen statt zu fliehen, bis wir den Diskont auf Simulationszeit umgestellt haben.
-- **Was fehlt:** Angst, Schmerz, Adrenalin, Kleidung, Untergrund, Waffen, mehrere Angreifer. Und: Ein Mensch führt eine Technik nach einem Kurstag nicht so sauber aus wie der Agent.
+- **Was jetzt drin ist, aber geschätzt bleibt:** Stress, Erfahrung, Verletzungen, Angreifer-Typen, enge Gänge und Kleidungsgriffe (docs/MODELL.md 3c). Die Richtung stützen Studien, die genauen Grössen sind Annahmen und werden in der Sensitivitätsanalyse variiert. Ein wichtiger Befund: **Die Erfahrung wirkt stärker als der Stil.** Nach einem Kurs liegen fast alle Stile kaum über «untrainiert», nur einfache Techniken gegen empfindliche Ziele helfen deutlich.
+- **Was fehlt:** Untergrund, Waffen, mehrere Angreifer, Zuschauer und Hilfe von aussen.
 - **Zufallsschwankungen:** Ergebnisse schwanken zwischen Trainingsläufen um einige Prozentpunkte. Wir mitteln deshalb über mehrere Seeds.
 - **Vorfallzahlen sind Annahmen:** Die Anteile der Notlagen pro Berufsgruppe haben wir geschätzt. Beim echten Kunden kommen sie aus seiner Vorfallstatistik.
 
 **Ausblick:**
 
+- **Expertencheck durchführen** (`docs/EXPERTENCHECK.md`): Fragebogen und Ablauf für Trainerinnen und Trainer aus 13 Stilen sind fertig. Die Antworten fliessen direkt in die Annahmen (Komplexität, Stärken, Kraftabhängigkeit) und die Rangliste wird neu gerechnet.
+- **Echte Physik als nächster Schritt, bewusst nicht jetzt.** Statt Treffer als Zahl zu würfeln, könnten Körper mit Masse, Gelenken und Muskeln simuliert werden (z. B. Unity Physics mit Ragdolls oder ein Muskel-Skelett-Modell wie OpenSim). Wir haben das geprüft und verschoben: (1) Ein physikalischer Kampf braucht für jede Technik einen eigenen Bewegungs-Controller, der selbst erst gelernt werden muss. Das ist ein Forschungsprojekt für sich (Beispiele aus der Forschung brauchen Tage auf vielen Grafikkarten). (2) Training würde von Minuten auf Tage wachsen, weil jede Episode Tausende Physikschritte braucht statt einer einfachen Rechnung. (3) Realistischer wird es nur, wenn auch die Physik-Parameter stimmen (Gewebe, Gelenkwiderstand, Griffkraft); dafür gibt es noch weniger Daten als für unsere Kennzahlen. (4) Für die Frage «welche Techniken soll ein Kurs lehren» reicht die abstrakte Ebene, solange ihre Annahmen geprüft sind. Sinnvoll wäre echte Physik für einzelne Fragen, etwa ob ein bestimmter Hebel bei 1.8-fachem Gewicht noch mechanisch funktioniert.
 - Pilotkurs mit einem Kunden und Vorher-nachher-Messung (Sicherheitsgefühl, Vorfälle mit Verletzung, Ausfalltage).
 - Lernaufwand pro Technik berücksichtigen: Ein Kniestoss ist schneller gelernt als ein Hüftwurf.
 - PPO-Agent für die Kursauswahl nutzen, sobald das Training durchgelaufen ist, und mit dem Q-Learning-Ergebnis vergleichen.

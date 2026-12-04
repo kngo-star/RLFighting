@@ -44,12 +44,56 @@ namespace SelfDefenseRL
         {
         }
 
+        // ------------------------------------------------------------------ Enger Gang (nur Optik)
+        GameObject[] corridorWalls;
+
+        /// <summary>Zeigt zwei zusätzliche Wände, wenn die Episode in einem engen Gang spielt (Simulation: HalfX).</summary>
+        void UpdateCorridorWalls(CombatSimulation s)
+        {
+            var parent = defender.transform.parent;
+            if (corridorWalls == null)
+            {
+                Material mat = null;
+                if (parent != null)
+                    foreach (Transform child in parent)
+                        if (child.name == "Wall")
+                        {
+                            var rend = child.GetComponent<Renderer>();
+                            if (rend != null) { mat = rend.sharedMaterial; break; }
+                        }
+                corridorWalls = new GameObject[2];
+                for (int i = 0; i < 2; i++)
+                {
+                    var w = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                    w.name = "CorridorWall";
+                    var col = w.GetComponent<Collider>();
+                    if (col != null) Destroy(col);
+                    if (mat != null) w.GetComponent<Renderer>().sharedMaterial = mat;
+                    w.transform.SetParent(parent, false);
+                    w.SetActive(false);
+                    corridorWalls[i] = w;
+                }
+            }
+            float len = 2f * s.HalfZ + 0.4f;
+            for (int i = 0; i < 2; i++)
+            {
+                var w = corridorWalls[i];
+                if (w == null) continue;
+                if (w.activeSelf != s.Corridor) w.SetActive(s.Corridor);
+                if (!s.Corridor) continue;
+                float side = i == 0 ? -1f : 1f;
+                w.transform.localPosition = new Vector3(side * (s.HalfX + 0.1f), 0.5f, 0f);
+                w.transform.localScale = new Vector3(0.2f, 1f, len);
+            }
+        }
+
         void LateUpdate()
         {
             if (agent == null || agent.Sim == null || defender == null || attacker == null) return;
             var s = agent.Sim;
             float k = 1f - Mathf.Exp(-smoothing * Time.deltaTime);
 
+            UpdateCorridorWalls(s);
             var dPos = new Vector3(s.DX, 0f, s.DZ);
             var aPos = new Vector3(s.AX, 0f, s.AZ);
 

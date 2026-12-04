@@ -18,7 +18,7 @@ Grössenverhältnisse 1.0–1.8x. Details: `README.md`, Modellannahmen: `docs/MO
 |---|---|
 | `CombatSimulation.cs` | Kampfmodell in reinem C# (ohne Unity-Abhängigkeit). Einzige Quelle für Treffer, Griffe, Schaden, Flucht. |
 | `DefenderAgent.cs` | ML-Agents-Agent: 47 Observations, Aktionen (5 Bewegungen × Techniken), Action Masking, Reward |
-| `TechniqueLibrary.cs` | Techniken und Stil-Tabelle (welcher Stil welche Techniken hat) |
+| `TechniqueLibrary.cs` | Techniken und Stil-Tabelle (welcher Stil welche Techniken hat), `StyleSkills` (3b), `Realism` (3c: Kraftdaten, Stress, Erfahrung, Angreifer-Typen, Verletzungen, Umgebung) |
 | `HumanoidFigure.cs` | Figur aus Grundkörpern; Posen, Technik-Clips, Gelenk-Federn, Treffer-Physik, Verletzungsfarben |
 | `TechniqueAnimations.cs` | Schlüsselbilder pro Technik und Stil, Kampfstellungen, Reichweiten, deutsche Namen |
 | `ArenaView.cs` | Verbindet Simulation und Darstellung (Positionen, Clips, Treffer nur bei echtem Kontakt) |
@@ -35,6 +35,8 @@ Grössenverhältnisse 1.0–1.8x. Details: `README.md`, Modellannahmen: `docs/MO
   `StatsHUD`, `TechniqueAnimations` ist nur Optik.
 - Das alte Modell (`calibrated: 0`, Standard) muss Zahl für Zahl gleich rechnen wie vorher (ältere `.onnx` bleiben gültig).
   Neue Daten-Logik nur hinter `S.Calibrated`; mit SimCheck alt gegen neu vergleichen (Ausgabe muss identisch sein).
+  Realismus-Erweiterungen nur hinter eigenen Settings-Schaltern (`Settings.Defaults`); SimCheck `classic` und `norealism` müssen
+  den jeweiligen Stand vorher exakt reproduzieren. Zufallszahlen nur ziehen, wenn der Schalter an ist.
 - Nach jeder Änderung an `CombatSimulation.cs` oder `TechniqueLibrary.cs` mit `tools/SimCheck.cs` prüfen
   (siehe README) und die Erfolgsraten vor/nach vergleichen. Änderungen dort machen alte Modelle (`.onnx`) ungültig.
 - Observation-Grösse (`DefenderAgent.ObservationSize`) oder Anzahl Techniken ändern → Szenen neu bauen
