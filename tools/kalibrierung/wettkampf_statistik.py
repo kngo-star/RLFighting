@@ -16,6 +16,8 @@ Vorbereitung:
         fps, zeitlupe   Bilder pro Sekunde des Videos, Zeitlupen-Faktor (1 = Echtzeit)
         gewichtsklasse, bemerkung  frei
 
+Die Datei darf mit Excel bearbeitet werden (Komma oder Semikolon, UTF-8 oder Windows-Zeichensatz).
+
 Aufruf:  python tools/kalibrierung/wettkampf_statistik.py [CSV-Datei]
 Ausgabe: Tabelle in der Konsole und tools/kalibrierung/daten/wettkampf_statistik.md (nur lokal)
 
@@ -24,6 +26,7 @@ gleich schwer (Gewichtsklassen) und gefährliche Techniken verboten; im Modell i
 so schwer. Die Zahlen sind Anhaltspunkte, um Annahmen zu begründen, keine direkte Übernahme.
 """
 import csv
+import io
 import math
 import os
 import sys
@@ -60,40 +63,54 @@ def num(x):
     return float(x) if x else None
 
 
+def open_table(path):
+    """Text der CSV-Datei und Trennzeichen. Excel (Schweiz) speichert mit Semikolon und oft nicht als UTF-8."""
+    raw = open(path, "rb").read()
+    for enc in ("utf-8-sig", "cp1252"):
+        try:
+            text = raw.decode(enc)
+            break
+        except UnicodeDecodeError:
+            continue
+    header = text.splitlines()[0] if text else ""
+    sep = ";" if header.count(";") > header.count(",") else ","
+    return text, sep
+
+
 def read(path):
     techs, styles = vc.technique_table(), set(vc.style_names())
     rows, problems, skipped = [], [], 0
-    with open(path, encoding="utf-8-sig", newline="") as fh:
-        for i, r in enumerate(csv.DictReader(fh), start=2):
-            r = {k.strip().lower(): (v or "").strip() for k, v in r.items() if k}
-            if r.get("quelle", "").upper().startswith("BEISPIEL") or not any(r.values()):
-                skipped += 1
-                continue
-            res = r.get("ergebnis", "").lower()
-            if res not in YES and res not in NO:
-                problems.append(f"Zeile {i}: ergebnis '{r.get('ergebnis')}' (erwartet ja/nein)")
-                continue
-            if r.get("technik") not in techs:
-                problems.append(f"Zeile {i}: Technik '{r.get('technik')}' unbekannt (siehe docs/TECHNIKEN.md)")
-                continue
-            if r.get("stil") not in styles:
-                problems.append(f"Zeile {i}: Stil '{r.get('stil')}' unbekannt ({', '.join(sorted(styles))})")
-                continue
-            dur = None
-            try:
-                b, t, fps = num(r.get("bild_beginn")), num(r.get("bild_treffer")), num(r.get("fps"))
-                zl = num(r.get("zeitlupe")) or 1.0
-                if b is not None and t is not None:
-                    if not fps:
-                        problems.append(f"Zeile {i}: Bildnummern ohne fps, Dauer nicht berechnet")
-                    elif t <= b:
-                        problems.append(f"Zeile {i}: bild_treffer muss nach bild_beginn liegen")
-                    else:
-                        dur = (t - b) / (fps * zl)
-            except ValueError:
-                problems.append(f"Zeile {i}: Zahl nicht lesbar (bild_beginn, bild_treffer, fps, zeitlupe)")
-            rows.append({"stil": r["stil"], "technik": r["technik"], "ok": res in YES, "dauer": dur,
-                         "quelle": r.get("quelle", "")})
+    text, sep = open_table(path)
+    for i, r in enumerate(csv.DictReader(io.StringIO(text, newline=""), delimiter=sep), start=2):
+        r = {k.strip().lower(): (v or "").strip() for k, v in r.items() if k}
+        if r.get("quelle", "").upper().startswith("BEISPIEL") or not any(r.values()):
+            skipped += 1
+            continue
+        res = r.get("ergebnis", "").lower()
+        if res not in YES and res not in NO:
+            problems.append(f"Zeile {i}: ergebnis '{r.get('ergebnis')}' (erwartet ja/nein)")
+            continue
+        if r.get("technik") not in techs:
+            problems.append(f"Zeile {i}: Technik '{r.get('technik')}' unbekannt (siehe docs/TECHNIKEN.md)")
+            continue
+        if r.get("stil") not in styles:
+            problems.append(f"Zeile {i}: Stil '{r.get('stil')}' unbekannt ({', '.join(sorted(styles))})")
+            continue
+        dur = None
+        try:
+            b, t, fps = num(r.get("bild_beginn")), num(r.get("bild_treffer")), num(r.get("fps"))
+            zl = num(r.get("zeitlupe")) or 1.0
+            if b is not None and t is not None:
+                if not fps:
+                    problems.append(f"Zeile {i}: Bildnummern ohne fps, Dauer nicht berechnet")
+                elif t <= b:
+                    problems.append(f"Zeile {i}: bild_treffer muss nach bild_beginn liegen")
+                else:
+                    dur = (t - b) / (fps * zl)
+        except ValueError:
+            problems.append(f"Zeile {i}: Zahl nicht lesbar (bild_beginn, bild_treffer, fps, zeitlupe)")
+        rows.append({"stil": r["stil"], "technik": r["technik"], "ok": res in YES, "dauer": dur,
+                     "quelle": r.get("quelle", "")})
     return rows, problems, skipped, techs
 
 
