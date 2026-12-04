@@ -203,6 +203,76 @@ Benutzt werden sie für Fauststoss (alle Stile), Frontaltritt (Karate, Taekwondo
 High Kick und Drehtritt. Die Zeiten fliessen **nicht** in die Simulation ein (`CalibrationData.Mocap.cs` bleibt aus CMU),
 weil es nur ein Sportler ist. Der Gyaku-Zuki (0.58 s) passt zum CMU-Karate-Fauststoss (0.50 s, 6 Aufnahmen).
 
+### Zusatz: Bewegungen aus Wettkampfvideos (nur lokal, Dezember 2026)
+
+Für Techniken ohne freie Aufnahme (Würfe, Clinch, Befreiungen) können Bewegungen aus Wettkampfvideos geschätzt werden.
+**Alles daraus bleibt lokal:** Videos, Zwischendateien und `Resources/Mocap/clips_wettkampf.json` stehen in `.gitignore`,
+weil das Repo öffentlich ist. Die Simulation ändert sich dadurch nicht, nur die Darstellung der Figuren.
+
+**Ablauf**
+
+1. Ausschnitt schneiden: 1–3 s, eine Technik, möglichst seitliche Kamera, ohne Schnitt.
+   `ffmpeg -ss 00:03:12 -t 3 -i kampf.mp4 -an clip.mp4`. Schnelle Tritte: Zeitlupen-Wiederholung für die Form nehmen
+   (`--zeitlupe 4`), die Dauer aber aus der Echtzeit.
+2. 3D-Bewegung schätzen mit **GVHMR** (Google-Colab-Demo, keine eigene Grafikkarte nötig; Körpermodell SMPL-X nach
+   Registrierung herunterladen, darf nicht weitergegeben werden) oder **WHAM** (mehrere Personen, eine Spur pro Person).
+   GVHMR-Ergebnis in Colab umwandeln, dann braucht es lokal kein torch:
+   ```python
+   import torch, numpy as np
+   p = torch.load("hmr4d_results.pt")["smpl_params_global"]
+   np.savez("clip.npz", **{k: v.cpu().numpy() for k, v in p.items()})
+   ```
+3. Umwandeln mit `tools/kalibrierung/video_clips.py` (nur numpy nötig):
+   ```bash
+   # Schlag oder Tritt: Beginn, Treffer und Ende werden gefunden
+   python tools/kalibrierung/video_clips.py clip.npz --name Video_RoundKickHead_Taekwondo --art tritt --seite rechts \
+       --fps 50 --quelle "WT Grand Prix 2025, Final -57 kg, Runde 2, 01:12"
+   # Wurf: Bildnummern von Hand (Beginn, Moment des Wurfs, Ende), Richtung zum Gegner aus dessen Spur (WHAM)
+   python tools/kalibrierung/video_clips.py wham_output.pkl --name Video_SeoiNage_Judo --art wurf --fps 25 \
+       --beginn 12 --treffer 31 --ende 52 --person 1 --gegner 2 --quelle "Clubturnier 2026 (eigene Aufnahme)"
+   python tools/kalibrierung/video_clips.py --liste            # vorhandene Clips
+   python tools/kalibrierung/video_clips.py --loeschen NAME    # Clip entfernen
+   ```
+   Weitere Optionen: `--spiegeln` (Rechtsausleger bzw. anderes Bein → Figur ist „orthodox“, links = Führhand),
+   `--glaetten N` (gegen Zittern, Standard 3 Bilder), `--gelenke coco17|h36m17` für reine Gelenk-Dateien,
+   `--koerpermodell SMPLX_NEUTRAL.npz` für genaue Proportionen (sonst eingebautes Standard-Skelett, auf 1–2 cm genau).
+   Das Skript warnt bei springenden Knochen oder schwankenden Knochenlängen (Verdeckung, vertauschte Personen).
+4. In Unity: Der Clip heisst `Video_<Technik>` (für alle Stile) oder `Video_<Technik>_<Stil>` (nur dieser Stil, hat Vorrang).
+   `MocapLibrary` lädt die Datei zusätzlich zu `clips.json` und spielt den Clip anstelle der Schlüsselbilder bzw. der
+   CMU-/Karate-Aufnahme. Abschalten: `MocapLibrary.UseCompetitionClips = false`. Vorschau: Taste M (die Wettkampf-Clips
+   kommen am Ende der Liste).
+
+**Was geht und was nicht**
+
+| Technikart | Qualität | Grund |
+|---|---|---|
+| Schläge, Tritte | gut | eine Person, gut sichtbar; schnelle Tritte verwischen bei 25–30 Bildern/s |
+| Würfe, Clinch | mittel | die Körper verdecken sich; aktuelle Schätzer haben bei engem Kontakt deutliche Grenzen (Harmony4D, 2024) |
+| Bodenkampf | nicht verwendet | liegend und verschlungen; Mocap wird am Boden ohnehin nicht abgespielt (`ArenaView.DefenderMocap`) |
+
+Der Gegner reagiert in der Darstellung nicht auf den Wurf (die grössere Person bleibt bei ihren Schlüsselbildern).
+
+**Strichliste: wie oft gelingt eine Technik?**
+
+Für das Modell zählen Zahlen mehr als Animationen. Vorlage `tools/kalibrierung/vorlagen/wettkampf_strichliste.csv`
+nach `tools/kalibrierung/daten/` kopieren, pro Versuch eine Zeile (Stil, Technik, gelungen ja/nein, optional Bildnummern
+für die Dauer), dann `python tools/kalibrierung/wettkampf_statistik.py`. Ergebnis: Quote mit 95-%-Bereich und Dauer
+bis Treffer pro Stil und Technik neben den Modellwerten (`Accuracy`, `Duration`), in
+`tools/kalibrierung/daten/wettkampf_statistik.md`. Die Zahlen fliessen **nicht** automatisch ins Modell: Im Wettkampf sind
+beide gleich schwer und gefährliche Techniken verboten, im Modell ist die grössere Person 1.0–1.8-mal so schwer. Sie
+dienen dazu, Annahmen zu begründen oder zu hinterfragen (ab 10 Versuchen, wie bei Motion Capture).
+
+**Rechtliches (Einordnung, keine Rechtsberatung)**
+
+- Art. 24d URG erlaubt zur wissenschaftlichen Forschung Vervielfältigungen, die durch ein technisches Verfahren bedingt
+  sind, wenn ein rechtmässiger Zugang besteht. Das Herausrechnen der Bewegung ist ein solches Verfahren. Ob ein
+  Studienprojekt als Forschung zählt, ist nicht ganz eindeutig: kurz mit der Dozentin bzw. dem Dozenten absprechen.
+- YouTube erlaubt das Herunterladen nur über eigene Funktionen oder mit Erlaubnis. Besser: Videos mit
+  Creative-Commons-Lizenz (Suchfilter, Wikimedia Commons), Material vom Verband bzw. Club, eigene Aufnahmen mit
+  Einverständnis.
+- Im Video sind die Athletinnen und Athleten erkennbar, in den Skelettdaten nicht. Keine Videobilder im Bericht ohne
+  Erlaubnis, Quelle immer angeben (`--quelle`).
+
 ---
 
 ## 4. Prüfung gegen echte Fälle
@@ -294,6 +364,8 @@ python tools/kalibrierung/ufc_kalibrierung.py   # lädt die UFC-CSV nach tools/k
 python tools/kalibrierung/mocap_timing.py       # lädt die BVH-Aufnahmen, schreibt CalibrationData.Mocap.cs
 python tools/kalibrierung/mocap_clips.py        # CMU-Clips für die Figuren → Resources/Mocap/clips.json
 python tools/kalibrierung/karate_clips.py       # Kyokushin-Clips dazu (B0367.zip vorher nach daten/karate/ entpacken, pip install c3d)
+python tools/kalibrierung/video_clips.py ...    # nur lokal: Wettkampfvideo-Clips → Resources/Mocap/clips_wettkampf.json (siehe 3)
+python tools/kalibrierung/wettkampf_statistik.py  # nur lokal: Strichliste auswerten → daten/wettkampf_statistik.md
 
 # Prüfen ohne Unity
 mcs -out:simcheck.exe tools/SimCheck.cs Assets/SelfDefenseRL/Scripts/{Enums,TechniqueLibrary,CombatSimulation,Calibration,CalibrationData.Ufc,CalibrationData.Mocap,SimValidation}.cs
@@ -324,6 +396,12 @@ Die UFC-Daten werden täglich aktualisiert; ein neuer Lauf kann die Zahlen leich
 - Szczęsna A, Błaszczyszyn M, Pawlyta M (2021). Optical motion capture dataset of selected techniques in beginner and advanced
   Kyokushin karate athletes. *Scientific Data* 8:13. https://doi.org/10.1038/s41597-021-00801-5 · Daten (CC0):
   https://doi.org/10.6084/m9.figshare.12925757
+- Shen Z, Pi H, Xia Y et al. (2024). World-Grounded Human Motion Recovery via Gravity-View Coordinates (GVHMR).
+  SIGGRAPH Asia 2024. https://github.com/zju3dv/GVHMR
+- Shin S, Kim J, Halilaj E, Black MJ (2024). WHAM: Reconstructing World-grounded Humans with Accurate 3D Motion. CVPR 2024.
+  https://wham.is.tue.mpg.de/
+- Khirodkar R, Song J-T, Cao J, Luo Z, Kitani K (2024). Harmony4D: A Video Dataset for In-The-Wild Close Human Interactions.
+  NeurIPS 2024 Datasets and Benchmarks. https://jyuntins.github.io/harmony4d/
 - Hackett SR, Storey JD (2016). Mixed Membership Martial Arts: Data-Driven Analysis of Winning Martial Arts Styles.
   MIT Sloan Sports Analytics Conference, Paper 1575. Nur Abgleich der Annahmen, keine Kalibrierung (docs/MODELL.md, 3b).
 - Kleck G, Tark J (2004). The Impact of Victim Self-Protection on Rape Completion and Injury. NIJ, NCJ 211201.
