@@ -96,8 +96,10 @@ def takedown_chance():
 
 
 def duration(t):
-    if t.name in ("JabCross", "PalmStrike", "ReversePunch", "FaceStrike", "EyePoke"):
+    if t.name in ("JabCross", "PalmStrike", "ReversePunch", "FaceStrike", "EyePoke",
+                  # erweiterter Katalog: gleiche Bewegungsklasse (Hand zum Ziel), wie Calibration.cs
+                  "Hook", "Uppercut", "BodyHook", "KnifeHand", "ThroatStrike", "SlipCounter"):
         return PUNCH_TO_IMPACT
     if t.name in ("FrontKick", "KickKnee", "GroinKick"):
         return FRONT_KICK_TO_IMPACT
-    return t.duration  # Rundkick/Seitwärtstritt: zu wenige Messungen -> Modellannahme
+    return t.duration  # Halbkreis-/Seitwärtstritt (auch zum Kopf): zu wenige Messungen -> Modellannahme
