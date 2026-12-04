@@ -9,7 +9,7 @@ Stand: 27. November 2026, Ergebnisse in Python am 4. Dezember 2026 mit dem Model
 
 Wir zeigen, wie ein Arbeitgeber mit Reinforcement Learning einen kurzen, gezielten Selbstschutz-Kurs für sein Personal planen kann. Ein RL-Agent lernt in einer Simulation, sich als körperlich unterlegene Person aus sechs typischen Notlagen zu befreien und zu fliehen. Unser *Kursplaner* nutzt den Agenten, um für eine Berufsgruppe die Techniken zu finden, die am meisten bringen.
 
-Im Modell heben zwei Techniken die Fluchtquote für Pflege, ÖV und Detailhandel von rund 20 % auf 97 bis 98 %. Sicherheitspersonal braucht einen anderen Kurs mit drei Techniken, weil dort mehr Kämpfe am Boden vorkommen. Wir lösen das Problem mit den Verfahren aus dem Unterricht: Q-Learning mit ε-greedy, Softmax und UCB sowie PPO in Unity. Die Ergebnisse gelten für ein Modell und müssten in einem Pilotkurs bestätigt werden.
+Im Modell vom Dezember 2026 (59 Techniken, Stress, kampferfahrene Angreifer) heben zwei Techniken, Ellbogenschlag und Brücke/Rolle, die Fluchtquote für alle vier Berufsgruppen von 13 bis 23 % auf rund 87 %. Eine bis zwei weitere Techniken bringen 90 bis 93 %. Im alten, weniger strengen Modell waren es mit zwei Techniken 97 bis 98 %. Diese Zahlen sind in Python gerechnet; die Bestätigung in Unity steht noch aus. Wir lösen das Problem mit den Verfahren aus dem Unterricht: Q-Learning mit ε-greedy, Softmax und UCB sowie PPO in Unity. Die Ergebnisse gelten für ein Modell und müssten in einem Pilotkurs bestätigt werden.
 
 ## Business Case
 
@@ -154,7 +154,7 @@ Value Iteration (Dynamic Programming) setzen wir nicht um. Sie braucht ein bekan
 
 ### Werkzeuge: Python für die Ergebnisse, Unity für die Demo
 
-Die Ergebnisse entstehen in Python mit **Gymnasium und Stable-Baselines3**, so wie in der Coding-Session aus Woche 10. Unity zeigt sie als Demo. Dafür haben wir die Simulation 1:1 von C# nach Python übersetzt, auch den erweiterten Katalog, die Stärken pro Stil und den Realismus vom Dezember. `python/abgleich_csharp.py` liest `TechniqueLibrary.cs` und bestätigt: alle 59 Techniken, Stil-Tabellen, Stärken und Realismus-Werte sind gleich. Mit derselben Zufallsstrategie liegen die Fluchtquoten bei Stilen ohne Schläge höchstens 0.6 Prozentpunkte auseinander; bei Stilen mit vielen Schlägen rechnet Python 3 bis 5 Punkte günstiger (offener Punkt, `docs/ERGEBNISSE_DEZEMBER.md`, Abschnitt 3).
+Die Ergebnisse entstehen in Python mit **Gymnasium und Stable-Baselines3**, so wie in der Coding-Session aus Woche 10. Unity zeigt sie als Demo. Dafür haben wir die Simulation 1:1 von C# nach Python übersetzt, auch den erweiterten Katalog, die Stärken pro Stil und den Realismus vom Dezember. `python/abgleich_csharp.py` liest `TechniqueLibrary.cs` und bestätigt: alle 59 Techniken, Stil-Tabellen, Stärken und Realismus-Werte sind gleich. Mit derselben Zufallsstrategie liegen die Fluchtquoten bei Stilen ohne Schläge höchstens 0.6 Prozentpunkte auseinander; bei Stilen mit vielen Schlägen rechnet Python 3 bis 5 Punkte günstiger, bei einzelnen Techniken (Haken, Ellbogen, Brücke/Rolle) deutlich mehr (offener Punkt, `docs/ERGEBNISSE_DEZEMBER.md`, Abschnitt 3).
 
 - `python/selfdefense/env.py`: die Gymnasium-Umgebung mit `reset()`, `step()`, `terminated` (Flucht oder Niederlage) und `truncated` (30 s abgelaufen). Sie hat Action Masking und denselben Reward wie in Unity.
 - `python/qlearning.py`: Q-Learning mit ε-greedy, Softmax oder UCB.
@@ -178,39 +178,43 @@ Im alten Modell lernte PPO am besten, weil das Netz die volle Lage sieht statt 6
 
 ## Ergebnisse
 
-Im Modell reichen zwei gezielt gewählte Techniken, damit der Agent in rund 97 % der Notlagen entkommt. Ohne Training sind es 12 bis 21 %. Das ist die Kernaussage für den Kunden: Ein kurzer Kurs kann im Modell fast so viel bringen wie ein ganzes Kampfsystem.
+Im Modell vom Dezember reichen zwei gezielt gewählte Techniken, damit der Agent in rund 87 % der Notlagen entkommt; mit einer bis zwei weiteren sind es 90 bis 93 %. Ohne Training sind es 13 bis 23 %. Das ist die Kernaussage für den Kunden: Ein kurzer Kurs kann im Modell fast so viel bringen wie ein ganzes Kampfsystem (die besten Stile erreichen 95 bis 98 %).
 
-**Kursplan pro Berufsgruppe** (`tools/Kursplaner.cs`, ohne Schlag ins Gesicht, siehe unten):
+**Kursplan pro Berufsgruppe** (Modell vom Dezember, `python kursplaner.py --ohne FaceStrike`, ohne Schlag ins Gesicht, siehe unten):
 
-*[Grafik: Zwei Techniken heben die Fluchtquote in der Pflege von 21 % auf 98 % (Grundtechniken 21 %, + Kniestoss 75 %, + Brücke/Rolle 98 %, + Tritt Leiste 98 %, + Low Kick 99 %, + Würgeabwehr 98 %). Siehe Online-Bericht.]*
+*[Grafik: Zwei Techniken heben die Fluchtquote in der Pflege von 22 % auf 90 % (Grundtechniken 22 %, + Ellbogen 87 %, + Brücke/Rolle 90 %, + Kehlkopfstoss 96 %; Zahlen der Auswahl). Die Grafik im Online-Bericht zeigt noch das alte Modell.]*
 
-Nach dem zweiten Schritt steigt die Fluchtquote kaum noch. Weitere Techniken liegen innerhalb der Zufallsschwankung von etwa 1 Prozentpunkt.
-
-| Berufsgruppe | Kurs in dieser Reihenfolge | nach 2 Techniken | Kurs mit 5 Techniken | alle 23 Techniken | untrainiert |
+| Berufsgruppe | Kurs in dieser Reihenfolge | nach 2 Techniken | ganzer Kurs | alle 54 Techniken | untrainiert |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Pflege | Kniestoss, Brücke/Rolle, Tritt Leiste | 98 % | 98 % | 93 % | 21 % |
-| ÖV | Kniestoss, Brücke/Rolle, Tritt Leiste | 97 % | 98 % | 92 % | 17 % |
-| Detailhandel | Kniestoss, Brücke/Rolle, Tritt Leiste | 98 % | 98 % | 93 % | 20 % |
-| Security | Tritt gegen Knie, Brücke/Rolle, Kniestoss | 85 % | 91 % | 88 % | 12 % |
+| Pflege | Ellbogen, Brücke/Rolle, Kehlkopfstoss | 88 % | 92 % | 88 % | 23 % |
+| ÖV | Ellbogen, Brücke/Rolle, Kehlkopfstoss | 87 % | 90 % | 88 % | 19 % |
+| Detailhandel | Ellbogen, Brücke/Rolle, Kehlkopfstoss | 87 % | 91 % | 88 % | 23 % |
+| Security | Ellbogen, Brücke/Rolle, Shiho-Nage | 87 % | 83 % | 86 % | 13 % |
 
-Drei Beobachtungen:
+Im alten Modell (C#-Kursplaner, November) hiess der Kurs Kniestoss, Brücke/Rolle, Tritt Leiste und brachte nach zwei Techniken 97 bis 98 %. Security brauchte damals einen eigenen Kurs (Tritt gegen Knie, Brücke/Rolle, Kniestoss; 91 % mit fünf Techniken).
 
-- **Security braucht einen anderen Kurs.** Dort kommen mehr Notlagen am Boden und von hinten vor. Der Kursplaner wählt deshalb zuerst den Tritt gegen das Knie, und erst die dritte Technik bringt über 95 %.
-- **Weniger ist mehr:** Mit 5 Techniken entkommt der Agent öfter als mit allen 23. Bei vielen Techniken muss er mehr ausprobieren und lernt in derselben Zeit weniger gut. Das passt zur Erfahrung von Trainern: Wenige Techniken, gut geübt, sind unter Stress zuverlässiger.
-- **Pflege, ÖV und Detailhandel bekommen denselben Kurs,** weil ihre Notlagen ähnlich verteilt sind. Mit echten Vorfallzahlen der Kunden könnte sich das ändern.
+Fünf Beobachtungen:
 
-**Passende Kampfstile:** Für alle vier Berufsgruppen liegen Wing Tsun, Krav Maga und Ju-Jutsu vorne (98 bis 100 %). Diese Stile haben Techniken für alle Notlagen, auch am Boden. Die ausführliche Rangliste aller 15 Stile mit 3 Seeds steht in `analysis/results/zusammenfassung.md`. Dort folgen MMA (91 %), Muay Thai (84 %) und Karate (77 %). Ohne Training kommt der Agent auf 30 %.
+- **Alle Berufsgruppen bekommen jetzt fast denselben Kurs.** Ellbogen und Brücke/Rolle sind überall die ersten zwei. Brücke/Rolle deckt den Boden ab: Mit dem Ellbogen allein entkommt der Agent aus dem Mount nie.
+- **Das neue Modell ist strenger.** Zwei Techniken bringen 87 bis 88 % statt 97 bis 98 %, weil Stress, kampferfahrene Angreifer, Verletzungen und die Anpassung des Angreifers an wiederholte Techniken mitspielen.
+- **Die Auswahl überschätzt sich selbst.** Wer aus rund 50 Kandidaten den besten nimmt, erwischt auch Zufallstreffer. Darum prüfen wir jeden Kurs am Schluss mit neuen Zufallszahlen nach (Tabelle). Bei Security gewann Shiho-Nage die Auswahl knapp, macht den Kurs in der Nachprüfung aber schlechter (83 % statt 87 %); mit dem Kehlkopfstoss wären es 90 %. Sicher ist: Ellbogen und Brücke/Rolle zuerst. Welche dritte oder vierte Technik am meisten bringt, ist innerhalb von etwa 5 Prozentpunkten offen.
+- **Weniger ist mehr, aber nur knapp:** Bei gleichem Trainingsaufwand entkommt der Agent mit dem Kurs öfter (90 bis 92 %) als mit allen 54 erlaubten Techniken (86 bis 88 %). Mit mehr Training holt der volle Katalog auf. Der Vorteil des kurzen Kurses ist also vor allem, dass er schneller gelernt ist. Das passt zu einem einzigen Kurstag.
+- **Vorbehalt zum Ellbogen:** Python bewertet Ellbogen und Brücke/Rolle im Abgleich mit Unity um 5 bis 13 Prozentpunkte höher (siehe Grenzen). Der Kniestoss, der im alten Kurs vorne lag, folgt in Python auf Platz 2. Ob die Reihenfolge in Unity gleich ist, zeigt erst der C#-Kursplaner mit dem Modell vom Dezember.
 
-**Sensitivität, ein wichtiger Befund über unser Modell:** Mit dem Schlag ins Gesicht (FaceStrike) erlaubt wählt der Kursplaner diese Technik für jede Berufsgruppe zuerst, und sie allein bringt 99 %. Der Grund: Im Modell hängt ihre Wirkung nicht von der Grösse ab, und sie ist in fünf Lagen möglich, auch am Boden. Das ist vermutlich zu optimistisch. Genau so etwas deckt RL auf: Der Agent nutzt die stärkste Annahme im Modell sofort aus (Reward Hacking). Wir zeigen deshalb den Kursplan ohne diese Technik und nennen die Annahme als offenen Punkt.
+**Kehlkopfstoss und Verhältnismässigkeit:** Für drei Berufsgruppen wählt der Kursplaner einen Stoss gegen den Kehlkopf. Er kann lebensgefährlich sein und gehört nach unserer eigenen Begründung (siehe Ethik, Punkt 2) wohl auf die Ausschlussliste. Ohne ihn kommt der Kurs Ellbogen, Brücke/Rolle, Shiho-Nage, Clinch-Knie für alle vier Berufsgruppen ebenfalls auf 93 % in der Nachprüfung, mit einer Technik mehr (`python kursplaner.py --ohne FaceStrike,ThroatStrike`). Ob der Kehlkopfstoss ausgeschlossen wird, entscheidet der Selbstschutz-Trainer (Punkt 4).
 
-Die Zahlen der Tabelle stammen aus einem Test mit neuen Zufallszahlen und dem Mittel aus 3 Trainingsläufen. Volle Ausgabe: `analysis/kursplan/`.
+**Passende Kampfstile:** Für alle vier Berufsgruppen liegen Krav Maga, Wing Tsun und Ju-Jutsu vorne (95 bis 98 %; Q-Learning mit UCB, gewichtet nach den Notlagen jeder Berufsgruppe). Diese Stile haben Techniken für alle Notlagen, auch am Boden. Dahinter folgen Karate und Muay Thai (88 bis 95 %). Untrainiert kommt der Agent auf 12 bis 24 %. Die Spitze ist dieselbe wie im alten Modell.
+
+**Sensitivität, ein wichtiger Befund über unser Modell (altes Modell):** Mit dem Schlag ins Gesicht (FaceStrike) erlaubt wählte der Kursplaner diese Technik für jede Berufsgruppe zuerst, und sie allein brachte 99 %. Der Grund: Im Modell hängt ihre Wirkung nicht von der Grösse ab, und sie ist in fünf Lagen möglich, auch am Boden. Das ist vermutlich zu optimistisch. Genau so etwas deckt RL auf: Der Agent nutzt die stärkste Annahme im Modell sofort aus (Reward Hacking). Wir zeigen deshalb den Kursplan ohne diese Technik und nennen die Annahme als offenen Punkt. Mit dem Modell vom Dezember haben wir diesen Test nicht wiederholt.
+
+Die Zahlen der Tabelle stammen aus einer Nachprüfung mit neuen Zufallszahlen (3 Trainingsläufe, 300 Tests pro Notlage). Volle Ausgabe mit allen Varianten: `docs/ERGEBNISSE_DEZEMBER.md`, alter C#-Lauf: `analysis/kursplan/`.
 
 ## Ethik und Verantwortung
 
 Unser System soll Menschen schützen, nicht Gewalt optimieren. Diese Haltung ist an fünf Stellen im System selbst eingebaut, nicht nur im Text beschrieben.
 
 1. **Flucht statt Sieg:** Der Agent wird für Entkommen belohnt, nicht dafür, den Angreifer zu verletzen. Kampfunfähigkeit gibt nur einen kleinen Bonus (+0.3), die Flucht +1.0.
-2. **Verhältnismässigkeit:** Der Kursplaner schliesst Augen stechen, Beissen und Kopfstoss aus. Sie können bleibende Verletzungen verursachen, und ein Arbeitgeber kann sie seinem Personal nicht beibringen. Notwehr muss verhältnismässig sein.
+2. **Verhältnismässigkeit:** Der Kursplaner schliesst Augen stechen, Beissen und Kopfstoss aus. Sie können bleibende Verletzungen verursachen, und ein Arbeitgeber kann sie seinem Personal nicht beibringen. Notwehr muss verhältnismässig sein. Ein Grenzfall ist der Stoss gegen den Kehlkopf, den der Kursplaner im Modell vom Dezember wählt (siehe Ergebnisse): Er kann lebensgefährlich sein. Der Kursplan ohne ihn ist ebenso gut.
 3. **Deeskalation zuerst:** Der Kursplan ergänzt bestehende Deeskalationskurse für den Notfall. Er ersetzt sie nicht.
 4. **Mensch entscheidet:** Ein Selbstschutz-Trainer prüft jeden Kursplan, bevor er unterrichtet wird. Das System gibt eine begründete Empfehlung, keine Anweisung.
 5. **Keine falsche Sicherheit:** Die Zahlen gelten für ein Modell. Wer «99 % Flucht» liest, darf das nicht als Garantie verstehen. Deshalb stehen die Grenzen in jedem Ergebnis.
@@ -225,8 +229,9 @@ Die wichtigste Grenze: Alle Ergebnisse gelten für unser Simulationsmodell, nich
 
 - **Modellannahmen bestimmen das Ergebnis:** Wie stark eine Technik wirkt, haben wir festgelegt oder aus Daten abgeleitet. Ein Beispiel ist der Schlag ins Gesicht (siehe Ergebnisse): Er wirkt im Modell unabhängig von der Grösse und ist deshalb sehr stark.
 - **Der Agent nutzt Schwächen des Modells aus:** Ein RL-Agent findet jede Lücke in den Spielregeln. Ein erster Lauf lernte, den Angreifer endlos zu schlagen statt zu fliehen, bis wir den Diskont auf Simulationszeit umgestellt haben.
-- **Was jetzt drin ist, aber geschätzt bleibt:** Stress, Erfahrung, Verletzungen, Angreifer-Typen, enge Gänge und Kleidungsgriffe (docs/MODELL.md 3c). Die Richtung stützen Studien, die genauen Grössen sind Annahmen und werden in der Sensitivitätsanalyse variiert. Ein wichtiger Befund: **Die Erfahrung wirkt stärker als der Stil.** Nach einem Kurs liegen fast alle Stile kaum über «untrainiert», nur einfache Techniken gegen empfindliche Ziele helfen deutlich.
-- **Die Spitzenplätze von Krav Maga und Wing Tsun hängen an einer Annahme:** wie stark Treffer an Augen, Leiste und Kehlkopf wirken. Dass sie unabhängig von der Grösse wirken, spielt dagegen kaum eine Rolle (Test in `docs/EMPFINDLICHE_ZIELE.md`). Bei halber Wirkung bleiben die beiden vorne, bei einem Viertel liegt Karate vorne. Genau diese Frage stellen wir im Expertencheck.
+- **Was jetzt drin ist, aber geschätzt bleibt:** Stress, Erfahrung, Verletzungen, Angreifer-Typen, enge Gänge und Kleidungsgriffe (docs/MODELL.md 3c). Die Richtung stützen Studien, die genauen Grössen sind Annahmen und werden in der Sensitivitätsanalyse variiert. Ein wichtiger Befund: **Die Erfahrung wirkt stärker als der Stil.** Nach einem Kurs liegen fast alle Stile kaum über «untrainiert», nur einfache Techniken gegen empfindliche Ziele helfen deutlich. Der Kursplaner rechnet bisher wie Unity mit der Erfahrung «Experte». Für Personal nach einem Kurstag passt «Kurs» besser (`python kursplaner.py --ohne FaceStrike --erfahrung Kurs`).
+- **Die Spitzenplätze von Krav Maga und Wing Tsun hängen an einer Annahme:** wie stark Treffer an Augen, Leiste und Kehlkopf wirken. Dass sie unabhängig von der Grösse wirken, spielt dagegen kaum eine Rolle (Test in `docs/EMPFINDLICHE_ZIELE.md`). Bei halber Wirkung bleiben die beiden vorne, bei einem Viertel liegt Karate vorne. Genau diese Frage stellen wir im Expertencheck. Auch der Kehlkopfstoss im Kursplan hängt an dieser Annahme.
+- **Python und Unity rechnen bei einigen Techniken verschieden.** Daten und Rechenregeln sind gleich übersetzt (geprüft), trotzdem bewertet Python einzelne Techniken höher als Unity: Haken und Leberhaken um 30 bis 40 Prozentpunkte, Ellbogen und Brücke/Rolle um 5 bis 13. Die Ursache ist offen; klären lässt sie sich nur mit einem Lauf in C# (`docs/ERGEBNISSE_DEZEMBER.md`, Abschnitt 3). Bis dahin gelten die Python-Zahlen für Boxen und die Reihenfolge Ellbogen vor Kniestoss im Kursplan als unsicher.
 - **Was fehlt:** Untergrund, Waffen, mehrere Angreifer, Zuschauer und Hilfe von aussen.
 - **Zufallsschwankungen:** Ergebnisse schwanken zwischen Trainingsläufen um einige Prozentpunkte. Wir mitteln deshalb über mehrere Seeds.
 - **Vorfallzahlen sind Annahmen:** Die Anteile der Notlagen pro Berufsgruppe haben wir geschätzt. Beim echten Kunden kommen sie aus seiner Vorfallstatistik.
@@ -303,6 +308,8 @@ python train.py --algo ppo --style alle     # PPO
 python train.py --algo dqn --style alle     # DQN
 python vergleich.py                         # Grafiken in results/
 python kursplaner.py --ohne FaceStrike      # Kursplan pro Berufsgruppe
+python kursplaner.py --ohne FaceStrike,ThroatStrike   # ohne Kehlkopfstoss
+python kursplaner.py --ohne FaceStrike --erfahrung Kurs  # Personal nach einem Kurstag
 ```
 ## Quellen und Daten
 

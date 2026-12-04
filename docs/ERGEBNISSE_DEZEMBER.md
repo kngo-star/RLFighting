@@ -55,7 +55,92 @@ Im alten Modell (27. November): Zufall 26 %, ε-greedy 65 %, Softmax 51 %, UCB 6
 
 ## 2. Kursplaner (ohne Schlag ins Gesicht)
 
-*Läuft noch (`python kursplaner.py --ohne FaceStrike`, 52 mögliche Techniken pro Schritt). Wird hier ergänzt.*
+`python kursplaner.py --ohne FaceStrike`: 51 mögliche Techniken pro Schritt, Q-Learning mit 2'000 Episoden, Mittel aus
+2 Trainingsläufen und 100 Tests pro Notlage. Danach wird jeder Kurs mit **3 neuen Trainingsläufen und 300 neuen Tests pro
+Notlage nachgeprüft** (wie in `tools/Kursplaner.cs`). Diese Nachprüfung zählt; die Auswahl-Zahlen sind zu optimistisch
+(siehe unten).
+
+| Berufsgruppe | Kurs in dieser Reihenfolge | Auswahl Schritt für Schritt | nach 2 Techniken | ganzer Kurs | alle 54 Techniken | untrainiert |
+|---|---|---|---:|---:|---:|---:|
+| Pflege | Ellbogen, Brücke/Rolle, Kehlkopfstoss | 22 → 87 → 90 → 96 % | 88 % | 92 % | 88 % | 23 % |
+| ÖV | Ellbogen, Brücke/Rolle, Kehlkopfstoss | 17 → 85 → 90 → 96 % | 87 % | 90 % | 88 % | 19 % |
+| Detailhandel | Ellbogen, Brücke/Rolle, Kehlkopfstoss | 21 → 85 → 89 → 96 % | 87 % | 91 % | 88 % | 23 % |
+| Security | Ellbogen, Brücke/Rolle, Shiho-Nage | 11 → 77 → 90 → 95 % | 87 % | 83 % | 86 % | 13 % |
+
+Die letzten vier Spalten sind die Nachprüfung. Zum Vergleich der C#-Kursplaner mit dem alten Modell (November):
+Kniestoss, Brücke/Rolle, Tritt Leiste mit 97–98 % nach zwei Techniken; Security (Tritt gegen Knie, Brücke/Rolle,
+Kniestoss) 85 % nach zwei und 91 % mit fünf Techniken.
+
+**Was sich gegenüber dem alten Modell ändert**
+
+- **Alle vier Berufsgruppen bekommen fast denselben Kurs.** Ellbogen und Brücke/Rolle sind überall die ersten zwei.
+  Brücke/Rolle deckt den Boden ab: Mit dem Ellbogen allein entkommt der Agent aus dem Mount nie, mit Brücke/Rolle in
+  84 % der Fälle (Auswahl-Zahlen pro Notlage).
+- **Zwei Techniken bringen rund 87 % statt 97–98 %.** Das Modell vom Dezember ist strenger: Stress, kampferfahrene
+  Angreifer, Anpassung an wiederholte Techniken und Verletzungen. Eine dritte Technik bringt in der Nachprüfung noch
+  3–4 Punkte.
+- **Weniger ist mehr, aber nur knapp:** Mit dem Kurs entkommt der Agent in 90–92 %, mit allen 54 erlaubten Techniken in
+  86–88 % (gleicher Trainingsaufwand, 2'000 Episoden). Mit mehr Training holt der volle Katalog auf: Der Stil Mixed
+  (ganzer Katalog, auch die ausgeschlossenen Techniken) erreicht mit UCB und 5'000 Episoden 94–95 %. Der Vorteil des kurzen
+  Kurses ist also vor allem, dass er schneller gelernt ist. Das passt zu einem einzigen Kurstag.
+
+**Die Auswahl überschätzt sich selbst.** In der Auswahl stehen 95–96 %, in der Nachprüfung 83–92 %. Wer aus rund
+50 Kandidaten den besten nimmt, erwischt auch Kandidaten, die zufällig gut abgeschnitten haben. Am deutlichsten bei
+Security: Shiho-Nage gewann Schritt 3 knapp (94.7 % gegen 94.3 % für den Kehlkopfstoss), macht den Kurs in der
+Nachprüfung aber schlechter (83 % statt 87 % ohne ihn). Mit dem Kehlkopfstoss käme auch Security in der Nachprüfung auf
+90 %. Verbesserung für später: in der Auswahl mehr Trainingsläufe (`SEEDS` in `kursplaner.py`) oder die besten drei
+Kandidaten jedes Schritts mit neuen Zufallszahlen nachprüfen.
+
+**Ellbogen statt Kniestoss zuerst, mit Vorbehalt.** Der Kniestoss liegt in Schritt 1 auf Platz 2 (Pflege 80 % gegen
+87 %). Der Ellbogen gehört aber zu den Techniken, die Python im Abgleich mit C# höher bewertet (+6 bis +13 Punkte,
+Abschnitt 3), ebenso Brücke/Rolle (+5 bis +11). Kniestoss und Kehlkopfstoss stimmen in beiden Versionen überein. Ob der
+Ellbogen auch in C# vorne liegt, zeigt erst der C#-Kursplaner mit dem Modell vom Dezember
+(`mono kursplaner.exe alle 5 FaceStrike`, Befehle im Bericht).
+
+**Ethik: Kehlkopfstoss.** Für drei Berufsgruppen wählt der Kursplaner einen Stoss gegen den Kehlkopf. Ausgeschlossen
+sind bisher Augen stechen, Beissen und Kopfstoss, weil sie bleibende Verletzungen verursachen können. Ein Stoss gegen
+den Kehlkopf kann lebensgefährlich sein; nach derselben Begründung gehört er wohl auch auf die Ausschlussliste. Das
+entscheidet ihr als Gruppe bzw. die Selbstschutz-Trainerin oder der Trainer. Der Kursplan ohne Kehlkopfstoss steht
+im nächsten Abschnitt.
+
+### Kursplan ohne Kehlkopfstoss
+
+`python kursplaner.py --ohne FaceStrike,ThroatStrike` (50 mögliche Techniken pro Schritt):
+
+| Berufsgruppe | Kurs in dieser Reihenfolge | Auswahl Schritt für Schritt | nach 2 Techniken | ganzer Kurs | alle 53 Techniken | untrainiert |
+|---|---|---|---:|---:|---:|---:|
+| Pflege | Ellbogen, Brücke/Rolle, Shiho-Nage, Clinch-Knie | 22 → 87 → 90 → 95 → 96 % | 88 % | 93 % | 88 % | 23 % |
+| ÖV | Ellbogen, Brücke/Rolle, Shiho-Nage | 17 → 85 → 90 → 95 % | 87 % | 82 % | 87 % | 19 % |
+| Detailhandel | Ellbogen, Brücke/Rolle, Shiho-Nage, Clinch-Knie | 21 → 85 → 89 → 95 → 96 % | 87 % | 93 % | 87 % | 23 % |
+| Security | Ellbogen, Brücke/Rolle, Shiho-Nage | 11 → 77 → 90 → 95 % | 87 % | 83 % | 87 % | 13 % |
+
+Bei ÖV und Security bringt das Clinch-Knie in der Auswahl knapp unter 1 Punkt, deshalb hört der Kursplaner dort nach
+Shiho-Nage auf. Die Nachprüfung pro Notlage hängt nur von der Kombination ab; gewichtet für alle vier Berufsgruppen:
+
+| Kurs (Nachprüfung, 3 neue Trainingsläufe) | Pflege | ÖV | Security | Detailhandel |
+|---|---:|---:|---:|---:|
+| Ellbogen, Brücke/Rolle | 88 % | 87 % | 87 % | 87 % |
+| + Kehlkopfstoss | 92 % | 90 % | 90 % | 91 % |
+| + Shiho-Nage | 81 % | 82 % | 83 % | 81 % |
+| + Shiho-Nage, Clinch-Knie | 93 % | 93 % | 93 % | 93 % |
+
+- **Ohne Kehlkopfstoss geht es fast gleich gut:** Ellbogen, Brücke/Rolle, Shiho-Nage und Clinch-Knie kommen für alle vier
+  Berufsgruppen auf 93 %, also so hoch wie mit dem Kehlkopfstoss, mit einer Technik mehr.
+- **Shiho-Nage allein macht den Kurs schlechter** (81–83 % statt 87–88 %), zusammen mit dem Clinch-Knie sind es 93 %.
+  Solche Sprünge zeigen, wie stark Q-Learning mit 2'000 Episoden von Lauf zu Lauf streut: Ein schlechter von drei
+  Trainingsläufen zieht das Mittel stark herunter. **Sicher ist:** Ellbogen und Brücke/Rolle zuerst (87–88 %), eine bis
+  zwei weitere Techniken bringen noch einige Punkte. Welche genau, ist innerhalb von etwa 5 Punkten nicht sicher.
+
+**Passende Kampfstile** (Fluchtquoten aus Experiment 1 mit UCB, gewichtet nach den Notlagen jeder Berufsgruppe):
+Krav Maga, Wing Tsun und Ju-Jutsu liegen für alle vier Berufsgruppen vorne (95–98 %), danach Karate und Muay Thai
+(88–95 %). Untrainiert: Pflege 24 %, ÖV 18 %, Security 12 %, Detailhandel 23 %. Das ist dieselbe Spitze wie im alten
+Modell.
+
+**Laufzeit:** Der erste Schritt ist für alle Berufsgruppen derselbe Rechenlauf. `kursplaner.py` speichert darum jede
+gerechnete Kombination in `results/kursplan/zwischenspeicher_*.json` und rechnet sie nicht doppelt; die Ergebnisse sind
+dieselben wie ohne Zwischenspeicher (geprüft). Mit 2 Prozessorkernen dauerte der ganze Lauf rund 80 Minuten.
+`--erfahrung Kurs` rechnet denselben Kursplan für Personal nach einem Kurstag statt für Expertinnen und Experten (noch
+nicht gerechnet).
 
 ## 3. Wie gut stimmt Python mit Unity (C#) überein?
 
