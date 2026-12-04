@@ -1,6 +1,6 @@
-"""Vergleich der drei Lernverfahren: Q-Learning, DQN und PPO (und Zufall als Basis).
+"""Vergleich der Lernverfahren: Q-Learning, DQN, A2C und PPO (und Zufall als Basis).
 
-Start (im Ordner python/, nachdem qlearning.py und train.py für alle Stile gelaufen sind):
+Start (im Ordner python/, nachdem qlearning.py, train.py und a2c.py für alle Stile gelaufen sind):
     python vergleich.py
 Ergebnis: results/vergleich.png (Rangliste der Stile), results/lernkurven.png, results/vergleich.csv
 """
@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-QUELLEN = {"Q-Learning": "results/qlearning/epsilon", "DQN": "results/dqn", "PPO": "results/ppo"}
+QUELLEN = {"Q-Learning": "results/qlearning/epsilon", "DQN": "results/dqn", "A2C": "results/a2c", "PPO": "results/ppo"}
 
 
 def main():
@@ -29,16 +29,16 @@ def main():
     tab.round(1).to_csv("results/vergleich.csv")
     print(tab.sort_values(tab.columns[-1], ascending=False).round(0).to_string())
 
-    farben = {"Zufall": "#c8c8c8", "Q-Learning": "#9ecae1", "DQN": "#4292c6", "PPO": "#08519c"}
+    farben = {"Zufall": "#c8c8c8", "Q-Learning": "#9ecae1", "DQN": "#4292c6", "A2C": "#2171b5", "PPO": "#08519c"}
     ax = tab.plot.barh(figsize=(9, 9), width=0.8, color=[farben[c] for c in tab.columns])
     ax.set_xlabel("Fluchtquote im Test in %")
     ax.set_ylabel("")
-    ax.set_title("Fluchtquote pro Kampfstil: Zufall vs. Q-Learning, DQN, PPO")
+    ax.set_title("Fluchtquote pro Kampfstil: Zufall vs. Q-Learning, DQN, A2C, PPO")
     ax.legend(loc="lower right")
     plt.tight_layout()
     plt.savefig("results/vergleich.png", dpi=150)
 
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4), sharey=True)
+    fig, axes = plt.subplots(1, len(QUELLEN), figsize=(5 * len(QUELLEN), 4), sharey=True)
     for ax, (name, ordner) in zip(axes, QUELLEN.items()):
         pfad = os.path.join(ordner, "lernkurve.csv")
         if not os.path.exists(pfad):

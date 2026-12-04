@@ -21,8 +21,9 @@ pip install -r requirements.txt
 | `selfdefense/env.py` | Gymnasium-Umgebung: Beobachtung, Aktion, Reward, Action Masking | Woche 1, 6, 10 |
 | `qlearning.py` | tabellarisches Q-Learning, epsilon-greedy / Softmax / UCB | Woche 6, 7, 11 |
 | `train.py` | PPO (MaskablePPO) und DQN mit Stable-Baselines3 | Woche 9, 11 |
+| `a2c.py` | Advantage Actor-Critic selbst geschrieben (Actor + Critic, n-Schritt-TD, REINFORCE mit Baseline) | Woche 12 |
 | `selfdefense/masked_dqn.py` | DQN mit Action Masking und Double-DQN-Ziel | Woche 9 |
-| `vergleich.py` | Grafiken: Zufall vs. Q-Learning vs. DQN vs. PPO | Woche 7 |
+| `vergleich.py` | Grafiken: Zufall vs. Q-Learning vs. DQN vs. A2C vs. PPO | Woche 7 |
 | `kursplaner.py` | Business-Anwendung: Selbstschutz-Kurs pro Berufsgruppe | Business Case |
 
 ## Befehle
@@ -34,6 +35,8 @@ python qlearning.py --style Karate --explore ucb     # Exploration: epsilon | so
 python train.py --algo ppo --style KravMaga          # PPO (ca. 2-3 Min.)
 python train.py --algo dqn --style KravMaga          # DQN
 python train.py --algo ppo --style alle              # alle Stile (ca. 30-40 Min.)
+python a2c.py --style KravMaga                       # A2C (Woche 12), ca. 3-5 Min.
+python a2c.py --style KravMaga --n 0                 # REINFORCE mit Baseline zum Vergleich
 python vergleich.py                                  # Grafiken in results/
 python kursplaner.py --ohne FaceStrike               # Kursplan pro Berufsgruppe
 tensorboard --logdir results/tensorboard             # Lernkurve live (optional)
