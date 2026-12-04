@@ -153,8 +153,10 @@ namespace SelfDefenseRL
                 if (w.activeSelf != s.Corridor) w.SetActive(s.Corridor);
                 if (!s.Corridor) continue;
                 float side = i == 0 ? -1f : 1f;
-                w.transform.localPosition = new Vector3(side * (s.HalfX + 0.1f), 0.5f, 0f);
-                w.transform.localScale = new Vector3(0.2f, 1f, len);
+                // Block füllt den Raum ausserhalb des Gangs bis zur Aussenwand → sieht wie ein Gang aus, nicht wie zwei lose Wände
+                float thick = Mathf.Max(0.2f, s.S.ArenaHalfSize - s.HalfX + 0.2f);
+                w.transform.localPosition = new Vector3(side * (s.HalfX + thick * 0.5f), 0.5f, 0f);
+                w.transform.localScale = new Vector3(thick, 1f, len);
             }
         }
 
