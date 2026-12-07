@@ -58,11 +58,15 @@ namespace SelfDefenseRL
             {
                 public static bool ForceData = true, Stress = true, AttackerTypes = true, Injuries = true, EnvironmentVariation = true;
                 public static Experience Experience = Experience.Experte;
+                /// <summary>Realismus 2 (7.12.2026): Schrecksekunde, harter Boden, Streuung unsicherer Annahmen. Standard aus.</summary>
+                public static bool Freeze = false, HardGround = false;
+                public static float ParameterNoise = 0f;
                 /// <summary>Startwert für MassScalingFloor (Sensitivitätsanalyse «kraftunabhängige Techniken», Standard 0).</summary>
                 public static float MassScalingFloor = 0f;
                 public static void AllOff()
                 {
                     ForceData = Stress = AttackerTypes = Injuries = EnvironmentVariation = false;
+                    Freeze = HardGround = false; ParameterNoise = 0f;
                     Experience = Experience.Experte;
                 }
             }
@@ -81,6 +85,15 @@ namespace SelfDefenseRL
             public bool Injuries = Defaults.Injuries;
             /// <summary>Wechselnde Umgebung: manchmal enger Gang, manchmal Griff in die Kleidung.</summary>
             public bool EnvironmentVariation = Defaults.EnvironmentVariation;
+
+            // ---- Realismus 2 (7.12.2026), Details in Realism (TechniqueLibrary.cs) und docs/MODELL.md 3e. Alle aus = Rechnung wie vorher.
+            /// <summary>Schreck und Reaktion: Schrecksekunde am Anfang (Erstarren), unter Stress dauern Techniken länger.</summary>
+            public bool Freeze = Defaults.Freeze;
+            /// <summary>Harter Boden (Strasse statt Matte) in einem Teil der Episoden: Takedowns und Schläge am Boden verletzen stärker.</summary>
+            public bool HardGround = Defaults.HardGround;
+            /// <summary>Streuung unsicherer Annahmen pro Episode: 0 = aus, 0.3 = Stress, Treffer und Takedowns des Angreifers ±30 %,
+            /// empfindliche Ziele (Augen, Leiste, Kehlkopf) wirken mit zufälliger Kraftabhängigkeit 0 bis 0.6 und nur 40 bis 100 % betäubend.</summary>
+            public float ParameterNoise = Defaults.ParameterNoise;
         }
 
         public Settings S = new Settings();
@@ -89,6 +102,17 @@ namespace SelfDefenseRL
         public Scenario Scenario { get; private set; }
         /// <summary>Art des Angreifers in dieser Episode (ohne attacker_types immer Untrainiert).</summary>
         public AttackerKind Attacker { get; private set; }
+        /// <summary>Restliche Schrecksekunde (s): so lange kann die kleinere Person weder handeln noch sich bewegen (Realismus 2).</summary>
+        public float FreezeLeft { get; private set; }
+        /// <summary>Harter Boden in dieser Episode (Realismus 2).</summary>
+        public bool HardSurface { get; private set; }
+        /// <summary>Gezogene Faktoren der Streuung in dieser Episode (1 = Modellwert; SensitiveFloor 0 = wie Modell).</summary>
+        public float NoiseStress { get; private set; } = 1f;
+        public float NoiseAttackerHit { get; private set; } = 1f;
+        public float NoiseTakedown { get; private set; } = 1f;
+        public float SensitiveFloor { get; private set; }
+        /// <summary>Betäubende Wirkung von Treffern an Augen, Leiste, Kehlkopf in dieser Episode (1 = Modellwert, Streuung: 1 − 2u bis 1).</summary>
+        public float SensitiveEffect { get; private set; } = 1f;
         /// <summary>Enger Gang in dieser Episode (Breite 2 × HalfX).</summary>
         public bool Corridor { get; private set; }
         /// <summary>Griff in die Kleidung (Kragen, Ärmel) statt an der Haut: schwerer zu lösen.</summary>
@@ -262,6 +286,19 @@ namespace SelfDefenseRL
             ap = Realism.Profile(Attacker);
             Corridor = S.EnvironmentVariation && R() < Realism.CorridorChance;
             ClothingGrip = S.EnvironmentVariation && R() < Realism.ClothingChance;
+            // Realismus 2 (nur ziehen, wenn eingeschaltet → sonst gleiche Zufallsfolge wie vorher)
+            FreezeLeft = S.Freeze ? R(0f, Realism.FreezeMax(S.Experience)) : 0f;
+            HardSurface = S.HardGround && R() < Realism.HardGroundChance;
+            if (S.ParameterNoise > 0f)
+            {
+                float u = S.ParameterNoise;
+                NoiseStress = R(1f - u, 1f + u);
+                NoiseAttackerHit = R(1f - u, 1f + u);
+                NoiseTakedown = R(1f - u, 1f + u);
+                SensitiveFloor = R(0f, 2f * u);
+                SensitiveEffect = R(Math.Max(0f, 1f - 2f * u), 1f);
+            }
+            else { NoiseStress = NoiseAttackerHit = NoiseTakedown = SensitiveEffect = 1f; SensitiveFloor = 0f; }
             HalfZ = S.ArenaHalfSize;
             HalfX = Corridor ? Math.Min(S.ArenaHalfSize, Realism.CorridorHalfWidth) : S.ArenaHalfSize;
 
@@ -334,12 +371,12 @@ namespace SelfDefenseRL
             }
         }
 
-        public bool CanMove => !Done && Grip == GripType.None && !DefGrounded && DefBusy <= 0f;
+        public bool CanMove => !Done && Grip == GripType.None && !DefGrounded && DefBusy <= 0f && FreezeLeft <= 0f;
 
         public bool IsTechniqueAvailable(int index)
         {
             if (index == 0) return true;
-            if (Done || DefBusy > 0f) return false;
+            if (Done || DefBusy > 0f || FreezeLeft > 0f) return false;
             var t = TechniqueLibrary.All[index];
             if (!TechniqueLibrary.Allowed(t, Style, S.DirtyTricksForAll, S.ExtendedTechniques)) return false;
             var ctx = CurrentContext();
@@ -394,7 +431,9 @@ namespace SelfDefenseRL
         public float DurationOf(int index)
         {
             var t = TechniqueLibrary.All[index];
-            return Math.Max(0.05f, S.Calibrated ? Calibration.Duration(t) : t.Duration);
+            float d = S.Calibrated ? Calibration.Duration(t) : t.Duration;
+            if (S.Freeze && S.Stress) d *= Realism.StressSlowdown(S.Experience);   // unter Stress langsamer (Realismus 2)
+            return Math.Max(0.05f, d);
         }
 
         /// <summary>Basis-Trefferquote einer Technik in der aktuellen Lage (kalibriert: aus UFC-Daten).</summary>
@@ -406,7 +445,7 @@ namespace SelfDefenseRL
         public float SkilledAccuracy(Technique t)
         {
             float p = S.StyleSkills ? StyleSkills.Accuracy(BaseAccuracy(t), Style, t, Realism.SkillScale(S.Experience)) : BaseAccuracy(t);
-            float pen = Realism.AccuracyPenalty(t, S.Experience, S.Stress);
+            float pen = Realism.AccuracyPenalty(t, S.Experience, S.Stress, NoiseStress);
             if (pen > 0f) p = Logistic(Logit(p) - pen);
             if (S.Injuries) p *= InjuryFactor(t);
             if (S.AttackerTypes) p *= Realism.Predictability(UsesOf(t));
@@ -449,7 +488,7 @@ namespace SelfDefenseRL
         /// <summary>Ausführungsqualität für Techniken ohne Trefferwurf (Lösen, Unterhaken): Stress und Erfahrung.</summary>
         float Execution(Technique t)
         {
-            float pen = Realism.AccuracyPenalty(t, S.Experience, S.Stress);
+            float pen = Realism.AccuracyPenalty(t, S.Experience, S.Stress, NoiseStress);
             float q = pen > 0f ? Logistic(Logit(0.8f) - pen) / 0.8f : 1f;
             if (S.Injuries) q *= InjuryFactor(t);
             return q;
@@ -491,6 +530,7 @@ namespace SelfDefenseRL
         {
             if (Done) return;
             Time += dt;
+            if (FreezeLeft > 0f) FreezeLeft = Math.Max(0f, FreezeLeft - dt);
 
             // --- Kleinere Person: Bewegung
             if (CanMove && pendingMove != MoveAction.Stay) MoveDefender(pendingMove, dt);
@@ -563,7 +603,9 @@ namespace SelfDefenseRL
             if ((t.Contexts & ctx) == 0) return; // Lage hat sich geändert → verpufft
 
             float eff = 0.5f + 0.5f * DefStamina;
-            float power = (float)Math.Pow(1.0 / MassRatio, Math.Max(t.MassScaling, S.MassScalingFloor));
+            float scaling = Math.Max(t.MassScaling, S.MassScalingFloor);
+            if (SensitiveFloor > 0f && Realism.IsSensitive(t)) scaling = Math.Max(scaling, SensitiveFloor);   // Streuung (Realismus 2)
+            float power = (float)Math.Pow(1.0 / MassRatio, scaling);
             bool stunned = AttStun > 0f || AttDown > 0f;
             float skill = SkillEffect(t); // Stärke des Stils (1 = keine)
             float exec = (S.Stress || S.Injuries || S.Experience != Experience.Experte) ? Execution(t) : 1f;
@@ -594,6 +636,7 @@ namespace SelfDefenseRL
                         AddHit(false, part, dmg * 5f, AX - DX, AZ - DZ, false);
                         if (t.SelfDamage > 0f) { Hurt(t.SelfDamage); DefPartDamage[0] = Clamp01(DefPartDamage[0] + t.SelfDamage * 2f); }
                         float stun = t.StunFactor * dmg * 6f * ap.Stun; // betrunken: weniger schmerzempfindlich
+                        if (SensitiveEffect < 1f && Realism.IsSensitive(t)) stun *= SensitiveEffect;   // Streuung (Realismus 2)
                         AttStun = Math.Max(AttStun, stun);
                         if (stun > 0.5f) lastEffectiveTechnique = index;
                         GripStrength = Clamp01(GripStrength - dmg * 1.5f);
@@ -748,7 +791,7 @@ namespace SelfDefenseRL
         }
 
         /// <summary>Takedown-Wahrscheinlichkeit pro Entscheidung im Clinch (kalibriert: Versuchsrate × UFC-Erfolgsquote).</summary>
-        float TakedownChance => S.Calibrated ? Calibration.TakedownChance(MassRatio) : S.TakedownChance;
+        float TakedownChance => (S.Calibrated ? Calibration.TakedownChance(MassRatio) : S.TakedownChance) * NoiseTakedown;
 
         void AttackerDecide()
         {
@@ -818,6 +861,7 @@ namespace SelfDefenseRL
             SetGrip(GripType.Mount, Math.Max(GripStrength, 0.7f));
             DefBusy = 0f; DefTechnique = 0;
             Hurt(0.05f);
+            if (HardSurface) Hurt(Realism.HardGroundTakedownDamage);   // Sturz auf harten Boden (Realismus 2)
             AddHit(true, BodyPart.Torso, 0.7f, DX - AX, DZ - AZ, true);
             ev.PositionWorsened++;
         }
@@ -828,14 +872,15 @@ namespace SelfDefenseRL
             float guard = DefGuard > 0f ? 0.25f : 0f;
             LastAttackerStrikeTime = Time;
             LastAttackerStrikeHit = false;
-            float baseChance = S.Calibrated ? Calibration.AttackerHitChance(Grip, DefGrounded, MassRatio)
-                                            : S.AttackerBaseHitChance + hitBonus;
+            float baseChance = (S.Calibrated ? Calibration.AttackerHitChance(Grip, DefGrounded, MassRatio)
+                                             : S.AttackerBaseHitChance + hitBonus) * NoiseAttackerHit;
             float evade = (DefGrounded || Grip == GripType.Mount) ? defense.Ground : defense.Strike; // Verteidigung des Stils
             float hitChance = baseChance + exposure - guard - evade + ap.HitBonus;
             if (R() >= hitChance) return;
             LastAttackerStrikeHit = true;
             float dmg = S.AttackerStrikeDamage * damageMult * (float)Math.Sqrt(StrengthFor(BodyRegion.Upper))
                         * (1f - 0.5f * AttDamage) * (DefGuard > 0f ? 0.4f : 1f) * R(0.7f, 1.3f);
+            if (HardSurface && DefGrounded) dmg *= Realism.HardGroundStrikeFactor;   // Kopf schlägt auf harten Boden (Realismus 2)
             Hurt(dmg);
             // Deckung: Schlag landet auf den Armen statt am Kopf
             var part = DefGuard > 0f ? ToPart(HitZone.Arms)

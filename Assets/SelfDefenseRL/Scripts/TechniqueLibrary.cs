@@ -857,11 +857,11 @@ namespace SelfDefenseRL
 
         public static float SkillScale(Experience e) => SkillScaleByExperience[(int)e];
 
-        public static float AccuracyPenalty(Technique t, Experience e, bool stress)
+        public static float AccuracyPenalty(Technique t, Experience e, bool stress, float stressScale = 1f)
         {
             int c = Complexity(t);
             float pen = ExperiencePenaltyPerComplexity * c * (1f - SkillScaleByExperience[(int)e]);
-            if (stress) pen += (StressBase + StressPerComplexity * c) * StressByExperience[(int)e];
+            if (stress) pen += (StressBase + StressPerComplexity * c) * StressByExperience[(int)e] * stressScale;
             return pen;
         }
 
@@ -902,6 +902,22 @@ namespace SelfDefenseRL
         public static float CorridorChance = 0f, CorridorHalfWidth = 1.1f, ClothingChance = 0.5f;
         /// <summary>Griffe in die Kleidung (Kragen, Jacke) sind schwerer zu lösen als am nackten Handgelenk (Annahme).</summary>
         public static float ClothingReleaseFactor = 0.8f;
+
+        // ---------------------------------------------------------------- Realismus 2 (7.12.2026): Schreck, harter Boden, Streuung
+        /// <summary>
+        /// Schrecksekunde (freeze): Viele Menschen erstarren in den ersten Sekunden eines Angriffs. Die Richtung ist gut belegt,
+        /// die Dauer ist eine Annahme: gleichverteilt zwischen 0 und 1.5 s (Kurs), 1.0 s (Fortgeschritten), 0.5 s (Experte).
+        /// </summary>
+        static readonly float[] FreezeMaxByExperience = { 1.5f, 1.0f, 0.5f };
+        public static float FreezeMax(Experience e) => FreezeMaxByExperience[(int)e];
+        /// <summary>Unter Stress langsamer: Dauer × (1 + 0.15 × Stressfaktor) → Kurs +15 %, Fortgeschritten +11 %, Experte +7.5 % (Annahme).</summary>
+        public static float StressSlowdownBase = 0.15f;
+        public static float StressSlowdown(Experience e) => 1f + StressSlowdownBase * StressByExperience[(int)e];
+        /// <summary>Harter Boden (Strasse) in 50 % der Episoden: Takedown +0.06 Schaden, Schläge am Boden × 1.2 (Annahme).</summary>
+        public static float HardGroundChance = 0.5f, HardGroundTakedownDamage = 0.06f, HardGroundStrikeFactor = 1.2f;
+        /// <summary>Techniken gegen empfindliche Ziele (docs/EMPFINDLICHE_ZIELE.md); bei Streuung mit zufälliger Kraftabhängigkeit.</summary>
+        static readonly HashSet<string> Sensitive = new HashSet<string> { "KneeGroin", "FaceStrike", "Bite", "EyePoke", "GroinKick", "ThroatStrike" };
+        public static bool IsSensitive(Technique t) => t != null && Sensitive.Contains(t.Name);
 
         // ---------------------------------------------------------------- Verletzungen (injuries)
         /// <summary>Verletzte Arme/Beine: Wirkung und Treffer × (1 − 0.5 × Verletzung), Tempo × (1 − 0.3 × Beinverletzung) (Annahme).</summary>

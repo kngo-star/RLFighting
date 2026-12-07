@@ -148,10 +148,16 @@ namespace SelfDefenseRL
             // Realismus (docs/MODELL.md 3c): alle 0 und experience 2 = Rechnung wie vorher.
             Sim.S.ForceData = p.GetWithDefault("force_data", 1f) > 0.5f;
             Sim.S.Stress = p.GetWithDefault("stress", 1f) > 0.5f;
-            Sim.S.Experience = (Experience)Mathf.Clamp(Mathf.RoundToInt(p.GetWithDefault("experience", 2f)), 0, 2);
+            // experience -1 = pro Episode zufällig Kurs / Fortgeschritten / Experte (Realismus 2); der Agent sieht die Stufe nicht
+            int exp = Mathf.RoundToInt(p.GetWithDefault("experience", 2f));
+            Sim.S.Experience = exp < 0 ? (Experience)Random.Range(0, 3) : (Experience)Mathf.Clamp(exp, 0, 2);
             Sim.S.AttackerTypes = p.GetWithDefault("attacker_types", 1f) > 0.5f;
             Sim.S.Injuries = p.GetWithDefault("injuries", 1f) > 0.5f;
             Sim.S.EnvironmentVariation = p.GetWithDefault("environment_variation", 1f) > 0.5f;
+            // Realismus 2 (docs/MODELL.md 3e): Standard aus = Rechnung wie vorher
+            Sim.S.Freeze = p.GetWithDefault("freeze", 0f) > 0.5f;
+            Sim.S.HardGround = p.GetWithDefault("hard_ground", 0f) > 0.5f;
+            Sim.S.ParameterNoise = Mathf.Clamp(p.GetWithDefault("parameter_noise", 0f), 0f, 0.9f);
 
             if (evaluationSweep)
             {
@@ -229,6 +235,8 @@ namespace SelfDefenseRL
             sensor.AddObservation(Mathf.Clamp01(s.Time / s.S.MaxEpisodeTime));            // 1
             sensor.AddObservation(Sim.S.DirtyTricksForAll);                              // 1
             // Summe: 6 + 15 + 26 = 47
+            // Realismus 2: Erfahrung und harter Boden sind bewusst NICHT in der Beobachtung. So bleibt die Grösse 47
+            // (ältere Modelle wie offen_v1 laufen weiter), und der Agent lernt eine Strategie, die für alle Stufen trägt.
         }
 
         // ================================================================== Action Masking

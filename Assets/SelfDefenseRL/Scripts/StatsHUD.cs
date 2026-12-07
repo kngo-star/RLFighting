@@ -1301,10 +1301,12 @@ namespace SelfDefenseRL
 
             Txt(new Rect(x, y, w, 20), StyleName((int)s.Style), sBold, CAccent); y += 20;
             Txt(new Rect(x, y, w, 20), ScenarioName((int)s.Scenario), sText, CText); y += 20;
-            if (s.Corridor || s.ClothingGrip)
+            if (s.Corridor || s.ClothingGrip || s.HardSurface || s.FreezeLeft > 0f)
             {
                 string env = s.Corridor ? "enger Gang (" + (2f * s.HalfX).ToString("0.0") + " m)" : "";
                 if (s.ClothingGrip) env += (env.Length > 0 ? "  ·  " : "") + "Griff in die Kleidung";
+                if (s.HardSurface) env += (env.Length > 0 ? "  ·  " : "") + "harter Boden";
+                if (s.FreezeLeft > 0f) env += (env.Length > 0 ? "  ·  " : "") + "Schrecksekunde";
                 Txt(new Rect(x, y, w, 18), env, sSmall, CWarn); y += 18;
             }
             if (s.S.Calibrated)
