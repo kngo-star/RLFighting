@@ -84,7 +84,7 @@ Die echten Daten stellen nur die Umgebung ein. Die Vorfallstatistik des Kunden f
 | Agent | die kleinere Person (`DefenderAgent.cs`) |
 | Umgebung | Kampfsimulation mit skriptgesteuertem Angreifer, 1.0- bis 1.8-mal so schwer |
 | Start (6 Notlagen) | Handgelenk gepackt, an die Wand gedrückt, Umklammerung von hinten, Würgen von vorne, am Boden unten, in der Ecke mit Schlägen |
-| Zustand s | PPO in Unity: 47 Werte (Szenario, Stil, Grössen- und Kraftverhältnis, Gesundheit, Griff, Zustand des Angreifers, Abstand, Wand, Zeit), im Lauf «realistisch» 49 (dazu Erfahrung und harter Boden). Q-Learning und Monte Carlo: 648 Stufen (Griff × Abstand × Gesundheit × Angreifer × Wand × Boden) |
+| Zustand s | PPO in Unity: 47 Werte (Szenario, Stil, Grössen- und Kraftverhältnis, Gesundheit, Griff, Zustand des Angreifers, Abstand, Wand, Zeit). Q-Learning und Monte Carlo: 648 Stufen (Griff × Abstand × Gesundheit × Angreifer × Wand × Boden) |
 | Aktion a | Technik (59 inkl. «nichts tun» seit Dezember 2026, vorher 28) und bei PPO in Unity zusätzlich Bewegung (5) |
 | Übergang P(s′\|s,a) | die Simulation, zufällig (Treffer gelingt oder nicht); der Agent kennt sie nicht |
 | Episode | endet bei Flucht (≥ 3 m frei), Niederlage oder nach 30 s. Alle Kämpfe spielen in einer offenen Arena (8 × 8 m, niedrige Randkante); den engen Gang haben wir am 7.12. entfernt, damit man beide Personen jederzeit sieht |
@@ -279,7 +279,7 @@ Nach der Frage «Wie wird das Training realistischer?» haben wir vier Erweiteru
 
 | Erweiterung | Was sie tut | Grundlage |
 | --- | --- | --- |
-| **Erfahrung gemischt** | Jede Episode zieht zufällig Kurs, Fortgeschritten oder Experte; der Agent sieht die Stufe. Ein Modell deckt so alle drei Gruppen ab, statt nur «Experte». | Zielgruppe des Kunden hat meist einen Kurstag |
+| **Erfahrung gemischt** | Jede Episode zieht zufällig Kurs, Fortgeschritten oder Experte. Der Agent sieht die Stufe nicht und muss eine Strategie finden, die für alle drei Gruppen trägt, statt nur für «Experte». | Zielgruppe des Kunden hat meist einen Kurstag |
 | **Schrecksekunde und langsamere Reaktion** | Am Anfang erstarrt die kleinere Person zufällig 0 bis 1.5 s (Kurs), 1.0 s (Fortgeschritten), 0.5 s (Experte). Unter Stress dauern Techniken 7.5 bis 15 % länger. | Erstarren unter Bedrohung ist gut belegt; die Dauer ist eine Annahme |
 | **Harter Boden** | In der Hälfte der Kämpfe ist der Boden hart (Strasse statt Matte): Ein Takedown verletzt zusätzlich, Schläge am Boden wirken 20 % stärker. | Richtung klar, Grösse Annahme |
 | **Streuung unsicherer Annahmen** | Pro Episode werden Stresswirkung, Trefferquote und Takedowns des Angreifers um ±30 % gestreut; Treffer an Augen, Leiste und Kehlkopf hängen zufällig 0 bis 60 % von der Kraft ab und betäuben nur zu 40 bis 100 %. So kann sich der Agent nicht auf eine einzelne, vielleicht falsche Annahme verlassen (vgl. Reward Hacking beim Schlag ins Gesicht). | Methode: Domain Randomization |

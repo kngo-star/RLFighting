@@ -1,6 +1,6 @@
 # Lauf «realistisch» (7.12.2026): wie selfdefense_ppo_offen.yaml (Modell Dezember, kalibriert, offener Raum) plus Realismus 2
 #   (docs/MODELL.md 3e): Erfahrung pro Episode gemischt, Schrecksekunde und langsamere Reaktion unter Stress, harter Boden,
-#   Streuung unsicherer Annahmen ±30 % (Domain Randomization). Beobachtung 49 statt 47 Werte → eigener Lauf, kein --resume von offen_v1.
+#   Streuung unsicherer Annahmen ±30 % (Domain Randomization). Beobachtung bleibt 47 Werte (Erfahrung und Boden sieht der Agent nicht). Eigener, frischer Lauf für einen fairen Vergleich.
 # Start:  bash tools/abschlusstraining.sh realistisch_v1 config/selfdefense_ppo_realistisch.yaml
 behaviors:
   SelfDefense:

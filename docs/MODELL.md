@@ -398,15 +398,15 @@ gezogen, wenn ein Schalter an ist.
 
 | Umgebungsparameter | Was er tut | Werte (Annahmen) |
 |---|---|---|
-| `experience: -1` | Erfahrung pro Episode zufällig Kurs / Fortgeschritten / Experte; Beobachtung +1 Wert (Stufe / 2) | gleichverteilt |
+| `experience: -1` | Erfahrung pro Episode zufällig Kurs / Fortgeschritten / Experte; der Agent sieht die Stufe nicht und lernt eine Strategie für alle | gleichverteilt |
 | `freeze: 1` | **Schrecksekunde:** am Anfang kann die kleinere Person weder handeln noch sich bewegen. **Unter Stress langsamer:** Dauer jeder Technik × (1 + 0.15 × Stressfaktor) | Schreck gleichverteilt 0 bis 1.5 s (Kurs), 1.0 s (Fortgeschritten), 0.5 s (Experte); langsamer um 15 / 11 / 7.5 % |
-| `hard_ground: 1` | **Harter Boden** (Strasse statt Matte) in einem Teil der Episoden: Takedown verletzt zusätzlich, Schläge des Angreifers am Boden wirken stärker; Beobachtung +1 Wert | 50 % der Episoden, +0.06 Schaden beim Takedown, Schläge am Boden × 1.2 |
+| `hard_ground: 1` | **Harter Boden** (Strasse statt Matte) in einem Teil der Episoden: Takedown verletzt zusätzlich, Schläge des Angreifers am Boden wirken stärker | 50 % der Episoden, +0.06 Schaden beim Takedown, Schläge am Boden × 1.2 |
 | `parameter_noise: 0.3` | **Streuung unsicherer Annahmen** pro Episode (Domain Randomization): Stress-Abzug, Trefferquote und Takedown-Chance des Angreifers je × U(1 − u, 1 + u); Techniken gegen empfindliche Ziele (`KneeGroin`, `FaceStrike`, `Bite`, `EyePoke`, `GroinKick`, `ThroatStrike`) mit Kraftabhängigkeit mindestens U(0, 2u) und betäubender Wirkung × U(1 − 2u, 1) | u = 0.3: ±30 %, Kraftabhängigkeit 0 bis 0.6, Wirkung 40 bis 100 % |
 
 Begründung: Erstarren unter Bedrohung («freeze») ist in der Stressforschung gut belegt, die Dauer haben wir geschätzt. Die
 Streuung setzt Abschnitt 3d direkt ins Training um: Der Agent kann sich nicht darauf verlassen, dass Treffer an Augen und
-Leiste immer voll wirken, und muss Strategien finden, die über den ganzen Bereich funktionieren. Die Beobachtung wächst im Lauf
-`realistisch_v1` von 47 auf 49 Werte (`DefenderAgent.ObservationSize`). Config: `config/selfdefense_ppo_realistisch.yaml`.
+Leiste immer voll wirken, und muss Strategien finden, die über den ganzen Bereich funktionieren. Die Beobachtung bleibt bei 47 Werten: Erfahrung und Boden
+sieht der Agent nicht, damit ältere Modelle (z. B. `offen_v1`) in Unity weiterlaufen und die Strategie für alle Stufen taugt. Config: `config/selfdefense_ppo_realistisch.yaml`.
 
 Wirkung mit Q-Learning (UCB): `python/realismus2_vergleich.py`, Ergebnis im Bericht (Abschnitt «Realismus 2»).
 
