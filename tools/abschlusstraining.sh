@@ -14,6 +14,22 @@ mkdir -p "$REC_DIR"
 
 source venv/bin/activate
 
+# ML-Agents 1.1 braucht protobuf 3.x (im venv war eine zu neue Version 7.x installiert → TypeError: Descriptors ...)
+if ! python -c "import google.protobuf as p, sys; sys.exit(0 if p.__version__.startswith('3.') else 1)" 2>/dev/null; then
+  echo "== protobuf auf 3.20.3 zurücksetzen (für ML-Agents)"
+  pip install -q "protobuf==3.20.3"
+fi
+
+# Test: darf Terminal den Bildschirm aufnehmen?
+rm -f "$REC_DIR/.fertig" "$REC_DIR/test.mov"
+sleep 5 | screencapture -x -v -V 2 "$REC_DIR/test.mov" > /dev/null 2>&1
+if [ ! -s "$REC_DIR/test.mov" ]; then
+  echo "!! Bildschirmaufnahme nicht erlaubt. Systemeinstellungen → Datenschutz & Sicherheit →"
+  echo "   Bildschirm- & Systemaudioaufnahme → Terminal einschalten, Terminal neu öffnen, Skript neu starten."
+  echo "   (Das Training startet trotzdem, nur ohne Aufnahme.)"
+fi
+rm -f "$REC_DIR/test.mov"
+
 echo "== 1/2 TensorBoard: http://localhost:6006"
 pkill -f "tensorboard --logdir results" 2>/dev/null
 nohup tensorboard --logdir results --port 6006 > "$REC_DIR/tensorboard.log" 2>&1 &
@@ -23,7 +39,8 @@ echo "== 2/2 Bildschirmaufnahme und Training"
 (
   i=1
   while [ ! -f "$REC_DIR/.fertig" ]; do
-    screencapture -v -V 300 "$REC_DIR/teil_$(printf %03d $i).mov" < /dev/null > /dev/null 2>&1
+    # stdin bleibt offen (sleep), sonst bricht screencapture sofort ab; -V 300 beendet jedes Stück nach 5 Min.
+    sleep 310 | screencapture -x -v -V 300 "$REC_DIR/teil_$(printf %03d $i).mov" > /dev/null 2>&1
     i=$((i+1))
   done
 ) &
