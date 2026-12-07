@@ -1,0 +1,55 @@
+# Lauf «realistisch» (7.12.2026): wie selfdefense_ppo_offen.yaml (Modell Dezember, kalibriert, offener Raum) plus Realismus 2
+#   (docs/MODELL.md 3e): Erfahrung pro Episode gemischt, Schrecksekunde und langsamere Reaktion unter Stress, harter Boden,
+#   Streuung unsicherer Annahmen ±30 % (Domain Randomization). Beobachtung 49 statt 47 Werte → eigener Lauf, kein --resume von offen_v1.
+# Start:  bash tools/abschlusstraining.sh realistisch_v1 config/selfdefense_ppo_realistisch.yaml
+behaviors:
+  SelfDefense:
+    trainer_type: ppo
+    hyperparameters:
+      batch_size: 512
+      buffer_size: 10240
+      learning_rate: 3.0e-4
+      beta: 5.0e-3          # Entropie-Bonus (Exploration)
+      epsilon: 0.2
+      lambd: 0.95
+      num_epoch: 3
+      learning_rate_schedule: linear
+    network_settings:
+      normalize: false
+      hidden_units: 256
+      num_layers: 2
+    reward_signals:
+      extrinsic:
+        gamma: 0.99
+        strength: 1.0
+    max_steps: 6000000
+    time_horizon: 128
+    summary_freq: 20000
+    checkpoint_interval: 500000
+    keep_checkpoints: 5
+
+environment_parameters:
+  style: -1          # -1 = zufällig, sonst 0=Untrained 1=Boxing 2=Kickboxing 3=MuayThai 4=Karate 5=Taekwondo 6=BJJ
+                     #   7=JuJutsu 8=Judo 9=Wrestling 10=Aikido 11=KravMaga 12=WingTsun 13=MMA 14=Mixed (alle Techniken)
+  scenario: -1       # -1 = zufällig, sonst 0=WristGrab 1=PinnedToWall 2=BearHugBehind 3=ChokeFront 4=GroundMount 5=CorneredStrikes
+  mass_ratio: -1     # -1 = zufällig zwischen 1.0 und mass_ratio_max
+  mass_ratio_max: 1.8
+  strength_ratio: -1 # wird im kalibrierten Modus nicht verwendet (Kraft kommt aus Calibration.cs)
+  mass_scaling_floor: 0     # Sensitivitätsanalyse: z. B. 0.6 → keine Technik wirkt unabhängig von der Kraft
+  strength_scaling_floor: 0
+  dirty_tricks: 0           # 1 = jeder Stil darf zusätzlich beissen, Augen stechen, Hoden treten, Kopfstoss
+  extended_techniques: 1    # 1 = voller Technik-Katalog pro Stil (52 Techniken), 0 = ursprünglicher Katalog (27)
+  style_skills: 1           # 1 = Stärken und Verteidigung pro Stil (docs/MODELL.md 3b), 0 = alle Stile gleich gut
+  # Realismus (docs/MODELL.md 3c). Alle 0 und experience 2 = Modell wie vor Dezember 2026.
+  force_data: 1              # Schaden aus gemessenen Kraftverhältnissen (Studien), Schlagkraft trainiert vs. Anfänger
+  stress: 1                  # Angst/Adrenalin: komplexe Techniken gelingen schlechter
+  experience: -1             # Erfahrung der kleineren Person: -1 = pro Episode zufällig (Realismus 2), 0 = Kurs, 1 = Fortgeschritten, 2 = Experte
+  attacker_types: 1          # Angreifer untrainiert / betrunken / kampferfahren, passt sich an wiederholte Techniken an
+  injuries: 1                # verletzte Arme/Beine schwächen passende Techniken und das Tempo
+  environment_variation: 1   # manchmal Griff in die Kleidung (enger Gang seit 7.12.2026 aus: offener Raum)
+  calibrated: 1             # 1 = kalibriertes Modell (echte Daten), 0 = altes Modell mit Annahmen
+  strength_composition: 1   # 1 = typischer Körperbau-Unterschied kleinere/grössere Person (Daten: Miller 1993), 0 = nur Grössenunterschied (Sensitivität)
+  # Realismus 2 (docs/MODELL.md 3e), Standard in den anderen Configs: aus
+  freeze: 1                  # Schrecksekunde am Anfang (0–1.5 s je nach Erfahrung), unter Stress langsamer
+  hard_ground: 1             # in 50 % der Kämpfe harter Boden: Takedown und Schläge am Boden verletzen stärker
+  parameter_noise: 0.3       # Streuung unsicherer Annahmen pro Episode ±30 % (Stress, Angreifer, empfindliche Ziele)

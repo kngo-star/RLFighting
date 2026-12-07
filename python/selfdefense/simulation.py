@@ -125,7 +125,7 @@ class CombatSimulation:
         self.half_x = self.half_z = self.S.arena_half_size
         self.freeze_left, self.hard_surface = 0.0, False
         self.noise_stress = self.noise_attacker_hit = self.noise_takedown = 1.0
-        self.sensitive_floor = 0.0
+        self.sensitive_floor, self.sensitive_effect = 0.0, 1.0
 
     def R(self, a=0.0, b=1.0):
         return a + (b - a) * self.rng.random()
@@ -179,8 +179,9 @@ class CombatSimulation:
             u = S.parameter_noise
             self.noise_stress, self.noise_attacker_hit, self.noise_takedown = self.R(1 - u, 1 + u), self.R(1 - u, 1 + u), self.R(1 - u, 1 + u)
             self.sensitive_floor = self.R(0.0, 2 * u)
+            self.sensitive_effect = self.R(max(0.0, 1 - 2 * u), 1.0)
         else:
-            self.noise_stress = self.noise_attacker_hit = self.noise_takedown = 1.0
+            self.noise_stress = self.noise_attacker_hit = self.noise_takedown = self.sensitive_effect = 1.0
             self.sensitive_floor = 0.0
         self.half_z = S.arena_half_size
         self.half_x = min(S.arena_half_size, CORRIDOR_HALF_WIDTH) if self.corridor else S.arena_half_size
@@ -439,6 +440,8 @@ class CombatSimulation:
                     if t.self_damage > 0:
                         self._hurt(t.self_damage)
                     stun = t.stun_factor * dmg * 6 * self.ap.stun  # betrunken: weniger schmerzempfindlich
+                    if self.sensitive_effect < 1 and is_sensitive(t):
+                        stun *= self.sensitive_effect   # Streuung (Realismus 2)
                     self.att_stun = max(self.att_stun, stun)
                     if stun > 0.5:
                         self._last_effective = index

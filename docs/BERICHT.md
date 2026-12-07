@@ -2,14 +2,14 @@
 
 Datengestützte Selbstschutz-Trainings für Berufsgruppen mit Aggressionsrisiko
 
-Stand: 27. November 2026, Ergebnisse in Python am 4. Dezember 2026 mit dem Modell vom Dezember neu gerechnet (`docs/ERGEBNISSE_DEZEMBER.md`) · Kopie des Online-Berichts: https://claude.ai/artifact/6KYNCDy6Zj8LvNM8nm3tvf
+Stand: 7. Dezember 2026 (Monte Carlo, A2C, Begründung der Verfahren, Abschlusstraining in Unity, Realismus 2), Ergebnisse in Python am 4. Dezember 2026 mit dem Modell vom Dezember neu gerechnet (`docs/ERGEBNISSE_DEZEMBER.md`) · Kopie des Online-Berichts: https://claude.ai/artifact/6KYNCDy6Zj8LvNM8nm3tvf
 (Die Grafiken sind nur im Online-Bericht. Wer dort weiterschreibt, muss diese Datei neu exportieren.)
 
 ## Management Summary
 
 Wir zeigen, wie ein Arbeitgeber mit Reinforcement Learning einen kurzen, gezielten Selbstschutz-Kurs für sein Personal planen kann. Ein RL-Agent lernt in einer Simulation, sich als körperlich unterlegene Person aus sechs typischen Notlagen zu befreien und zu fliehen. Unser *Kursplaner* nutzt den Agenten, um für eine Berufsgruppe die Techniken zu finden, die am meisten bringen.
 
-Im Modell vom Dezember 2026 (59 Techniken, Stress, kampferfahrene Angreifer) heben zwei Techniken, Ellbogenschlag und Brücke/Rolle, die Fluchtquote für alle vier Berufsgruppen von 13 bis 23 % auf rund 87 %. Eine bis zwei weitere Techniken bringen 90 bis 93 %. Im alten, weniger strengen Modell waren es mit zwei Techniken 97 bis 98 %. Für Personal nach einem Kurstag wählt der Kursplaner einfachere Techniken (Kniestoss statt Ellbogen) und kommt auf 77 bis 87 %. Diese Zahlen sind in Python gerechnet; die Bestätigung in Unity steht noch aus. Wir lösen das Problem mit den Verfahren aus dem Unterricht: Q-Learning mit ε-greedy, Softmax und UCB sowie PPO in Unity. Die Ergebnisse gelten für ein Modell und müssten in einem Pilotkurs bestätigt werden.
+Im Modell vom Dezember 2026 (59 Techniken, Stress, kampferfahrene Angreifer) heben zwei Techniken, Ellbogenschlag und Brücke/Rolle, die Fluchtquote für alle vier Berufsgruppen von 13 bis 23 % auf rund 87 %. Eine bis zwei weitere Techniken bringen 90 bis 93 %. Im alten, weniger strengen Modell waren es mit zwei Techniken 97 bis 98 %. Für Personal nach einem Kurstag wählt der Kursplaner einfachere Techniken (Kniestoss statt Ellbogen) und kommt auf 77 bis 87 %. Diese Zahlen sind in Python gerechnet; die Bestätigung in Unity steht noch aus. Wir lösen das Problem mit den Verfahren aus dem Unterricht: Monte Carlo und Q-Learning (mit ε-greedy, Softmax und UCB), DQN, A2C und REINFORCE mit Baseline sowie PPO in Unity. Warum wir welches Verfahren wofür nutzen und andere bewusst nicht, begründen wir im Abschnitt «Warum diese Verfahren». Die Ergebnisse gelten für ein Modell und müssten in einem Pilotkurs bestätigt werden.
 
 ## Business Case
 
@@ -84,10 +84,10 @@ Die echten Daten stellen nur die Umgebung ein. Die Vorfallstatistik des Kunden f
 | Agent | die kleinere Person (`DefenderAgent.cs`) |
 | Umgebung | Kampfsimulation mit skriptgesteuertem Angreifer, 1.0- bis 1.8-mal so schwer |
 | Start (6 Notlagen) | Handgelenk gepackt, an die Wand gedrückt, Umklammerung von hinten, Würgen von vorne, am Boden unten, in der Ecke mit Schlägen |
-| Zustand s | PPO: 47 Werte (Szenario, Stil, Grössen- und Kraftverhältnis, Gesundheit, Griff, Zustand des Angreifers, Abstand, Wand, Zeit). Q-Learning: 648 Stufen (Griff × Abstand × Gesundheit × Angreifer × Wand × Boden) |
-| Aktion a | Technik (28 inkl. «nichts tun») und bei PPO zusätzlich Bewegung (5) |
+| Zustand s | PPO in Unity: 47 Werte (Szenario, Stil, Grössen- und Kraftverhältnis, Gesundheit, Griff, Zustand des Angreifers, Abstand, Wand, Zeit), im Lauf «realistisch» 49 (dazu Erfahrung und harter Boden). Q-Learning und Monte Carlo: 648 Stufen (Griff × Abstand × Gesundheit × Angreifer × Wand × Boden) |
+| Aktion a | Technik (59 inkl. «nichts tun» seit Dezember 2026, vorher 28) und bei PPO in Unity zusätzlich Bewegung (5) |
 | Übergang P(s′\|s,a) | die Simulation, zufällig (Treffer gelingt oder nicht); der Agent kennt sie nicht |
-| Episode | endet bei Flucht (≥ 3 m frei), Niederlage oder nach 30 s |
+| Episode | endet bei Flucht (≥ 3 m frei), Niederlage oder nach 30 s. Alle Kämpfe spielen in einer offenen Arena (8 × 8 m, niedrige Randkante); den engen Gang haben wir am 7.12. entfernt, damit man beide Personen jederzeit sieht |
 
 **Kampfstil = Action Masking:** Ein Stil ist eine Teilmenge der Techniken. Ein Boxer kann also keinen Hüftwurf. Zusätzlich sperrt die Maske Techniken, die in der Lage unmöglich sind, etwa einen Seitwärtstritt am Boden. Der Kursplaner nutzt denselben Mechanismus: Ein Kurs ist ebenfalls eine Teilmenge der Techniken.
 
@@ -136,21 +136,79 @@ Der Ausdruck in der Klammer ist der TD-Fehler (Temporal Difference). Der Agent l
 
 UCB lernt am besten, in beiden Modellen. UCB probiert jede erlaubte Technik in jeder Lage mindestens einmal aus und übersieht so auch seltene, aber rettende Techniken. Softmax fällt bei Stilen mit vielen Techniken weit zurück (Wing Tsun 21 %, alle Techniken 29 %, Ju-Jutsu 31 %), bei Stilen mit wenigen hält es mit (Boxen 72 %, Krav Maga 93 %). Mit dem grösseren Katalog verteilt Softmax die Versuche auf zu viele mittelmässige Techniken und legt sich auf frühe Schätzungen fest. Pro Stil und Verfahren ist es ein Trainingslauf: Unterschiede unter etwa 5 Prozentpunkten sind nicht sicher.
 
+**Monte Carlo (Woche 6), `python/montecarlo.py`:** Monte Carlo lernt aus ganzen Episoden. Der Agent spielt einen Kampf bis zum Ende und rechnet dann rückwärts für jeden Schritt den echten Return aus. Für jedes Paar (Zustand, Technik) zählt nur der erste Besuch in der Episode (first-visit), und der Q-Wert ist der Mittelwert aller bisherigen Returns:
+
+```latex
+G_t = r_{t+1} + \gamma\, G_{t+1}, \qquad Q(s,a) \leftarrow Q(s,a) + \frac{1}{N(s,a)} \left[ G_t - Q(s,a) \right]
+```
+
+Im Unterschied zu Q-Learning schätzt Monte Carlo nichts vom nächsten Zustand (kein Bootstrapping), sondern wartet auf das echte Ergebnis. Das passt zu unserem Problem, weil jeder Kampf sicher endet und die wichtigste Belohnung (Flucht) erst am Schluss kommt. Für einen fairen Vergleich nutzt Monte Carlo dieselben 648 Zustände, dieselbe ε-greedy-Exploration und gleich viele Episoden wie Q-Learning.
+
+**Monte Carlo gegen Q-Learning nach Grösse des Angreifers** (6 Stile, je 5'000 Episoden, 2 Seeds, 150 Test-Episoden pro Notlage, kalibriert, offener Raum; volle Tabelle und Grafiken in `docs/montecarlo/`):
+
+| Grösse des Angreifers | Zufall | Q-Learning (TD) | Monte Carlo |
+| --- | ---: | ---: | ---: |
+| 1.0x (gleich schwer) | 66 % | 92 % | 96 % |
+| 1.5x | 48 % | 89 % | 89 % |
+| 1.8x | 41 % | 86 % | 86 % |
+
+| Stil | Verlust 1.0x → 1.8x, Q-Learning | Verlust 1.0x → 1.8x, Monte Carlo | Streuung zwischen Seeds bei 1.8x (Q-Learning / MC) |
+| --- | ---: | ---: | ---: |
+| Boxen | 17 Punkte | 30 Punkte | ±20 / ±2 |
+| Karate | 20 | 21 | ±2 / ±2 |
+| Muay Thai | 3 | 5 | ±4 / ±1 |
+| Ju-Jutsu, Krav Maga, Wing Tsun | 0 bis 1 | 0 bis 1 | ±0 / ±1 |
+
+Drei Befunde: (1) Im Mittel lernen beide gleich gut; nur gegen gleich schwere Angreifer liegt Monte Carlo etwas vorne. (2) Monte Carlo ist hier **stabiler zwischen Trainingsläufen** (Boxen ±2 statt ±20 Punkte). Das wirkt zunächst gegen das Lehrbuch, wonach Monte Carlo wegen der ganzen Returns eine hohe Varianz hat. Die Varianz betrifft aber das einzelne Update; weil Monte Carlo mittelt und nicht von eigenen, anfangs falschen Schätzungen ausgeht (Q-Learning mit konstanter Lernrate und Maximum über Schätzungen), landet es in unserem Problem mit spärlicher End-Belohnung verlässlicher am selben Ergebnis. (3) Beide Verfahren zeigen dieselbe Kernaussage: Boxen und Karate brechen gegen grössere Angreifer ein, Ju-Jutsu, Krav Maga und Wing Tsun fast nicht. Die Aussage hängt also nicht am Lernverfahren.
+
+Die Fluchtquoten selbst sind übrigens auch Monte-Carlo-Schätzungen: Jede Zahl im Bericht ist ein Mittelwert über viele simulierte Kämpfe.
+
 **PPO in Unity (Woche 9/11):** Ein neuronales Netz (2 × 256 Neuronen) ist die Policy π(a|s,θ). PPO ist ein Actor-Critic-Verfahren: Der Actor wählt die Aktion, der Critic schätzt, wie gut die Lage ist. Es baut auf REINFORCE aus Woche 9 auf. Zwei Ergänzungen machen das Lernen stabiler: Jedes Update darf die Policy nur begrenzt ändern (Clip ε = 0.2), und der Vorteil mischt Monte Carlo und TD (λ = 0.95). Weitere Werte: γ = 0.99, Lernrate 3·10⁻⁴, Update nach 10'240 Schritten, 16 Arenen parallel. Optional gibt es Curriculum Learning: Der Angreifer wird schrittweise grösser.
+
+**A2C und REINFORCE mit Baseline (Woche 12), `python/a2c.py`:** Diese beiden Verfahren haben wir selbst geschrieben, um den Weg von REINFORCE zu PPO nachzuvollziehen. Der Actor π(a|s,θ) gibt pro Technik eine Wahrscheinlichkeit aus, der Critic V(s,w) schätzt den noch zu erwartenden Return. Der Vorteil A = G − V(s) sagt, ob eine Technik besser oder schlechter war als erwartet; der Actor macht gute Techniken wahrscheinlicher, der Critic nähert seine Schätzung an G an. Mit `--n` wählt man die Variante aus den Folien: `--n 0` ist REINFORCE mit Baseline (wartet bis zum Episodenende, also Monte Carlo), `--n 1` ist Actor-Critic mit 1-Schritt-TD, `--n 5` ist A2C mit 5-Schritt-Return (Standard). PPO ist dieselbe Idee mit zwei Ergänzungen: Clipping verhindert zu grosse Schritte, und jedes Datenstück wird mehrmals genutzt.
 
 **Bezug zu den Kurswochen:**
 
 | Woche | Thema | Wo im Projekt |
 | --- | --- | --- |
 | 1 | Agent–Umwelt-Schleife, Policy, Value, Reward, Diskont | `DefenderAgent.cs`, Reward-Tabelle, γ in Config und Code |
-| 3/4 | modellfrei: wertbasiert vs. policy-basiert; Monte Carlo | Q-Learning und PPO; λ = 0.95 mischt MC und TD |
-| 6 | MDP, Temporal Difference, Q-Learning | Zustand, Aktionen, Simulation; Q-Update in beiden Q-Learning-Dateien |
+| 3/4 | modellfrei: wertbasiert vs. policy-basiert; Monte Carlo | Q-Learning und PPO; λ = 0.95 mischt MC und TD; Monte Carlo als eigenes Verfahren (`python/montecarlo.py`) |
+| 6 | MDP, Monte Carlo, Temporal Difference, Q-Learning | Zustand, Aktionen, Simulation; Q-Update in beiden Q-Learning-Dateien; MC gegen TD auf derselben Umgebung |
 | 7 | FrozenLake, Markov-Eigenschaft, Erfolgsrate über viele Episoden | erweiterter Zustand (Griff, Angreifer, Wand); Test mit eigenen Seeds |
 | 9 | REINFORCE mit neuronaler Policy, Deep Q-Learning | PPO als Weiterentwicklung von REINFORCE; DQN mit Maske und Double DQN (`python/train.py`) |
 | 10 | Gymnasium: reset, step, terminated, truncated | Gymnasium-Umgebung `python/selfdefense/env.py` |
 | 11 | Actor-Critic, Exploration (ε-greedy, Softmax, UCB), modellbasiertes RL | PPO; drei Explorationsarten; Abgrenzung: Kalibrierung ändert die Umgebung, nicht den Agenten |
+| 12 | Actor-Critic: REINFORCE mit Baseline, A2C, PPO | `python/a2c.py` (selbst geschrieben, n-Schritt-Return wählbar), PPO in Unity und Python |
 
-Value Iteration (Dynamic Programming) setzen wir nicht um. Sie braucht ein bekanntes Modell P(s′|s,a), und das hat unser Agent nicht.
+### Warum diese Verfahren und andere nicht
+
+Wir haben die Verfahren nach fünf Kriterien ausgewählt. Massgebend ist, was das Problem verlangt: Der Zustand ist gemischt (Griff und Notlage sind Kategorien, Abstand, Gesundheit und Kraft sind Zahlen), pro Stil sind nur bestimmte Techniken erlaubt (Action Masking), die wichtigste Belohnung kommt erst am Ende, und das Ergebnis muss ein Trainer nachvollziehen können.
+
+| Kriterium | Frage | Was daraus folgt |
+| --- | --- | --- |
+| **Datenstruktur** | Wie sieht der Zustand aus, wie gross ist der Aktionsraum, gibt es ein Modell P(s′\|s,a)? | Kein bekanntes Modell → modellfrei. Kategorien und wenige Zahlen → Tabelle mit 648 Stufen reicht für die Kernfragen; die volle Lage (47 Zahlen) braucht ein neuronales Netz. 59 diskrete Techniken mit Maske → Verfahren für diskrete Aktionen mit Masking. |
+| **Interpretierbarkeit** | Kann ein Trainer nachvollziehen, warum eine Technik gewählt wird? | Eine Q-Tabelle kann man lesen («in dieser Lage diese Technik»). Darum rechnen der Kursplaner und die Ranglisten tabellarisch. Netze (DQN, A2C, PPO) nutzen wir für Leistung und Demo. |
+| **Stabilität** | Kommt bei mehreren Trainingsläufen dasselbe heraus? | Wir prüfen jedes Verfahren mit mehreren Seeds. PPO ist durch Clipping stabiler als A2C, Monte Carlo war hier stabiler als Q-Learning. Normales DQN versagte (5 %) und brauchte Maske und Double DQN. |
+| **Rechenaufwand** | Wie lange dauert ein Training, passt es auf einen Laptop? | Tabellenverfahren: unter 1 Minute pro Stil, darum für Ranglisten über 15 Stile × 6 Notlagen × 3 Grössen und für den Kursplaner (Hunderte Trainings). PPO in Unity: rund 1 Stunde für 6 Mio. Schritte, darum nur für das Endmodell und die Demo. Echte Körperphysik: Tage, darum bewusst nicht. |
+| **Zielmetrik** | Was messen wir? | Die Fluchtquote im Test mit eigenen Zufallszahlen, pro Notlage und Grösse des Angreifers, nicht der Reward im Training. Der Reward enthält Shaping-Anteile; die Fluchtquote ist das, was für den Kunden zählt. Dazu der Verlust von 1.0x auf 1.8x als Mass für Robustheit. |
+
+**Eingesetzt und wofür:**
+
+| Verfahren | Woche | Wofür wir es nutzen | Stärke | Schwäche |
+| --- | --- | --- | --- | --- |
+| Q-Learning (TD), ε-greedy / Softmax / UCB | 6, 7, 11 | Ranglisten, Kursplaner, Vergleich der Explorationsarten | schnell, lesbare Tabelle, lernt nach jedem Schritt | nur grobe 648 Stufen; streut zwischen Seeds |
+| Monte Carlo (first-visit) | 6 | Vergleich MC gegen TD, Prüfung der Grössen-Aussage | passt zu Episoden mit End-Belohnung, kein Bootstrapping, hier stabiler | lernt erst am Episodenende; nur tabellarisch |
+| DQN mit Maske und Double DQN | 9 | volle Lage statt 648 Stufen | sieht alle Zahlen | ohne Maske und Double DQN instabil (5 %) |
+| A2C, REINFORCE mit Baseline | 12 | den Weg zu PPO nachvollziehen, eigener Code | Actor-Critic transparent selbst geschrieben | empfindlicher auf Lernraten als PPO |
+| PPO | 9, 11, 12 | Endmodell in Unity und Demo, beste Leistung in Python | stabil (Clipping), nutzt Daten mehrfach, 16 Arenen parallel | langsamer, als Netz schwer zu lesen |
+
+**Bewusst nicht eingesetzt:**
+
+- **Value Iteration und Policy Iteration (Dynamic Programming, Woche 6):** Sie brauchen ein vollständiges Modell, also für jeden Zustand und jede Technik die Wahrscheinlichkeit jedes Folgezustands. Unsere Simulation hat Zufall, Kraft, Masse und Position; so eine Tabelle gibt es nicht und liesse sich nur grob schätzen. Wir haben deshalb bewusst modellfrei gearbeitet.
+- **Modellbasiertes RL und Planen (Woche 11):** Der Agent müsste das Modell erst lernen; bei einer schnellen Simulation bringt das kaum Vorteile, aber zusätzliche Fehlerquellen. Sinnvoll wäre es mit echten Vorfallberichten (Ausblick).
+- **SARSA:** Liefert fast dieselben Erkenntnisse wie Q-Learning (on-policy statt off-policy); Monte Carlo zeigt den Unterschied zu TD deutlicher.
+- **Verfahren für kontinuierliche Aktionen (z. B. SAC, DDPG):** Unsere Aktionen sind Techniken, also diskret. Diese Verfahren passen nicht zur Maske pro Kampfstil.
+- **Multi-Agent RL (Literatur: Albrecht et al.):** Ein lernender Angreifer wäre denkbar, würde aber Gewalt optimieren. Das widerspricht unserem Ziel (Ethik, Punkt 1). Der Angreifer bleibt ein Skript mit Daten aus UFC und Studien.
 
 ### Werkzeuge: Python für die Ergebnisse, Unity für die Demo
 
@@ -211,6 +269,37 @@ Fünf Beobachtungen:
 
 Die Zahlen der Tabelle stammen aus einer Nachprüfung mit neuen Zufallszahlen (3 Trainingsläufe, 300 Tests pro Notlage). Volle Ausgabe mit allen Varianten: `docs/ERGEBNISSE_DEZEMBER.md`, alter C#-Lauf: `analysis/kursplan/`.
 
+## Abschlusstraining in Unity und Realismus 2 (7. Dezember 2026)
+
+<!-- ABSCHLUSSTRAINING -->
+
+### Realismus 2: was wir zusätzlich eingebaut haben
+
+Nach der Frage «Wie wird das Training realistischer?» haben wir vier Erweiterungen eingebaut, in C# und Python gleich (docs/MODELL.md 3e). Alle sind Schalter; ausgeschaltet rechnet die Simulation Zahl für Zahl wie vorher (geprüft).
+
+| Erweiterung | Was sie tut | Grundlage |
+| --- | --- | --- |
+| **Erfahrung gemischt** | Jede Episode zieht zufällig Kurs, Fortgeschritten oder Experte; der Agent sieht die Stufe. Ein Modell deckt so alle drei Gruppen ab, statt nur «Experte». | Zielgruppe des Kunden hat meist einen Kurstag |
+| **Schrecksekunde und langsamere Reaktion** | Am Anfang erstarrt die kleinere Person zufällig 0 bis 1.5 s (Kurs), 1.0 s (Fortgeschritten), 0.5 s (Experte). Unter Stress dauern Techniken 7.5 bis 15 % länger. | Erstarren unter Bedrohung ist gut belegt; die Dauer ist eine Annahme |
+| **Harter Boden** | In der Hälfte der Kämpfe ist der Boden hart (Strasse statt Matte): Ein Takedown verletzt zusätzlich, Schläge am Boden wirken 20 % stärker. | Richtung klar, Grösse Annahme |
+| **Streuung unsicherer Annahmen** | Pro Episode werden Stresswirkung, Trefferquote und Takedowns des Angreifers um ±30 % gestreut; Treffer an Augen, Leiste und Kehlkopf hängen zufällig 0 bis 60 % von der Kraft ab und betäuben nur zu 40 bis 100 %. So kann sich der Agent nicht auf eine einzelne, vielleicht falsche Annahme verlassen (vgl. Reward Hacking beim Schlag ins Gesicht). | Methode: Domain Randomization |
+
+**Wirkung (Q-Learning mit UCB, 6 Stile, kalibriert, ein Seed; `python/realismus2_vergleich.py`):**
+
+| Stil | Experte: bisher | Experte: realistisch | Kurs: bisher | Kurs: realistisch |
+| --- | ---: | ---: | ---: | ---: |
+| Untrainiert | 12 % | 7 % | 12 % | 4 % |
+| Boxen | 77 % | 75 % | 40 % | 28 % |
+| Karate | 82 % | 74 % | 48 % | 34 % |
+| Judo | 66 % | 63 % | 20 % | 11 % |
+| Krav Maga | 100 % | 99 % | 92 % | 80 % |
+| Wing Tsun | 99 % | 99 % | 91 % | 64 % |
+| **Mittel** | **73 %** | **69 %** | **51 %** | **37 %** |
+
+Das Modell wird strenger, vor allem nach einem Kurs (Mittel 51 → 37 %); beim Experten ändert sich wenig (73 → 69 %). Am deutlichsten verliert **Wing Tsun nach einem Kurs (91 → 64 %)**: Sobald die Wirkung von Treffern an Augen, Leiste und Kehlkopf nicht mehr sicher ist, fehlt der Vorsprung. Krav Maga hält sich besser (80 %), weil es auch Befreiungen und einfache Schläge hat. Das bestätigt Abschnitt 3d im Modell: Die Spitzenplätze hängen an der Wirkung empfindlicher Ziele, und genau die muss der Expertencheck klären. Ein Seed pro Zelle: Unterschiede unter etwa 10 Prozentpunkten sind nicht sicher.
+
+**Noch nicht eingebaut, weil es Menschen oder Daten braucht:** Expertencheck mit Trainerinnen und Trainern (Fragebogen fertig, `docs/EXPERTENCHECK.md`) und Ivans Strichliste aus Wettkampfvideos (`tools/kalibrierung/wettkampf_statistik.py`), die echte Trefferquoten pro Stil und Technik liefert. Ivans Videobewegungen ändern nur die Darstellung, nicht das Training.
+
 ## Ethik und Verantwortung
 
 Unser System soll Menschen schützen, nicht Gewalt optimieren. Diese Haltung ist an fünf Stellen im System selbst eingebaut, nicht nur im Text beschrieben.
@@ -231,17 +320,20 @@ Die wichtigste Grenze: Alle Ergebnisse gelten für unser Simulationsmodell, nich
 
 - **Modellannahmen bestimmen das Ergebnis:** Wie stark eine Technik wirkt, haben wir festgelegt oder aus Daten abgeleitet. Ein Beispiel ist der Schlag ins Gesicht (siehe Ergebnisse): Er wirkt im Modell unabhängig von der Grösse und ist deshalb sehr stark.
 - **Der Agent nutzt Schwächen des Modells aus:** Ein RL-Agent findet jede Lücke in den Spielregeln. Ein erster Lauf lernte, den Angreifer endlos zu schlagen statt zu fliehen, bis wir den Diskont auf Simulationszeit umgestellt haben.
-- **Was jetzt drin ist, aber geschätzt bleibt:** Stress, Erfahrung, Verletzungen, Angreifer-Typen, enge Gänge und Kleidungsgriffe (docs/MODELL.md 3c). Die Richtung stützen Studien, die genauen Grössen sind Annahmen und werden in der Sensitivitätsanalyse variiert. Ein wichtiger Befund: **Die Erfahrung wirkt stärker als der Stil.** Nach einem Kurs liegen fast alle Stile kaum über «untrainiert», nur einfache Techniken gegen empfindliche Ziele helfen deutlich. Im Kursplaner zeigt sich das deutlich: Nach einem Kurstag bringt der Ellbogen allein nur noch 54 % statt 87 %, vorne liegen Kniestoss und Kehlkopfstoss (siehe Ergebnisse).
+- **Was jetzt drin ist, aber geschätzt bleibt:** Stress, Erfahrung, Verletzungen, Angreifer-Typen und Kleidungsgriffe (docs/MODELL.md 3c), seit 7.12. auch Schrecksekunde, harter Boden und gestreute Annahmen (Realismus 2, MODELL.md 3e). Den engen Gang haben wir entfernt. Die Richtung stützen Studien, die genauen Grössen sind Annahmen und werden in der Sensitivitätsanalyse variiert. Ein wichtiger Befund: **Die Erfahrung wirkt stärker als der Stil.** Nach einem Kurs liegen fast alle Stile kaum über «untrainiert», nur einfache Techniken gegen empfindliche Ziele helfen deutlich. Im Kursplaner zeigt sich das deutlich: Nach einem Kurstag bringt der Ellbogen allein nur noch 54 % statt 87 %, vorne liegen Kniestoss und Kehlkopfstoss (siehe Ergebnisse).
 - **Die Spitzenplätze von Krav Maga und Wing Tsun hängen an einer Annahme:** wie stark Treffer an Augen, Leiste und Kehlkopf wirken. Dass sie unabhängig von der Grösse wirken, spielt dagegen kaum eine Rolle (Test in `docs/EMPFINDLICHE_ZIELE.md`). Bei halber Wirkung bleiben die beiden vorne, bei einem Viertel liegt Karate vorne. Genau diese Frage stellen wir im Expertencheck. Auch der Kehlkopfstoss im Kursplan hängt an dieser Annahme.
 - **Python und Unity rechnen bei einigen Techniken verschieden.** Daten und Rechenregeln sind gleich übersetzt (geprüft), trotzdem bewertet Python einzelne Techniken höher als Unity: Haken und Leberhaken um 30 bis 40 Prozentpunkte, Ellbogen und Brücke/Rolle um 5 bis 13. Die Ursache ist offen; klären lässt sie sich nur mit einem Lauf in C# (`docs/ERGEBNISSE_DEZEMBER.md`, Abschnitt 3). Bis dahin gelten die Python-Zahlen für Boxen und die Reihenfolge Ellbogen vor Kniestoss im Kursplan als unsicher.
 - **Der Kursplaner streut.** Q-Learning mit 2'000 Episoden ergibt für denselben Kurs je nach Trainingslauf 61 bis 96 %. Die Auswahl (2 Läufe) und die Nachprüfung (3 Läufe) sind darum nur auf etwa ±5 Prozentpunkte genau; Kurse, die weniger als etwa 10 Punkte auseinanderliegen, sind nicht sicher verschieden. Abhilfe: mehr Trainingsläufe pro Kandidat (dauert entsprechend länger) oder ein stabileres Verfahren wie PPO.
-- **Was fehlt:** Untergrund, Waffen, mehrere Angreifer, Zuschauer und Hilfe von aussen.
+- **Was fehlt:** Waffen, mehrere Angreifer, Zuschauer und Hilfe von aussen. Ausserdem beginnt jede Episode schon im Griff oder unter Schlägen; die Phase davor (Gefahr erkennen, früh weggehen), die laut Forschung am meisten schützt, ist nicht modelliert. Darum hilft «nur weglaufen» in der Simulation nie.
 - **Zufallsschwankungen:** Ergebnisse schwanken zwischen Trainingsläufen um einige Prozentpunkte. Wir mitteln deshalb über mehrere Seeds.
 - **Vorfallzahlen sind Annahmen:** Die Anteile der Notlagen pro Berufsgruppe haben wir geschätzt. Beim echten Kunden kommen sie aus seiner Vorfallstatistik.
 
 **Ausblick:**
 
 - **Von der Einsicht zur Trainingsempfehlung.** Heute zeigen die Ergebnisse, was *im Modell* wirkt. Nach Expertencheck und Pilotkurs lässt sich daraus eine Trainingsempfehlung mit Bedingungen machen: ein begründeter Vorschlag für Trainerinnen und Trainer, kein fertiger Lehrplan. Schon jetzt am belastbarsten (bleibt auch, wenn die Annahmen ±20–50 % falsch sind): wenige Techniken gut üben statt vieler; einfache Techniken zuerst (Kniestoss, Handballen, Daumen-Griff lösen, Gewicht senken), weil sie auch nach einem kurzen Kurs und unter Stress funktionieren; befreien und sofort fliehen statt weiterkämpfen; Training wirkt mehr als die Wahl des Stils. Einen bestimmten Kampfstil empfehlen wir bewusst nicht, solange die Wirkung von Treffern an Augen und Leiste offen ist.
+- **Ivans Strichliste übernehmen:** echte Trefferquoten und Zeiten pro Stil und Technik aus Wettkampfvideos, wo genug Fälle gezählt sind (mit 95-%-Bereich). Einschränkung: Augen, Leiste und Kehlkopf sind im Wettkampf verboten, dafür gibt es keine Daten.
+- **Annäherung vor dem Kontakt modellieren:** eine Notlage, die auf Abstand beginnt, damit Erkennen und frühe Flucht zählen.
+- **Mehrere Angreifer:** braucht eine Simulation mit mehr als einem Gegner und ist für dieses Projekt zu gross.
 - **Expertencheck durchführen** (`docs/EXPERTENCHECK.md`): Fragebogen und Ablauf für Trainerinnen und Trainer aus 13 Stilen sind fertig. Die Antworten fliessen direkt in die Annahmen (Komplexität, Stärken, Kraftabhängigkeit) und die Rangliste wird neu gerechnet.
 - **Echte Physik als nächster Schritt, bewusst nicht jetzt.** Statt Treffer als Zahl zu würfeln, könnten Körper mit Masse, Gelenken und Muskeln simuliert werden (z. B. Unity Physics mit Ragdolls oder ein Muskel-Skelett-Modell wie OpenSim). Wir haben das geprüft und verschoben: (1) Ein physikalischer Kampf braucht für jede Technik einen eigenen Bewegungs-Controller, der selbst erst gelernt werden muss. Das ist ein Forschungsprojekt für sich (Beispiele aus der Forschung brauchen Tage auf vielen Grafikkarten). (2) Training würde von Minuten auf Tage wachsen, weil jede Episode Tausende Physikschritte braucht statt einer einfachen Rechnung. (3) Realistischer wird es nur, wenn auch die Physik-Parameter stimmen (Gewebe, Gelenkwiderstand, Griffkraft); dafür gibt es noch weniger Daten als für unsere Kennzahlen. (4) Für die Frage «welche Techniken soll ein Kurs lehren» reicht die abstrakte Ebene, solange ihre Annahmen geprüft sind. Sinnvoll wäre echte Physik für einzelne Fragen, etwa ob ein bestimmter Hebel bei 1.8-fachem Gewicht noch mechanisch funktioniert.
 - Pilotkurs mit einem Kunden und Vorher-nachher-Messung (Sicherheitsgefühl, Vorfälle mit Verletzung, Ausfalltage).
