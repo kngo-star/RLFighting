@@ -158,7 +158,20 @@ Ohne Training kannst du die regelbasierte Baseline anschauen: Defender auswähle
 
 ## Training
 
-Im Projektordner (venv aktiv), dann jeweils in Unity **Play** drücken, sobald im Terminal
+**Am einfachsten (Abschlusstraining, 7.12.2026):** ein Skript, das die ML-Agents-Pakete prüft (numpy/protobuf/onnx auf die
+Versionen, die ML-Agents 1.1 verlangt), TensorBoard startet, den Bildschirm in 5-Minuten-Stücken aufnimmt (`recordings/`)
+und bis zum Ende trainiert. Gibt es den Lauf schon, macht es beim letzten Checkpoint weiter.
+
+```bash
+bash tools/abschlusstraining.sh                                                     # offen_v1: Modell Dezember, offener Raum
+bash tools/abschlusstraining.sh realistisch_v1 config/selfdefense_ppo_realistisch.yaml   # + Realismus 2 (MODELL.md 3e)
+python tools/auswertung_training.py offen_v1 realistisch_v1                         # Lernkurven und Tabellen → docs/training/
+```
+
+Wichtig: Mit PyTorch ab 2.9 stürzte ML-Agents beim ersten Speichern (500'000 Schritte) ab, weil der neue ONNX-Export
+protobuf 6 braucht. Das Skript stellt den Export auf `dynamo=False` und `onnx==1.15.0` um.
+
+Von Hand: im Projektordner (venv aktiv), dann jeweils in Unity **Play** drücken, sobald im Terminal
 „Start training by pressing the Play button“ erscheint:
 
 ```bash
@@ -364,6 +377,6 @@ mono kursplaner.exe alle 5 FaceStrike  # Sensitivität: ohne Schlag ins Gesicht
 
 ## Python-Version (Gymnasium + Stable-Baselines3)
 
-Im Ordner `python/` liegt dieselbe Simulation als Gymnasium-Umgebung, mit Q-Learning, DQN und PPO aus
+Im Ordner `python/` liegt dieselbe Simulation als Gymnasium-Umgebung, mit Monte Carlo, Q-Learning, A2C, DQN und PPO aus
 Stable-Baselines3 und dem Kursplaner. So wie im Unterricht (Woche 10). Unity bleibt die Demo.
 Anleitung: `python/README.md`.
