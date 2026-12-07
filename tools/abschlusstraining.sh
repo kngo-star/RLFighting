@@ -1,9 +1,8 @@
 #!/bin/bash
 # Abschlusstraining RLFighting (7.12.2026)
-#   1. alte Zweige auf GitHub löschen (alle sind in main enthalten)
-#   2. main auf GitHub pushen
-#   3. TensorBoard starten (Lernkurve live: http://localhost:6006)
-#   4. Bildschirmaufnahme in 5-Minuten-Stücken + PPO-Training bis zum Ende (6 Mio. Schritte)
+#   1. TensorBoard starten (Lernkurve live: http://localhost:6006)
+#   2. Bildschirmaufnahme in 5-Minuten-Stücken + PPO-Training bis zum Ende (6 Mio. Schritte)
+# GitHub (alte Zweige löschen, pushen) ist ein eigenes Skript: tools/github_aufraeumen.sh
 # Aufruf im Ordner RLFighting:   bash tools/abschlusstraining.sh
 # Wenn im Terminal "Start training by pressing the Play button" steht: in Unity auf Play drücken.
 
@@ -13,24 +12,13 @@ CONFIG=config/selfdefense_ppo_offen.yaml
 REC_DIR=recordings/$RUN
 mkdir -p "$REC_DIR"
 
-echo "== 1/4 Alte Zweige auf GitHub löschen"
-for b in flucht-anzeige realismus staerken-pro-stil erweiterter-technik-katalog \
-         backup/erweiterter-technik-katalog-original wip/ppo-ohne-unity \
-         python-modell-dezember wettkampfvideos; do
-  git push origin --delete "$b" 2>&1 | tail -1
-done
-git fetch --prune origin -q
-
-echo "== 2/4 main auf GitHub pushen"
-git push origin main || echo "!! Push fehlgeschlagen. Das Training startet trotzdem."
-
 source venv/bin/activate
 
-echo "== 3/4 TensorBoard: http://localhost:6006"
+echo "== 1/2 TensorBoard: http://localhost:6006"
 pkill -f "tensorboard --logdir results" 2>/dev/null
 nohup tensorboard --logdir results --port 6006 > "$REC_DIR/tensorboard.log" 2>&1 &
 
-echo "== 4/4 Bildschirmaufnahme und Training"
+echo "== 2/2 Bildschirmaufnahme und Training"
 # Aufnahme in Stücken von 5 Minuten, solange das Training läuft (jedes Stück ist eine fertige .mov-Datei)
 (
   i=1
