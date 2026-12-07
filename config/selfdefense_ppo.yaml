@@ -44,4 +44,4 @@ environment_parameters:
   experience: 2              # Erfahrung der kleineren Person: 0 = Kurs, 1 = Fortgeschritten, 2 = Experte
   attacker_types: 1          # Angreifer untrainiert / betrunken / kampferfahren, passt sich an wiederholte Techniken an
   injuries: 1                # verletzte Arme/Beine schwächen passende Techniken und das Tempo
-  environment_variation: 1   # manchmal enger Gang (2.2 m), manchmal Griff in die Kleidung
+  environment_variation: 1   # manchmal Griff in die Kleidung (enger Gang seit 7.12.2026 aus: offener Raum)

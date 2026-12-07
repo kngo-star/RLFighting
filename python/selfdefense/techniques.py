@@ -606,7 +606,8 @@ def predictability(uses_this_episode):
 
 
 # Umgebung: enger Gang (2.2 m breit) und Griff in die Kleidung (Annahmen)
-CORRIDOR_CHANCE, CORRIDOR_HALF_WIDTH, CLOTHING_CHANCE = 0.3, 1.1, 0.5
+# Enger Gang seit 7.12.2026 aus (wie TechniqueLibrary.cs): alle Kämpfe im offenen Raum. Früher 0.3.
+CORRIDOR_CHANCE, CORRIDOR_HALF_WIDTH, CLOTHING_CHANCE = 0.0, 1.1, 0.5
 CLOTHING_RELEASE_FACTOR = 0.8
 # Verletzungen: Wirkung × (1 − 0.5 × Verletzung), Tempo × (1 − 0.3 × Beinverletzung)
 INJURY_EFFECT, INJURY_SPEED = 0.5, 0.3

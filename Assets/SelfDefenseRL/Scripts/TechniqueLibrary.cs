@@ -897,8 +897,9 @@ namespace SelfDefenseRL
             Math.Max(0.8f, 1f - 0.05f * Math.Max(0, usesThisEpisode - 3));
 
         // ---------------------------------------------------------------- Umgebung (environment_variation)
-        /// <summary>Anteil Episoden in einem engen Gang (2.2 m breit) und mit Griff in die Kleidung (Annahmen).</summary>
-        public static float CorridorChance = 0.3f, CorridorHalfWidth = 1.1f, ClothingChance = 0.5f;
+        /// <summary>Anteil Episoden mit Griff in die Kleidung (Annahme). Enger Gang: seit 7.12.2026 aus (CorridorChance 0),
+        /// alle Kämpfe spielen im offenen Raum, damit beide Personen frei sichtbar sind. Früher 0.3 (30 % in 2.2 m breitem Gang).</summary>
+        public static float CorridorChance = 0f, CorridorHalfWidth = 1.1f, ClothingChance = 0.5f;
         /// <summary>Griffe in die Kleidung (Kragen, Jacke) sind schwerer zu lösen als am nackten Handgelenk (Annahme).</summary>
         public static float ClothingReleaseFactor = 0.8f;
 

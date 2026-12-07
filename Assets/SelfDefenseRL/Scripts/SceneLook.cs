@@ -7,7 +7,7 @@ namespace SelfDefenseRL
     /// <summary>
     /// Schönere Darstellung, nur Optik (keine Auswirkung auf Simulation oder Training):
     ///  - warmes Hauptlicht mit weichen Schatten + kühles Fülllicht, Himmel, Umgebungslicht, Kantenglättung
-    ///  - Trainingsmatte als Boden (Matten-Fugen, Mittelkreis), Betonwände, dunkler Hallenboden rundherum
+    ///  - Trainingsmatte als Boden (Matten-Fugen, Mittelkreis), niedrige Randkante (offener Raum), dunkler Hallenboden rundherum
     ///  - Fluchtradius: Ring um den Angreifer – ist die kleinere Person ausserhalb, ist die Flucht gelungen
     /// Wird automatisch in jeder Szene mit Arenen erzeugt; man muss die Szene dafür nicht neu bauen.
     /// Alle Änderungen gelten nur während Play und werden danach zurückgesetzt.
@@ -20,6 +20,10 @@ namespace SelfDefenseRL
         public bool improveLighting = true;
         public bool texturedFloor = true;
         public bool hallFloor = true;
+        /// <summary>Offener Raum: Randwände nur als niedrige Kante, damit man beide Personen von jeder Kameraposition frei sieht.
+        /// Die Simulation rechnet weiter mit dem Rand (z. B. "gegen die Wand gedrückt"), nur die Optik ist niedriger.</summary>
+        public bool openArena = true;
+        public float edgeHeight = 0.25f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void AutoCreate()
@@ -55,7 +59,16 @@ namespace SelfDefenseRL
                     var rend = child.GetComponent<Renderer>();
                     if (rend == null) continue;
                     if (child.name == "Floor" && floorMat != null) rend.sharedMaterial = floorMat;
-                    else if (child.name == "Wall" && wallMat != null) rend.sharedMaterial = wallMat;
+                    else if (child.name == "Wall")
+                    {
+                        if (wallMat != null) rend.sharedMaterial = wallMat;
+                        if (openArena)
+                        {
+                            var sc = child.localScale; var lp = child.localPosition;
+                            child.localScale = new Vector3(sc.x, edgeHeight, sc.z);
+                            child.localPosition = new Vector3(lp.x, edgeHeight * 0.5f, lp.z);
+                        }
+                    }
                 }
                 rings.Add(new Ring { view = v, line = CreateRing(v.transform, ringMat) });
 
