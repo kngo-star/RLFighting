@@ -17,6 +17,8 @@ import random
 from dataclasses import dataclass
 
 from . import calibration as cal
+from .techniques import (HARD_GROUND_CHANCE, HARD_GROUND_STRIKE_FACTOR, HARD_GROUND_TAKEDOWN_DAMAGE, freeze_max,
+                         is_sensitive, stress_slowdown)
 from .techniques import (ATTACKER_PROFILES, CLOTHING_CHANCE, CLOTHING_RELEASE_FACTOR, CORRIDOR_CHANCE,
                          CORRIDOR_HALF_WIDTH, INDEX, INJURY_EFFECT, INJURY_SPEED, TECHNIQUES, AttackerKind, BodyPart,
                          Context, Defense, Experience, Grip, Move, Region, Scenario, Style, TechniqueClass,
@@ -52,7 +54,11 @@ class Settings:
     experience: Experience = Experience.Experte
     attacker_types: bool = True       # Angreifer untrainiert / betrunken / kampferfahren
     injuries: bool = True             # verletzte Arme/Beine schwächen Techniken und Tempo
-    environment_variation: bool = True  # enger Gang, Griff in die Kleidung
+    environment_variation: bool = True  # Griff in die Kleidung (enger Gang seit 7.12.2026 aus)
+    # ---- Realismus 2 (7.12.2026, Standard aus, wie CombatSimulation.cs; Modell "realistisch" schaltet sie ein)
+    freeze: bool = False              # Schrecksekunde am Anfang, unter Stress langsamer
+    hard_ground: bool = False         # harter Boden in 50 % der Episoden
+    parameter_noise: float = 0.0      # Streuung unsicherer Annahmen pro Episode (0.3 = ±30 %)
 
     @classmethod
     def classic(cls, **kw):
@@ -117,6 +123,9 @@ class CombatSimulation:
         self.S = settings or Settings()
         self.done = True
         self.half_x = self.half_z = self.S.arena_half_size
+        self.freeze_left, self.hard_surface = 0.0, False
+        self.noise_stress = self.noise_attacker_hit = self.noise_takedown = 1.0
+        self.sensitive_floor = 0.0
 
     def R(self, a=0.0, b=1.0):
         return a + (b - a) * self.rng.random()
@@ -163,6 +172,16 @@ class CombatSimulation:
         self.ap = ATTACKER_PROFILES[self.attacker]
         self.corridor = S.environment_variation and self.R() < CORRIDOR_CHANCE
         self.clothing_grip = S.environment_variation and self.R() < CLOTHING_CHANCE
+        # Realismus 2 (nur ziehen, wenn eingeschaltet → sonst gleiche Zufallsfolge wie vorher)
+        self.freeze_left = self.R(0.0, freeze_max(S.experience)) if S.freeze else 0.0
+        self.hard_surface = S.hard_ground and self.R() < HARD_GROUND_CHANCE
+        if S.parameter_noise > 0:
+            u = S.parameter_noise
+            self.noise_stress, self.noise_attacker_hit, self.noise_takedown = self.R(1 - u, 1 + u), self.R(1 - u, 1 + u), self.R(1 - u, 1 + u)
+            self.sensitive_floor = self.R(0.0, 2 * u)
+        else:
+            self.noise_stress = self.noise_attacker_hit = self.noise_takedown = 1.0
+            self.sensitive_floor = 0.0
         self.half_z = S.arena_half_size
         self.half_x = min(S.arena_half_size, CORRIDOR_HALF_WIDTH) if self.corridor else S.arena_half_size
 
@@ -229,13 +248,13 @@ class CombatSimulation:
 
     @property
     def can_move(self):
-        return not self.done and self.grip == Grip.None_ and not self.def_grounded and self.def_busy <= 0
+        return not self.done and self.grip == Grip.None_ and not self.def_grounded and self.def_busy <= 0 and self.freeze_left <= 0
 
     def is_available(self, index):
         """Action Masking: Technik gehört zum Stil, passt zur Lage, Distanz und Ausdauer reichen."""
         if index == 0:
             return True
-        if self.done or self.def_busy > 0:
+        if self.done or self.def_busy > 0 or self.freeze_left > 0:
             return False
         t = TECHNIQUES[index]
         if not allowed(t, self.style, self.S.dirty_tricks_for_all, self.S.extended_techniques):
@@ -265,7 +284,10 @@ class CombatSimulation:
 
     def duration_of(self, index):
         t = TECHNIQUES[index]
-        return max(0.05, cal.duration(t) if self.S.calibrated else t.duration)
+        d = cal.duration(t) if self.S.calibrated else t.duration
+        if self.S.freeze and self.S.stress:
+            d *= stress_slowdown(self.S.experience)   # unter Stress langsamer (Realismus 2)
+        return max(0.05, d)
 
     def _base_accuracy(self, t):
         return cal.accuracy(t, self.context()) if self.S.calibrated else t.accuracy
@@ -275,7 +297,7 @@ class CombatSimulation:
         """Trefferquote mit Stärke des Stils, Erfahrung, Stress, Verletzungen und Anpassung des Angreifers."""
         S = self.S
         p = skill_accuracy(self._base_accuracy(t), self.style, t, self._skill_scale) if S.style_skills else self._base_accuracy(t)
-        pen = accuracy_penalty(t, S.experience, S.stress)
+        pen = accuracy_penalty(t, S.experience, S.stress, self.noise_stress)
         if pen > 0:
             p = _logistic(_logit(p) - pen)
         if S.injuries:
@@ -313,7 +335,7 @@ class CombatSimulation:
 
     def _execution(self, t):
         """Ausführungsqualität für Techniken ohne Trefferwurf (Lösen, Unterhaken): Stress und Erfahrung."""
-        pen = accuracy_penalty(t, self.S.experience, self.S.stress)
+        pen = accuracy_penalty(t, self.S.experience, self.S.stress, self.noise_stress)
         q = _logistic(_logit(0.8) - pen) / 0.8 if pen > 0 else 1.0
         if self.S.injuries:
             q *= self.injury_factor(t)
@@ -339,6 +361,8 @@ class CombatSimulation:
         if self.done:
             return
         self.time += dt
+        if self.freeze_left > 0:
+            self.freeze_left = max(0.0, self.freeze_left - dt)
         if self.can_move and self._pending_move != Move.Stay:
             self._move_defender(self._pending_move, dt)
         if self.def_busy > 0:
@@ -389,7 +413,10 @@ class CombatSimulation:
         if not (t.contexts & ctx):
             return  # Lage hat sich geändert -> verpufft
         eff = 0.5 + 0.5 * self.def_stamina
-        power = (1.0 / self.mass_ratio) ** max(t.mass_scaling, S.mass_scaling_floor)
+        scaling = max(t.mass_scaling, S.mass_scaling_floor)
+        if self.sensitive_floor > 0 and is_sensitive(t):
+            scaling = max(scaling, self.sensitive_floor)   # Streuung (Realismus 2)
+        power = (1.0 / self.mass_ratio) ** scaling
         stunned = self.att_stun > 0 or self.att_down > 0
         skill = self.skill_effect(t)  # Stärke des Stils (1 = keine)
         exe = self._execution(t) if (S.stress or S.injuries or S.experience != Experience.Experte) else 1.0
@@ -529,7 +556,8 @@ class CombatSimulation:
     def _attacker_decide(self):
         r = self.R()
         td_keep = 1.0 - self.defense.takedown  # Takedown-Abwehr des Stils (1 = keine)
-        td = (cal.takedown_chance() if self.S.calibrated else self.S.takedown_chance) * td_keep * self.ap.takedown
+        td = ((cal.takedown_chance() if self.S.calibrated else self.S.takedown_chance) * self.noise_takedown
+              * td_keep * self.ap.takedown)
         g = self.grip
         if g == Grip.Mount:
             if r < 0.6:
@@ -596,18 +624,22 @@ class CombatSimulation:
         self._set_grip(Grip.Mount, max(self.grip_strength, 0.7))
         self.def_busy, self.def_technique = 0.0, 0
         self._hurt(0.05)
+        if self.hard_surface:
+            self._hurt(HARD_GROUND_TAKEDOWN_DAMAGE)   # Sturz auf harten Boden (Realismus 2)
         self.ev.position_worsened += 1
 
     def _attacker_strike(self, damage_mult, hit_bonus):
         exposure = TECHNIQUES[self.def_technique].exposure if self.def_busy > 0 else 0.0
         guard = 0.25 if self.def_guard > 0 else 0.0
         base = (cal.attacker_hit_chance(self.grip, self.def_grounded) if self.S.calibrated
-                else self.S.attacker_base_hit_chance + hit_bonus)
+                else self.S.attacker_base_hit_chance + hit_bonus) * self.noise_attacker_hit
         evade = self.defense.ground if (self.def_grounded or self.grip == Grip.Mount) else self.defense.strike
         if self.R() >= base + exposure - guard - evade + self.ap.hit_bonus:
             return
         dmg = (self.S.attacker_strike_damage * damage_mult * math.sqrt(self.strength_for(Region.Upper))
                * (1 - 0.5 * self.att_damage) * (0.4 if self.def_guard > 0 else 1.0) * self.R(0.7, 1.3))
+        if self.hard_surface and self.def_grounded:
+            dmg *= HARD_GROUND_STRIKE_FACTOR   # Kopf schlägt auf harten Boden (Realismus 2)
         self._hurt(dmg)
         if self.S.injuries:
             # getroffener Körperteil wie in C#: Deckung → Arme; am Boden Kopf/Rumpf; stehend Kopf/Rumpf/Beine
@@ -648,7 +680,7 @@ class CombatSimulation:
         return max(-hx, min(hx, x)), max(-hz, min(hz, z))
 
 
-MODELS = ("standard", "classic", "norealism")
+MODELS = ("standard", "classic", "norealism", "realistisch")
 
 
 def make_settings(model="standard", calibrated=False, experience=None, **overrides):
@@ -656,6 +688,7 @@ def make_settings(model="standard", calibrated=False, experience=None, **overrid
     standard  = Stand Dezember 2026 (voller Katalog, Stärken pro Stil, alle Realismus-Schalter, wie config/*.yaml)
     classic   = ursprüngliches Modell vor Dezember 2026 (rechnet genau wie die alte Python-Version)
     norealism = voller Katalog und Stärken pro Stil, aber ohne die Realismus-Schalter (SimCheck "norealism")
+    realistisch = standard + Realismus 2 (Schrecksekunde, harter Boden, Streuung ±30 %), wie config/selfdefense_ppo_realistisch.yaml
     experience: 0/1/2 oder "Kurs"/"Fortgeschritten"/"Experte" (Standard Experte)."""
     if model == "classic":
         s = Settings.classic(calibrated=calibrated)
@@ -663,6 +696,8 @@ def make_settings(model="standard", calibrated=False, experience=None, **overrid
         s = Settings(calibrated=calibrated, **Settings.norealism_flags())
     elif model == "standard":
         s = Settings(calibrated=calibrated)
+    elif model == "realistisch":
+        s = Settings(calibrated=calibrated, freeze=True, hard_ground=True, parameter_noise=0.3)
     else:
         raise ValueError(f"unbekanntes Modell {model!r}, erlaubt: {', '.join(MODELS)}")
     if experience is not None:

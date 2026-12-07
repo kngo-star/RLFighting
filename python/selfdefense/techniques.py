@@ -561,12 +561,12 @@ def skill_scale(experience):
     return SKILL_SCALE_BY_EXPERIENCE[int(experience)]
 
 
-def accuracy_penalty(t, experience, stress):
-    """Abzug auf der Logit-Skala für fehlende Erfahrung und Stress."""
+def accuracy_penalty(t, experience, stress, stress_scale=1.0):
+    """Abzug auf der Logit-Skala für fehlende Erfahrung und Stress (stress_scale: Streuung, Realismus 2)."""
     c = complexity(t)
     pen = EXPERIENCE_PENALTY_PER_COMPLEXITY * c * (1.0 - SKILL_SCALE_BY_EXPERIENCE[int(experience)])
     if stress:
-        pen += (STRESS_BASE + STRESS_PER_COMPLEXITY * c) * STRESS_BY_EXPERIENCE[int(experience)]
+        pen += (STRESS_BASE + STRESS_PER_COMPLEXITY * c) * STRESS_BY_EXPERIENCE[int(experience)] * stress_scale
     return pen
 
 
@@ -611,3 +611,21 @@ CORRIDOR_CHANCE, CORRIDOR_HALF_WIDTH, CLOTHING_CHANCE = 0.0, 1.1, 0.5
 CLOTHING_RELEASE_FACTOR = 0.8
 # Verletzungen: Wirkung × (1 − 0.5 × Verletzung), Tempo × (1 − 0.3 × Beinverletzung)
 INJURY_EFFECT, INJURY_SPEED = 0.5, 0.3
+
+# ---- Realismus 2 (7.12.2026), wie Realism in TechniqueLibrary.cs: Schrecksekunde, harter Boden, Streuung
+FREEZE_MAX_BY_EXPERIENCE = (1.5, 1.0, 0.5)      # s, gleichverteilt 0..max (Kurs, Fortgeschritten, Experte), Annahme
+STRESS_SLOWDOWN_BASE = 0.15                     # Dauer × (1 + 0.15 × Stressfaktor), Annahme
+HARD_GROUND_CHANCE, HARD_GROUND_TAKEDOWN_DAMAGE, HARD_GROUND_STRIKE_FACTOR = 0.5, 0.06, 1.2
+SENSITIVE = {"KneeGroin", "FaceStrike", "Bite", "EyePoke", "GroinKick", "ThroatStrike"}
+
+
+def freeze_max(experience):
+    return FREEZE_MAX_BY_EXPERIENCE[int(experience)]
+
+
+def stress_slowdown(experience):
+    return 1.0 + STRESS_SLOWDOWN_BASE * STRESS_BY_EXPERIENCE[int(experience)]
+
+
+def is_sensitive(t):
+    return t is not None and t.name in SENSITIVE
