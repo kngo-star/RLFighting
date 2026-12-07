@@ -14,10 +14,12 @@ mkdir -p "$REC_DIR"
 
 source venv/bin/activate
 
-# ML-Agents 1.1 braucht protobuf 3.x (im venv war eine zu neue Version 7.x installiert → TypeError: Descriptors ...)
-if ! python -c "import google.protobuf as p, sys; sys.exit(0 if p.__version__.startswith('3.') else 1)" 2>/dev/null; then
-  echo "== protobuf auf 3.20.3 zurücksetzen (für ML-Agents)"
-  pip install -q "protobuf==3.20.3"
+# ML-Agents 1.1 braucht ältere Pakete. Im venv waren neuere installiert (numpy 2.x, protobuf 7.x, onnx 1.23, grpcio 1.62),
+# z. B. durch die Python-Version mit Stable-Baselines3 → ML-Agents stürzt beim Start ab. Hier auf die verlangten Versionen setzen.
+echo "== ML-Agents-Pakete prüfen"
+pip install -q "numpy>=1.23.5,<1.24" "protobuf>=3.6,<3.21" "onnx==1.15.0" "grpcio>=1.11,<=1.48.2" "cattrs>=1.1,<1.7"
+if ! python -c "import mlagents.trainers.trainer_controller, mlagents.trainers.learn" ; then
+  echo "!! ML-Agents lässt sich nicht laden. Bitte die Meldung oben an Claude schicken."; exit 1
 fi
 
 # Test: darf Terminal den Bildschirm aufnehmen?
