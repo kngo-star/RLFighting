@@ -48,6 +48,9 @@ if [ -f "results/$RUN/SelfDefense/checkpoint.pt" ]; then
   RESUME="--resume"; echo "== Lauf $RUN gibt es schon: mache beim letzten Checkpoint weiter"
 fi
 
+# Reste eines früheren Starts beenden (alte Aufnahme-Schleife)
+pkill -f "sleep 310" 2>/dev/null; pkill -INT -x screencapture 2>/dev/null; sleep 1
+
 # Test: darf Terminal den Bildschirm aufnehmen?
 rm -f "$REC_DIR/.fertig" "$REC_DIR/test.mov"
 sleep 5 | screencapture -x -v -V 2 "$REC_DIR/test.mov" > /dev/null 2>&1
@@ -81,9 +84,10 @@ mlagents-learn "$CONFIG" --run-id=$RUN $RESUME
 STATUS=$?
 
 touch "$REC_DIR/.fertig"
+# Aufnahme sauber beenden (SIGINT schliesst die Datei ab), nicht 5 Minuten warten
+pkill -INT -x screencapture 2>/dev/null; sleep 3; pkill -f "sleep 310" 2>/dev/null
+kill $REC_LOOP 2>/dev/null
 echo
-echo "Training beendet (Status $STATUS). Die letzte Aufnahme läuft noch bis zu 5 Minuten weiter."
+echo "Training beendet (Status $STATUS)."
 echo "Modell:    results/$RUN/SelfDefense.onnx"
 echo "Aufnahmen: $REC_DIR/"
-wait $REC_LOOP
-echo "Aufnahme fertig."
