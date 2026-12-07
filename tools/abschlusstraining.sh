@@ -46,6 +46,8 @@ fi
 RESUME=""
 if [ -f "results/$RUN/SelfDefense/checkpoint.pt" ]; then
   RESUME="--resume"; echo "== Lauf $RUN gibt es schon: mache beim letzten Checkpoint weiter"
+elif [ -d "results/$RUN" ]; then
+  RESUME="--force"; echo "== Lauf $RUN hat noch keinen Checkpoint: beginne neu"
 fi
 
 # Reste eines früheren Starts beenden (alte Aufnahme-Schleife)
