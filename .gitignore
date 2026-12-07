@@ -64,3 +64,9 @@ Assets/_Recovery.meta
 python/.venv/
 python/models/
 python/results/tensorboard/
+
+# Bewegungen aus Wettkampfvideos (tools/kalibrierung/video_clips.py): nur lokal, das Repo ist öffentlich
+Assets/SelfDefenseRL/Resources/Mocap/clips_wettkampf.json
+Assets/SelfDefenseRL/Resources/Mocap/clips_wettkampf.json.meta
+# Vorlage für die Strichliste gehört ins Repo (sonst sind *.csv ausgeschlossen)
+!tools/kalibrierung/vorlagen/*.csv
