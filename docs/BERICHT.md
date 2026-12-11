@@ -79,7 +79,7 @@ Ausgangspunkt ist der Pain des Kunden: *Welche Techniken gehören in einen kurze
 |---|---|---|---|---|
 | 1 | Gibt es Daten mit «richtigen Antworten» (echte Notlagen mit Ausgang pro Technik)? | Nein | **Reinforcement Learning**: Der Agent lernt durch Ausprobieren, belohnt wird die Flucht. | *Supervised Learning* braucht gelabelte Beispiele; zu echten Notlagen gibt es keine. |
 | 2 | Darf man es real ausprobieren? | Nein | **Eigene Simulation**, kalibriert mit Studien (Kraft, Schlagkraft, Stress), UFC-Statistik und Motion Capture. | Ein *Feldexperiment* mit echten Übergriffen ist ethisch unmöglich. |
-| 3 | Ist das Modell P(s′\|s,a) bekannt? | Nein | **Modellfreie Verfahren**: Der Agent lernt nur aus Erfahrung (Woche 3/4). | *Value und Policy Iteration* (Woche 6) brauchen ein vollständiges Übergangsmodell. |
+| 3 | Gibt es P(s′\|s,a) als vollständige Tabelle? | Nein | **Modellfreie Verfahren**: Der Agent lernt nur aus Erfahrung (Woche 3/4). Die Simulation haben wir zwar selbst geschrieben, aber sie würfelt mit Kraft, Masse, Position und Zufall; die Wahrscheinlichkeit jedes Folgezustands für jede Technik lässt sich nicht als Tabelle aufschreiben. | *Value und Policy Iteration* (Woche 6) brauchen genau diese vollständige Tabelle. |
 | 4 | Sind die Aktionen diskret oder stetig? | Diskret | **Verfahren für diskrete Aktionen** mit Action Masking: 59 Techniken, pro Kampfstil nur die erlaubten. | *SAC, DDPG* sind für stetige Aktionen gebaut und passen nicht zur Maske. |
 | 5 | Soll der Angreifer mitlernen? | Nein | **Angreifer bleibt ein Skript** mit Werten aus UFC-Daten und Studien. Ziel ist Flucht, nicht Gewalt. | *Multi-Agent RL* würde einen Angreifer darauf trainieren, Gewalt zu optimieren. |
 | 6 | Wofür brauchen wir das Ergebnis? | (a) für Trainer nachvollziehbar | **Q-Tabelle** (648 Zustände): Q-Learning und Monte Carlo, Exploration mit ε-greedy, Softmax und UCB → **Kursplaner** pro Berufsgruppe. | – |
@@ -202,7 +202,7 @@ Die Fluchtquoten selbst sind übrigens auch Monte-Carlo-Schätzungen: Jede Zahl 
 
 ### Warum diese Verfahren und andere nicht
 
-Wir haben die Verfahren nach fünf Kriterien ausgewählt. Massgebend ist, was das Problem verlangt: Der Zustand ist gemischt (Griff und Notlage sind Kategorien, Abstand, Gesundheit und Kraft sind Zahlen), pro Stil sind nur bestimmte Techniken erlaubt (Action Masking), die wichtigste Belohnung kommt erst am Ende, und das Ergebnis muss ein Trainer nachvollziehen können.
+Der Entscheidungsbaum (oben) zeigt den Weg vom Pain zu den Verfahren. Hier die fünf Kriterien, nach denen wir die Verfahren gewichtet haben. Massgebend ist, was das Problem verlangt: Der Zustand ist gemischt (Griff und Notlage sind Kategorien, Abstand, Gesundheit und Kraft sind Zahlen), pro Stil sind nur bestimmte Techniken erlaubt (Action Masking), die wichtigste Belohnung kommt erst am Ende, und das Ergebnis muss ein Trainer nachvollziehen können.
 
 | Kriterium | Frage | Was daraus folgt |
 | --- | --- | --- |
@@ -222,13 +222,10 @@ Wir haben die Verfahren nach fünf Kriterien ausgewählt. Massgebend ist, was da
 | A2C, REINFORCE mit Baseline | 12 | den Weg zu PPO nachvollziehen, eigener Code | Actor-Critic transparent selbst geschrieben | empfindlicher auf Lernraten als PPO |
 | PPO | 9, 11, 12 | Endmodell in Unity und Demo, beste Leistung in Python | stabil (Clipping), nutzt Daten mehrfach, 16 Arenen parallel | langsamer, als Netz schwer zu lesen |
 
-**Bewusst nicht eingesetzt:**
+**Bewusst nicht eingesetzt:** Value und Policy Iteration, SAC/DDPG und Multi-Agent RL sind im Entscheidungsbaum oben begründet (Fragen 3 bis 5). Zwei weitere:
 
-- **Value Iteration und Policy Iteration (Dynamic Programming, Woche 6):** Sie brauchen ein vollständiges Modell, also für jeden Zustand und jede Technik die Wahrscheinlichkeit jedes Folgezustands. Unsere Simulation hat Zufall, Kraft, Masse und Position; so eine Tabelle gibt es nicht und liesse sich nur grob schätzen. Wir haben deshalb bewusst modellfrei gearbeitet.
 - **Modellbasiertes RL und Planen (Woche 11):** Der Agent müsste das Modell erst lernen; bei einer schnellen Simulation bringt das kaum Vorteile, aber zusätzliche Fehlerquellen. Sinnvoll wäre es mit echten Vorfallberichten (Ausblick).
 - **SARSA:** Liefert fast dieselben Erkenntnisse wie Q-Learning (on-policy statt off-policy); Monte Carlo zeigt den Unterschied zu TD deutlicher.
-- **Verfahren für kontinuierliche Aktionen (z. B. SAC, DDPG):** Unsere Aktionen sind Techniken, also diskret. Diese Verfahren passen nicht zur Maske pro Kampfstil.
-- **Multi-Agent RL (Literatur: Albrecht et al.):** Ein lernender Angreifer wäre denkbar, würde aber Gewalt optimieren. Das widerspricht unserem Ziel (Ethik, Punkt 1). Der Angreifer bleibt ein Skript mit Daten aus UFC und Studien.
 
 ### Werkzeuge: Python für die Ergebnisse, Unity für die Demo
 
