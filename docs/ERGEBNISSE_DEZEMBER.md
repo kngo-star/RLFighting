@@ -210,6 +210,13 @@ die Varianten (ohne Kehlkopfstoss, Erfahrung «Kurs») starten mit einer Kopie d
 
 ## 3. Wie gut stimmt Python mit Unity (C#) überein?
 
+> **Gelöst am 11.12.2026.** Die Ursache war die Rundung: C# rechnet mit `float`, Python mit `double`. Eine Technik
+> mit 0.3 s Dauer braucht in C# deshalb 16 statt 15 Ticks à 0.02 s und verpasst eine ganze Entscheidung (0.1 s);
+> dasselbe gilt für Betäubung und Angreifer am Boden. Python rundet diese Zeitzähler seither wie C#
+> (`python/selfdefense/simulation.py`, `_f32`). Prüfung mit demselben Zufallsgenerator in beiden Sprachen
+> (`python/abgleich_spur.py`): jede Episode endet in Python wie in C#. Rangliste der Techniken gegen die neu erzeugte
+> `docs/TECHNIKEN.md`: 186 von 188 Werten im Rahmen des Zufalls (vorher 140). Der Text unten beschreibt den Stand vom 4.12.
+
 | Prüfung | Ergebnis |
 |---|---|
 | Techniken, Stil-Tabellen, Stärken, Verteidigung, Realismus-Werte (`python/abgleich_csharp.py`, liest `TechniqueLibrary.cs`) | **alles gleich** (59 Techniken, jedes Feld) |

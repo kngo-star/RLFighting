@@ -4,35 +4,35 @@ Fluchtquote im Test in %, Mittel über die 6 Notlagen (150 Test-Episoden pro Not
 
 | Stil | Grösse | Zufall | Q-Learning (TD) | Monte Carlo | MC − TD |
 |---|---:|---:|---:|---:|---:|
-| Boxing | 1.0x | 41 | 76 ± 9 | 87 ± 1 | +11 |
-| Boxing | 1.5x | 20 | 72 ± 11 | 69 ± 8 | -3 |
-| Boxing | 1.8x | 10 | 59 ± 20 | 57 ± 2 | -3 |
-| JuJutsu | 1.0x | 57 | 95 ± 4 | 99 ± 1 | +4 |
-| JuJutsu | 1.5x | 31 | 99 ± 0 | 98 ± 1 | -1 |
-| JuJutsu | 1.8x | 29 | 99 ± 0 | 99 ± 0 | -0 |
-| Karate | 1.0x | 69 | 94 ± 4 | 97 ± 1 | +3 |
-| Karate | 1.5x | 43 | 77 ± 3 | 80 ± 1 | +3 |
-| Karate | 1.8x | 36 | 74 ± 2 | 76 ± 2 | +2 |
-| KravMaga | 1.0x | 88 | 100 ± 0 | 99 ± 0 | -0 |
-| KravMaga | 1.5x | 75 | 99 ± 1 | 99 ± 0 | -0 |
-| KravMaga | 1.8x | 72 | 99 ± 0 | 99 ± 1 | -1 |
-| MuayThai | 1.0x | 59 | 89 ± 8 | 93 ± 0 | +4 |
-| MuayThai | 1.5x | 44 | 90 ± 1 | 91 ± 1 | +0 |
-| MuayThai | 1.8x | 34 | 86 ± 4 | 88 ± 1 | +2 |
-| WingTsun | 1.0x | 83 | 99 ± 0 | 99 ± 1 | -0 |
-| WingTsun | 1.5x | 74 | 98 ± 2 | 99 ± 0 | +1 |
-| WingTsun | 1.8x | 67 | 99 ± 1 | 99 ± 0 | +1 |
-| **Mittel** | 1.0x | 66 | 92 | 96 | +3 |
-| **Mittel** | 1.5x | 48 | 89 | 89 | -0 |
-| **Mittel** | 1.8x | 41 | 86 | 86 | +0 |
+| Boxing | 1.0x | 44 | 81 ± 5 | 84 ± 4 | +3 |
+| Boxing | 1.5x | 20 | 76 ± 3 | 62 ± 0 | -14 |
+| Boxing | 1.8x | 9 | 57 ± 12 | 56 ± 2 | -2 |
+| JuJutsu | 1.0x | 57 | 96 ± 5 | 98 ± 1 | +2 |
+| JuJutsu | 1.5x | 34 | 93 ± 4 | 98 ± 0 | +5 |
+| JuJutsu | 1.8x | 29 | 99 ± 1 | 99 ± 0 | -0 |
+| Karate | 1.0x | 67 | 97 ± 0 | 95 ± 0 | -2 |
+| Karate | 1.5x | 42 | 76 ± 2 | 77 ± 1 | +1 |
+| Karate | 1.8x | 37 | 66 ± 2 | 74 ± 2 | +8 |
+| KravMaga | 1.0x | 89 | 100 ± 0 | 99 ± 0 | -0 |
+| KravMaga | 1.5x | 74 | 100 ± 0 | 99 ± 0 | -0 |
+| KravMaga | 1.8x | 71 | 99 ± 0 | 99 ± 0 | +0 |
+| MuayThai | 1.0x | 57 | 93 ± 2 | 93 ± 0 | -0 |
+| MuayThai | 1.5x | 40 | 92 ± 1 | 90 ± 1 | -1 |
+| MuayThai | 1.8x | 34 | 89 ± 2 | 86 ± 1 | -3 |
+| WingTsun | 1.0x | 83 | 99 ± 1 | 99 ± 0 | +0 |
+| WingTsun | 1.5x | 72 | 99 ± 0 | 99 ± 0 | -0 |
+| WingTsun | 1.8x | 71 | 99 ± 0 | 99 ± 0 | -0 |
+| **Mittel** | 1.0x | 66 | 94 | 95 | +1 |
+| **Mittel** | 1.5x | 47 | 89 | 88 | -2 |
+| **Mittel** | 1.8x | 42 | 85 | 86 | +1 |
 
 Verlust von 1.0x auf 1.8x (Prozentpunkte):
 
 | Stil | Q-Learning | Monte Carlo |
 |---|---:|---:|
-| Boxing | 17 | 30 |
-| JuJutsu | -3 | 0 |
-| Karate | 20 | 21 |
-| KravMaga | 0 | 1 |
-| MuayThai | 3 | 5 |
-| WingTsun | 1 | 0 |
+| Boxing | 23 | 28 |
+| JuJutsu | -3 | -0 |
+| Karate | 31 | 21 |
+| KravMaga | 0 | 0 |
+| MuayThai | 5 | 7 |
+| WingTsun | -0 | 0 |

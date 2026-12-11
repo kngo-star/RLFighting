@@ -17,7 +17,7 @@ import sys
 KAL = "--kalibriert" in sys.argv
 K = "_kalibriert" if KAL else ""
 QUELLEN = {"Monte Carlo": f"results/montecarlo{K}", "Q-Learning ε-greedy": f"results/qlearning/epsilon{K}",
-           "Q-Learning UCB": f"results/qlearning/ucb{K}", "DQN": f"results/dqn{K}", "A2C": f"results/a2c{K}",
+           "Q-Learning Softmax": f"results/qlearning/softmax{K}", "Q-Learning UCB": f"results/qlearning/ucb{K}", "DQN": f"results/dqn{K}", "A2C": f"results/a2c{K}",
            "PPO": f"results/ppo{K}"}
 
 
@@ -43,7 +43,7 @@ def main():
     open(f"results/vergleich{K}.md", "w", encoding="utf-8").write("\n".join(md) + "\n")
     print(tab.sort_values(tab.columns[-1], ascending=False).round(0).to_string())
 
-    farben = {"Zufall": "#c8c8c8", "Monte Carlo": "#fdae6b", "Q-Learning ε-greedy": "#c6dbef", "Q-Learning UCB": "#9ecae1",
+    farben = {"Zufall": "#c8c8c8", "Monte Carlo": "#fdae6b", "Q-Learning ε-greedy": "#c6dbef", "Q-Learning Softmax": "#deebf7", "Q-Learning UCB": "#9ecae1",
               "DQN": "#6baed6", "A2C": "#2171b5", "PPO": "#08306b"}
     ax = tab.plot.barh(figsize=(9, 10), width=0.85, color=[farben[c] for c in tab.columns])
     ax.set_xlabel("Fluchtquote im Test in %")
