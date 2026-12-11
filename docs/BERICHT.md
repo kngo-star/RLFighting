@@ -15,7 +15,7 @@ Im Modell vom Dezember 2026 (59 Techniken, Stress, kampferfahrene Angreifer) heb
 
 Unser Kunde ist ein Arbeitgeber, dessen Personal im Alltag mit Aggression rechnen muss: Spitäler und Heime, Verkehrsbetriebe, Sicherheitsfirmen, Detailhandel. Diese Firmen schulen ihre Leute in Deeskalation und oft auch in Selbstschutz. Für den Selbstschutz gibt es meist nur wenige Stunden Kurszeit.
 
-**Das Problem:** Welche Techniken in diese knappe Zeit gehören, entscheidet heute meist der Kursanbieter nach Erfahrung und eigenem Kampfstil. Ob die Auswahl zu den Notlagen passt, die beim Kunden wirklich vorkommen, prüft niemand systematisch.
+**Das Problem (Pain):** Welche Techniken in diese knappe Zeit gehören, entscheidet heute meist der Kursanbieter nach Erfahrung und eigenem Kampfstil. Ob die Auswahl zu den Notlagen passt, die beim Kunden wirklich vorkommen, prüft niemand systematisch.
 
 **Unsere Lösung:** Ein RL-Agent lernt in einer Simulation, wie sich eine kleinere Person aus typischen Notlagen gegen einen grösseren Angreifer befreit. Der *Kursplaner* nutzt diesen Agenten, um für eine Berufsgruppe einen kurzen Kurs zusammenzustellen: die wenigen Techniken, mit denen der Agent in den Notlagen dieser Berufsgruppe am häufigsten entkommt.
 
@@ -145,7 +145,7 @@ Der Ausdruck in der Klammer ist der TD-Fehler (Temporal Difference). Der Agent l
 
 **Exploration vs. Exploitation (Woche 6/7 und 11):** ε-greedy mit ε von 1.0 auf 0.05. Zum Vergleich kann die einfache Version auch mit Softmax (Probability Matching) und UCB (Optimismus bei Unsicherheit) lernen.
 
-**Vergleich der drei Explorationsarten** (alle 15 Stile, `python/qlearning.py`, Modell vom Dezember 2026, 5'000 Trainings-Episoden pro Stil, Test mit 150 Episoden pro Notlage; volle Tabelle in `docs/ERGEBNISSE_DEZEMBER.md`):
+**Vergleich der drei Explorationsarten** (alle 15 Stile, `python/qlearning.py`, Modell vom Dezember 2026 mit engem Gang, 5'000 Trainings-Episoden pro Stil, Test mit 150 Episoden pro Notlage; volle Tabelle in `docs/ERGEBNISSE_DEZEMBER.md`; Code-Stand `ergebnisse-2026-12-04`, siehe «Reproduzierbarkeit». Mit dem kalibrierten Modell im offenen Raum siehe «Vergleich aller Verfahren mit demselben Modell»):
 
 | Strategie | Idee | Fluchtquote im Mittel | bester Stil-Wert bei | im alten Modell (27. Nov.) |
 | --- | --- | ---: | ---: | ---: |
@@ -357,7 +357,7 @@ Alle Verfahren im Test mit dem kalibrierten Modell vom Dezember (offener Raum), 
 | Untrainiert | 0 | 5 | 2 | 12 | 11 |
 | **Mittel** | **30** | **71** | **74** | **77** | **79** |
 
-Alle lernenden Verfahren liegen weit über Zufall (30 %). Q-Learning mit UCB ist das beste Tabellenverfahren (77 %), Monte Carlo liegt mit gleicher Episodenzahl etwas dahinter (71 %), vor allem bei Stilen mit vielen Techniken (Aikido 27 % gegen 55 %), weil es erst am Episodenende lernt und bei vielen Aktionen mehr Episoden braucht. PPO in Unity erreicht im Mittel 85 %, sieht aber die volle Lage statt 648 Stufen und trainiert 6 Mio. Schritte über alle Stile; der Wert stammt aus dem Training, nicht aus demselben Test. Die Reihenfolge der Stile ist bei allen Verfahren fast gleich. DQN, A2C und PPO in Python werden mit `bash tools/python_vergleich.sh` ergänzt (`python vergleich.py --kalibriert` baut die Tabelle neu).
+Alle lernenden Verfahren liegen weit über Zufall (30 %). Q-Learning mit UCB ist das beste Tabellenverfahren (77 %), Monte Carlo liegt mit gleicher Episodenzahl etwas dahinter (71 %), vor allem bei Stilen mit vielen Techniken (Aikido 27 % gegen 55 %), weil es erst am Episodenende lernt und bei vielen Aktionen mehr Episoden braucht. PPO in Unity erreicht im Mittel 79 %, sieht aber die volle Lage statt 648 Stufen und trainiert 6 Mio. Schritte über alle Stile; der Wert stammt aus dem Training, nicht aus demselben Test. Die Reihenfolge der Stile ist bei allen Verfahren fast gleich. DQN, A2C und PPO in Python werden mit `bash tools/python_vergleich.sh` ergänzt (`python vergleich.py --kalibriert` baut die Tabelle neu).
 
 
 ### Realismus 2: was wir zusätzlich eingebaut haben
@@ -411,6 +411,7 @@ Die wichtigste Grenze: Alle Ergebnisse gelten für unser Simulationsmodell, nich
 - **Die Spitzenplätze von Krav Maga und Wing Tsun hängen an einer Annahme:** wie stark Treffer an Augen, Leiste und Kehlkopf wirken. Dass sie unabhängig von der Grösse wirken, spielt dagegen kaum eine Rolle (Test in `docs/EMPFINDLICHE_ZIELE.md`). Bei halber Wirkung bleiben die beiden vorne, bei einem Viertel liegt Karate vorne. Genau diese Frage stellen wir im Expertencheck. Auch der Kehlkopfstoss im Kursplan hängt an dieser Annahme.
 - **Python und Unity rechnen bei einigen Techniken verschieden.** Daten und Rechenregeln sind gleich übersetzt (geprüft), trotzdem bewertet Python einzelne Techniken höher als Unity: Haken und Leberhaken um 30 bis 40 Prozentpunkte, Ellbogen und Brücke/Rolle um 5 bis 13. Die Ursache ist offen; klären lässt sie sich nur mit einem Lauf in C# (`docs/ERGEBNISSE_DEZEMBER.md`, Abschnitt 3). Bis dahin gelten die Python-Zahlen für Boxen und die Reihenfolge Ellbogen vor Kniestoss im Kursplan als unsicher.
 - **Der Kursplaner streut.** Q-Learning mit 2'000 Episoden ergibt für denselben Kurs je nach Trainingslauf 61 bis 96 %. Die Auswahl (2 Läufe) und die Nachprüfung (3 Läufe) sind darum nur auf etwa ±5 Prozentpunkte genau; Kurse, die weniger als etwa 10 Punkte auseinanderliegen, sind nicht sicher verschieden. Abhilfe: mehr Trainingsläufe pro Kandidat (dauert entsprechend länger) oder ein stabileres Verfahren wie PPO.
+- **Einzelne Läufe können sogar unter Zufall landen.** `tools/QLearningEinfach.cs` (20'000 Episoden, ε-greedy, ein Seed, Stand 11.12.) ergab für Ju-Jutsu 40 % gegen 53 % Zufall, während derselbe Stil mit Python und UCB 97 % erreicht. Ein einzelner Lauf ist darum nie die Antwort; die Ranglisten im Bericht mitteln über mehrere Seeds oder nutzen UCB.
 - **Was fehlt:** Waffen, mehrere Angreifer, Zuschauer und Hilfe von aussen. Ausserdem beginnt jede Episode schon im Griff oder unter Schlägen; die Phase davor (Gefahr erkennen, früh weggehen), die laut Forschung am meisten schützt, ist nicht modelliert. Darum hilft «nur weglaufen» in der Simulation nie.
 - **Zufallsschwankungen:** Ergebnisse schwanken zwischen Trainingsläufen um einige Prozentpunkte. Wir mitteln deshalb über mehrere Seeds.
 - **Vorfallzahlen sind Annahmen:** Die Anteile der Notlagen pro Berufsgruppe haben wir geschätzt. Beim echten Kunden kommen sie aus seiner Vorfallstatistik.
@@ -428,23 +429,83 @@ Die wichtigste Grenze: Alle Ergebnisse gelten für unser Simulationsmodell, nich
 - PPO-Agent für die Kursauswahl nutzen, sobald das Training durchgelaufen ist, und mit dem Q-Learning-Ergebnis vergleichen.
 - Modellbasiertes RL (Woche 11): aus echten Vorfallberichten ein Modell der Notlagen lernen.
 
-## Demo-Ablauf für die Präsentation
+## Lessons learned
 
-Die Demo erzählt die Geschichte eines Kunden in etwa 7 Minuten: «Ein Spital fragt, was es seinem Pflegepersonal an einem Kurstag beibringen soll.»
+Was wir aus dem Projekt mitnehmen, fachlich und für die Arbeitsweise:
 
-1. **Die Frage des Kunden (1 Min.):** Eine Folie mit der Situation: Pflegepersonal, Patient packt am Handgelenk, ein Kurstag Zeit. Welche Techniken?
-2. **Vorher: der untrainierte Agent (1 Min.):** Unity, Szene `Demo`, Behavior Type *Heuristic Only*. Die Figur wählt zufällige Techniken und kommt meist nicht frei. Das Live-HUD zeigt die Erfolgsrate.
-3. **Nachher: der trainierte Agent (1 Min.):** Dieselbe Szene mit dem trainierten Modell (`.onnx` im Feld *Model*). Die Figur befreit sich gezielt und flieht. Mit der Taste **M** zeigen, dass die Bewegungen aus Motion Capture stammen.
-4. **So lernt er (1.5 Min.):** Im Terminal `python train.py --algo ppo --style KravMaga --steps 30000` laufen lassen (etwa 1 Minute). Dann `python/results/lernkurven.png` zeigen: Die Erfolgsrate steigt mit den Episoden. Dazu einen Satz zur Q-Formel und zu ε-greedy.
-5. **Die Antwort für den Kunden (1.5 Min.):** Den Kursplan für *Pflege* zeigen: Schritt für Schritt die Techniken und die Fluchtquote mit Kurs, mit allen Techniken und untrainiert. Dann dieselbe Auswertung für *ÖV*: Eine andere Berufsgruppe bekommt einen anderen Kurs.
-6. **Grenzen und Ethik (1 Min.):** Modell statt Realität, verhältnismässige Techniken, Deeskalation zuerst, Trainer entscheidet.
+| # | Was passiert ist | Was wir daraus gelernt haben |
+| --- | --- | --- |
+| 1 | **Reward Hacking:** Ein früher Agent lernte, den Angreifer endlos zu schlagen statt zu fliehen. Lange Techniken wurden kaum bestraft, weil Diskont und Zeitstrafe pro Entscheidung statt pro Zeit galten. | Der Agent optimiert genau den Reward, nicht unser Ziel. Diskont und Strafe hängen jetzt an der Simulationszeit. Jede Reward-Änderung prüfen wir am Verhalten, nicht nur an der Kurve. |
+| 2 | **Der Agent findet die stärkste Annahme sofort:** Mit dem Schlag ins Gesicht wählte der Kursplaner diese eine Technik für alle Berufsgruppen (99 %), weil sie im Modell nicht von der Grösse abhing. | Ein RL-Ergebnis zeigt zuerst, wo das Modell zu optimistisch ist. Darum Sensitivitätsanalysen und der Test, ob die Spitzenplätze an Augen, Leiste und Kehlkopf hängen. |
+| 3 | **DQN versagte zuerst (5 %, schlechter als Zufall).** Ohne Maske überschätzte es den Wert unerlaubter Aktionen. | Bekannte Schwächen aus dem Unterricht (Überschätzung bei DQN) treten wirklich auf. Maske in der Beobachtung und Double DQN haben es gelöst. |
+| 4 | **Mehr Techniken lernen nicht automatisch besser.** Softmax fiel bei Stilen mit vielen Techniken weit zurück, UCB nicht. Monte Carlo brauchte bei vielen Aktionen mehr Episoden. | Die Wahl der Exploration hängt vom Aktionsraum ab. UCB probiert jede erlaubte Technik mindestens einmal und war bei uns am robustesten. |
+| 5 | **Die Auswahl überschätzt sich selbst.** Der Kursplaner wählt aus rund 50 Kandidaten den besten und erwischt dabei auch Zufallstreffer (Auswahl 95–96 %, Nachprüfung 83–92 %). | Jedes Ergebnis mit neuen Zufallszahlen nachprüfen. Unterschiede unter etwa 10 Prozentpunkten zwischen Kursen sind nicht sicher. |
+| 6 | **Einzelne Trainingsläufe streuen stark** (derselbe Kurs: 68–96 %). | Immer über mehrere Seeds mitteln und die Streuung angeben. Eine Zahl ohne Streuung ist keine Aussage. |
+| 7 | **Zwei Simulationen laufen auseinander.** Die Python-Kopie bewertet Haken und Ellbogen um bis zu 30–40 Punkte anders als Unity, obwohl Daten und Regeln gleich übersetzt sind. | Eine einzige Simulation sollte die Quelle der Ergebnisse sein. Bei uns rechnet Python die Ergebnisse, Unity zeigt sie. Die Abweichung nennen wir offen als Grenze. |
+| 8 | **Ergebnisse wurden nicht mehr nachrechenbar.** Am 7.12. haben wir den engen Gang entfernt. Danach ergaben dieselben Befehle andere Zahlen als die Tabellen vom 4.12. | Jede Tabelle braucht Befehl, Code-Stand und Paketversionen. Wir haben die alten Stände mit Git-Tags markiert und die Versionen festgehalten (siehe «Reproduzierbarkeit»). |
+| 9 | **Werkzeug-Versionen kosten Zeit.** ML-Agents stürzte mit PyTorch 2.9 beim ersten Speichern ab (neuer ONNX-Export), auf dem Mac brauchte es alte grpcio- und setuptools-Versionen. | Versionen früh festschreiben und in einem Skript einrichten (`tools/abschlusstraining.sh`), statt sie bei jedem Rechner neu zu suchen. |
+| 10 | **Die Zielgruppe verändert die Antwort.** Mit der Erfahrung «Experte» liegt der Ellbogen vorne, nach einem Kurstag einfache Techniken wie der Kniestoss. Die Erfahrung wirkt stärker als die Wahl des Kampfstils. | Die Simulation muss zur Frage des Kunden passen. Für Personal mit einem Kurstag zählt die Rechnung mit «Kurs», nicht die mit «Experte». |
+| 11 | **Viel Aufwand floss in die Darstellung** (Motion Capture, MakeHuman-Figuren, Treffer-Physik). Sie macht die Demo anschaulich, ändert aber kein Ergebnis. | Früher festlegen, was die Frage beantwortet und was nur zeigt. Die Kernarbeit liegt im Modell, im Reward und in der Auswertung. |
 
-**Vorbereitung und Absicherung:**
+## Präsentation (ca. 10 Minuten, Video)
 
-- [ ] PPO-Training fertig laufen lassen und `.onnx` in die Demo-Szene ziehen
-- [ ] Kursplaner vorab laufen lassen, Ergebnis als Folie bereithalten (dauert etwa 30 Minuten)
-- [ ] Bildschirmaufnahme der Unity-Demo als Backup, falls live etwas hängt
-- [ ] Python-Umgebung einrichten (`pip install -r python/requirements.txt`) und den Befehl einmal testen
+Die Präsentation wird als Video aufgezeichnet (Teams-Call, geteilter Bildschirm, Gesichter rechts im Bild). Aufbau nach den Vorgaben des Dozenten, erzählt als Geschichte eines Kunden: «Ein Spital fragt, was es seinem Pflegepersonal an einem Kurstag beibringen soll.»
+
+| Teil | Zeit | Inhalt | Material |
+| --- | --- | --- | --- |
+| 1. Probleme / Pain | 1.5 Min. | Pflegepersonal, ÖV, Detailhandel und Security erleben Aggression; für Selbstschutz gibt es wenige Stunden Kurszeit; die Technikwahl folgt heute dem Bauchgefühl des Kursanbieters. | Business Case |
+| 2. Entscheidungsbaum | 1.5 Min. | Vom Pain über sechs Fragen zu RL, Simulation, modellfreien Verfahren und zum Kursplaner. | `docs/entscheidungsbaum.png` |
+| 3. Was haben wir gemacht | 2.5 Min. | Das Problem als MDP (Zustand, Aktionen, Reward, γ); Simulation mit echten Daten; Q-Learning, Monte Carlo, DQN, A2C, PPO. Video: untrainierter gegen trainierten Agenten in Unity. | MDP-Tabelle, Unity-Aufnahme |
+| 4. Was haben wir herausgefunden | 2.5 Min. | Kursplan für Personal nach einem Kurstag; Erfahrung wirkt stärker als der Stil; Lernkurven und Vergleich der Verfahren. | Kursplan-Tabelle, `docs/training/vergleich.png` |
+| 5. Lessons learned | 1.5 Min. | Reward Hacking, Auswahl überschätzt sich, Streuung, Reproduzierbarkeit. | Tabelle «Lessons learned» |
+| Abschluss | 0.5 Min. | Grenzen und Ethik: Modell statt Realität, verhältnismässige Techniken, Trainer entscheidet, Pilotkurs als nächster Schritt. | |
+
+**Vorbereitung:**
+
+- [ ] Trainierte Modelle (`results/offen_v1/SelfDefense.onnx`, `results/realistisch_v1/SelfDefense.onnx`) nach `models/` kopieren, einchecken und in der Demo-Szene zuweisen
+- [ ] Unity-Aufnahmen vorab erstellen (untrainiert mit *Heuristic Only*, trainiert mit *Inference Only*), statt live zu zeigen
+- [ ] Folien mit den Zahlen aus diesem Bericht; bei jeder Zahl wissen, aus welcher Tabelle sie stammt
+- [ ] Probedurchlauf mit Stoppuhr (Ziel: 10 Minuten)
+
+## Reproduzierbarkeit
+
+Alle Zufallsstarts sind fest (Seeds in den Skripten). Mit demselben Code-Stand und denselben Paketversionen ergeben die Befehle exakt dieselben Zahlen.
+
+**Umgebung:**
+
+| Teil | Version |
+| --- | --- |
+| Python-Auswertung (`python/`) | Python 3.10.12, Pakete aus `python/requirements-lock.txt` (gymnasium 1.4.0, stable-baselines3 2.9.2, sb3-contrib 2.9.2, torch 2.14.1, numpy 2.2.6) |
+| C#-Werkzeuge (`tools/*.cs`) | Mono (`mcs`, `mono`), Befehle im README |
+| Unity-Training und Demo | Unity 6000.6.7f1, ML-Agents 4.0.0 (eingebettet), `mlagents==1.1.0` mit Python 3.10.12, Einrichtung über `tools/abschlusstraining.sh` |
+
+**Welche Zahl woher kommt:** Das Modell hat sich während des Projekts verändert (Katalog, Realismus, offener Raum). Ältere Tabellen lassen sich deshalb nur mit dem Code-Stand von damals nachrechnen. Diese Stände sind als Git-Tags markiert: `git checkout <tag>`, Befehl ausführen, danach `git checkout main`.
+
+| Ergebnis im Bericht | Code-Stand | Befehl | Dauer |
+| --- | --- | --- | --- |
+| Vergleich aller Verfahren (kalibriert, offener Raum) | aktueller Stand | `bash tools/python_vergleich.sh` | 1–1.5 h |
+{KURSPLAN_ZEILE}
+| Abschlusstraining in Unity (`offen_v1`, `realistisch_v1`) | Configs `config/selfdefense_ppo_offen.yaml`, `config/selfdefense_ppo_realistisch.yaml` | `bash tools/abschlusstraining.sh` bzw. `bash tools/abschlusstraining.sh realistisch_v1 config/selfdefense_ppo_realistisch.yaml` | je ca. 75 Min. |
+| Realismus 2 (Tabelle «Wirkung») | Commit `d1bece1` | `python realismus2_vergleich.py` | – |
+| Monte Carlo gegen Q-Learning nach Grösse | Commit `fd0f735` | `python montecarlo.py --vergleich --calibrated --seeds 2` | – |
+| Exploration ε-greedy / Softmax / UCB, Kursplaner «Experte» und «Kurs» (Modell mit engem Gang) | Tag `ergebnisse-2026-12-04` | `python qlearning.py --style alle --explore ucb` (bzw. `epsilon`, `softmax`); `python kursplaner.py --ohne FaceStrike` (Varianten in `docs/ERGEBNISSE_DEZEMBER.md`) | 15 Min. bzw. 15–80 Min. |
+| Kursplan in C#, altes Modell | Tag `ergebnisse-2026-11-26` | `mono kursplaner.exe alle 5 FaceStrike` | 20–30 Min. |
+| Rangliste der Stile mit 3 Seeds, altes Modell (`analysis/results/`) | Tag `ergebnisse-2026-11-11` | `mono qlearn.exe analysis/results/qlearning_seed1 100000 x 0 1` (Seeds 1–3) | mehrere Stunden |
+
+**Selbst nachgeprüft (11.12.2026):** `python qlearning.py --style Karate --explore ucb --calibrated` ergibt mit dem aktuellen Stand 50 % → 83 %, wie in der Tabelle «Vergleich aller Verfahren». `python qlearning.py --style Karate --explore epsilon` ergibt mit dem Tag `ergebnisse-2026-12-04` 52 % → 82 %, wie in `docs/ERGEBNISSE_DEZEMBER.md`; mit dem aktuellen Stand 57 % → 93 % (offener Raum statt enger Gang). Alle Python-Verfahren (Q-Learning, Monte Carlo, DQN, A2C, PPO) laufen mit `requirements-lock.txt` unter Python 3.10.12.
+
+**Nicht exakt reproduzierbar:** Das PPO-Training in Unity läuft mit 16 Arenen parallel; die Reihenfolge der Erfahrungen und damit die Zahlen schwanken leicht zwischen Läufen. Die trainierten Modelle (`.onnx`) sind deshalb das eigentliche Ergebnis und gehören ins Repo (`models/`).
+
+## Projektprotokoll
+
+| Datum | Was wir gemacht haben | Warum |
+| --- | --- | --- |
+| 28.10. | Grundgerüst in Unity ML-Agents: Kampfmodell in C#, Agent mit Action Masking, 15 Kampfstile, sechs Notlagen, Figuren und Live-Statistik | Idee: Wie befreit sich eine kleinere Person aus Notlagen? Unity für Training mit PPO und eine anschauliche Demo |
+| 11.11. | Q-Learning ohne Unity für alle 15 Stile (3 Seeds), Lernkurve, Rangliste, Sensitivität | Bezug zum Unterricht (FrozenLake, Woche 6/7); erste belastbare Ergebnisse; Reward Hacking entdeckt und behoben |
+| 26.–27.11. | Kursplaner pro Berufsgruppe; Kalibrierung mit Kraftstudien, UFC-Statistik und Motion Capture; Python-Version mit Gymnasium und Stable-Baselines3; Projektbericht | Business Case für Arbeitgeber; realistischere Umgebung; Werkzeuge wie in der Coding-Session (Woche 10) |
+| 3.–4.12. | Katalog mit 59 echten Techniken, Stärken pro Stil, Realismus (Stress, Erfahrung, Angreifer-Typen, Verletzungen), Validierung gegen eine Opferbefragung, Fragebogen für den Expertencheck, neutrale Bezeichnungen; Kursplan neu gerechnet, auch für Personal nach einem Kurstag | Die Ergebnisse hingen zu stark an groben Annahmen |
+| 7.12. | Offener Raum statt engem Gang; Abschlusstraining PPO in Unity (2 Läufe à 6 Mio. Schritte); Monte Carlo und A2C selbst geschrieben; Realismus 2 (Schrecksekunde, harter Boden, gestreute Annahmen) | Endmodell für die Demo; alle Verfahren aus dem Unterricht vergleichen |
+| 10.–11.12. | Vergleich aller Verfahren mit demselben kalibrierten Modell; Entscheidungsbaum; Lessons learned; Reproduzierbarkeit (Git-Tags, feste Paketversionen, vollständiges Vergleichsskript); Kursplan für Personal nach einem Kurstag mit dem aktuellen Modell | Vorgaben für Präsentation und Bericht |
 
 ## Anhang: Dateien und Befehle
 
@@ -452,12 +513,14 @@ Die Demo erzählt die Geschichte eines Kunden in etwa 7 Minuten: «Ein Spital fr
 | --- | --- |
 | `Assets/SelfDefenseRL/Scripts/CombatSimulation.cs` | Kampfsimulation (Umgebung), von allen Lernwegen genutzt |
 | `Assets/SelfDefenseRL/Scripts/DefenderAgent.cs` | PPO-Agent in Unity: Beobachtungen, Action Masking, Rewards |
-| `Assets/SelfDefenseRL/Scripts/TechniqueLibrary.cs` | 27 Techniken und die Stil-Tabelle (15 Stile) |
+| `Assets/SelfDefenseRL/Scripts/TechniqueLibrary.cs` | 59 Techniken (ursprünglicher Katalog: 27) und die Stil-Tabelle (15 Stile) |
 | `config/selfdefense_ppo.yaml` | PPO-Hyperparameter |
 | `tools/QLearning.cs` | ausführliches Q-Learning mit 3 Seeds, Ergebnisse in `analysis/results/` |
 | `tools/QLearningEinfach.cs` | einfaches Q-Learning zum Erklären (ε-greedy, Softmax, UCB) |
 | `tools/Kursplaner.cs` | Business-Anwendung: Kursplan pro Berufsgruppe |
 | `python/` | dieselbe Simulation als Gymnasium-Umgebung, Q-Learning, DQN, PPO, Kursplaner |
+| `tools/python_vergleich.sh` | rechnet die Tabelle «Vergleich aller Verfahren» komplett neu |
+| `python/requirements-lock.txt` | getestete Paketversionen für reproduzierbare Ergebnisse |
 | `tools/zeichne_entscheidungsbaum.py` | Entscheidungsbaum als Grafik (`docs/entscheidungsbaum.png`, `.svg`) |
 | `docs/MODELL.md`, `docs/KALIBRIERUNG.md` | Modellannahmen und Datenquellen |
 
@@ -484,8 +547,8 @@ mlagents-learn config/selfdefense_ppo.yaml --run-id=alle_stile_v1 --resume
 **Python-Version** (im Ordner `RLFighting/python`, Anleitung in `python/README.md`):
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+python3.10 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-lock.txt   # getestete Versionen (requirements.txt: nur Mindestversionen)
 python qlearning.py --style alle            # Q-Learning, alle Stile
 python train.py --algo ppo --style alle     # PPO
 python train.py --algo dqn --style alle     # DQN
