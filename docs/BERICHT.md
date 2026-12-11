@@ -145,7 +145,7 @@ Der Ausdruck in der Klammer ist der TD-Fehler (Temporal Difference). Der Agent l
 
 **Exploration vs. Exploitation (Woche 6/7 und 11):** ε-greedy mit ε von 1.0 auf 0.05. Zum Vergleich kann die einfache Version auch mit Softmax (Probability Matching) und UCB (Optimismus bei Unsicherheit) lernen.
 
-**Vergleich der drei Explorationsarten** (alle 15 Stile, `python/qlearning.py`, Modell vom Dezember 2026 mit engem Gang, 5'000 Trainings-Episoden pro Stil, Test mit 150 Episoden pro Notlage; volle Tabelle in `docs/ERGEBNISSE_DEZEMBER.md`; Code-Stand `ergebnisse-2026-12-04`, siehe «Reproduzierbarkeit». Mit dem kalibrierten Modell im offenen Raum siehe «Vergleich aller Verfahren mit demselben Modell»):
+**Vergleich der drei Explorationsarten** (alle 15 Stile, `python/qlearning.py`, Modell vom Dezember 2026 mit engem Gang, 5'000 Trainings-Episoden pro Stil, Test mit 150 Episoden pro Notlage; volle Tabelle in `docs/ERGEBNISSE_DEZEMBER.md`; Code-Stand `ergebnisse-2026-12-04` (Commit `ac1086c`), siehe «Reproduzierbarkeit». Mit dem kalibrierten Modell im offenen Raum siehe «Vergleich aller Verfahren mit demselben Modell»):
 
 | Strategie | Idee | Fluchtquote im Mittel | bester Stil-Wert bei | im alten Modell (27. Nov.) |
 | --- | --- | ---: | ---: | ---: |
@@ -490,7 +490,7 @@ Alle Zufallsstarts sind fest (Seeds in den Skripten). Mit demselben Code-Stand u
 | C#-Werkzeuge (`tools/*.cs`) | Mono (`mcs`, `mono`), Befehle im README |
 | Unity-Training und Demo | Unity 6000.6.7f1, ML-Agents 4.0.0 (eingebettet), `mlagents==1.1.0` mit Python 3.10.12, Einrichtung über `tools/abschlusstraining.sh` |
 
-**Welche Zahl woher kommt:** Das Modell hat sich während des Projekts verändert (Katalog, Realismus, offener Raum). Ältere Tabellen lassen sich deshalb nur mit dem Code-Stand von damals nachrechnen. Diese Stände sind als Git-Tags markiert: `git checkout <tag>`, Befehl ausführen, danach `git checkout main`.
+**Welche Zahl woher kommt:** Das Modell hat sich während des Projekts verändert (Katalog, Realismus, offener Raum). Ältere Tabellen lassen sich deshalb nur mit dem Code-Stand von damals nachrechnen. Diese Stände sind mit ihrem Commit angegeben (lokal zusätzlich als Tag): `git checkout <commit>`, Befehl ausführen, danach `git checkout main`.
 
 | Ergebnis im Bericht | Code-Stand | Befehl | Dauer |
 | --- | --- | --- | --- |
@@ -499,11 +499,11 @@ Alle Zufallsstarts sind fest (Seeds in den Skripten). Mit demselben Code-Stand u
 | Abschlusstraining in Unity (`offen_v1`, `realistisch_v1`) | Configs `config/selfdefense_ppo_offen.yaml`, `config/selfdefense_ppo_realistisch.yaml` | `bash tools/abschlusstraining.sh` bzw. `bash tools/abschlusstraining.sh realistisch_v1 config/selfdefense_ppo_realistisch.yaml` | je ca. 75 Min. |
 | Realismus 2 (Tabelle «Wirkung») | Commit `d1bece1` | `python realismus2_vergleich.py` | – |
 | Monte Carlo gegen Q-Learning nach Grösse | Commit `fd0f735` | `python montecarlo.py --vergleich --calibrated --seeds 2` | – |
-| Exploration ε-greedy / Softmax / UCB, Kursplaner «Experte» und «Kurs» (Modell mit engem Gang) | Tag `ergebnisse-2026-12-04` | `python qlearning.py --style alle --explore ucb` (bzw. `epsilon`, `softmax`); `python kursplaner.py --ohne FaceStrike` (Varianten in `docs/ERGEBNISSE_DEZEMBER.md`) | 15 Min. bzw. 15–80 Min. |
-| Kursplan in C#, altes Modell | Tag `ergebnisse-2026-11-26` | `mono kursplaner.exe alle 5 FaceStrike` | 20–30 Min. |
-| Rangliste der Stile mit 3 Seeds, altes Modell (`analysis/results/`) | Tag `ergebnisse-2026-11-11` | `mono qlearn.exe analysis/results/qlearning_seed1 100000 x 0 1` (Seeds 1–3) | mehrere Stunden |
+| Exploration ε-greedy / Softmax / UCB, Kursplaner «Experte» und «Kurs» (Modell mit engem Gang) | Tag `ergebnisse-2026-12-04` (Commit `ac1086c`) | `python qlearning.py --style alle --explore ucb` (bzw. `epsilon`, `softmax`); `python kursplaner.py --ohne FaceStrike` (Varianten in `docs/ERGEBNISSE_DEZEMBER.md`) | 15 Min. bzw. 15–80 Min. |
+| Kursplan in C#, altes Modell | Tag `ergebnisse-2026-11-26` (Commit `970278f`) | `mono kursplaner.exe alle 5 FaceStrike` | 20–30 Min. |
+| Rangliste der Stile mit 3 Seeds, altes Modell (`analysis/results/`) | Tag `ergebnisse-2026-11-11` (Commit `1589fe6`) | `mono qlearn.exe analysis/results/qlearning_seed1 100000 x 0 1` (Seeds 1–3) | mehrere Stunden |
 
-**Selbst nachgeprüft (11.12.2026):** `python qlearning.py --style Karate --explore ucb --calibrated` ergibt mit dem aktuellen Stand 50 % → 83 %, wie in der Tabelle «Vergleich aller Verfahren». `python qlearning.py --style Karate --explore epsilon` ergibt mit dem Tag `ergebnisse-2026-12-04` 52 % → 82 %, wie in `docs/ERGEBNISSE_DEZEMBER.md`; mit dem aktuellen Stand 57 % → 93 % (offener Raum statt enger Gang). Die Nachprüfung des Kursplans nach einem Kurstag ergibt bei zwei Läufen dieselben Zahlen. Alle Python-Verfahren (Q-Learning, Monte Carlo, DQN, A2C, PPO) laufen mit `requirements-lock.txt` unter Python 3.10.12.
+**Selbst nachgeprüft (11.12.2026):** `python qlearning.py --style Karate --explore ucb --calibrated` ergibt mit dem aktuellen Stand 50 % → 83 %, wie in der Tabelle «Vergleich aller Verfahren». `python qlearning.py --style Karate --explore epsilon` ergibt mit dem Tag `ergebnisse-2026-12-04` (Commit `ac1086c`) 52 % → 82 %, wie in `docs/ERGEBNISSE_DEZEMBER.md`; mit dem aktuellen Stand 57 % → 93 % (offener Raum statt enger Gang). Die Nachprüfung des Kursplans nach einem Kurstag ergibt bei zwei Läufen dieselben Zahlen. Alle Python-Verfahren (Q-Learning, Monte Carlo, DQN, A2C, PPO) laufen mit `requirements-lock.txt` unter Python 3.10.12.
 
 **Nicht exakt reproduzierbar:** Das PPO-Training in Unity läuft mit 16 Arenen parallel; die Reihenfolge der Erfahrungen und damit die Zahlen schwanken leicht zwischen Läufen. Die trainierten Modelle (`.onnx`) sind deshalb das eigentliche Ergebnis und gehören ins Repo (`models/`).
 

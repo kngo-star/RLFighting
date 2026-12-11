@@ -1,6 +1,6 @@
 # Ergebnisse mit dem Modell vom Dezember 2026 (Python)
 
-> **Reproduzieren:** Diese Zahlen entstanden mit dem Code-Stand `ergebnisse-2026-12-04` (Git-Tag, Modell mit engem Gang).
+> **Reproduzieren:** Diese Zahlen entstanden mit dem Code-Stand `ergebnisse-2026-12-04` (Commit `ac1086c`) (Git-Tag, Modell mit engem Gang).
 > Am 7.12.2026 wurde der enge Gang entfernt; mit dem aktuellen Stand ergeben dieselben Befehle andere Zahlen.
 > Nachrechnen: `git checkout ergebnisse-2026-12-04`, Befehle wie unten, danach `git checkout main`.
 

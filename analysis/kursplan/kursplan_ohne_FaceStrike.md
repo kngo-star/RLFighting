@@ -1,6 +1,6 @@
 # Kursplan: Selbstschutz-Training pro Berufsgruppe
 
-> **Reproduzieren:** gerechnet mit dem Code-Stand `ergebnisse-2026-11-26` (Git-Tag, altes Modell) und `tools/Kursplaner.cs`.
+> **Reproduzieren:** gerechnet mit dem Code-Stand `ergebnisse-2026-11-26` (Commit `970278f`) (Git-Tag, altes Modell) und `tools/Kursplaner.cs`.
 
 Erzeugt mit `tools/Kursplaner.cs`. Kurs mit 5 Techniken plus Grundtechniken (Guard, PushOff, StandUp). Ausgeschlossen: EyePoke, Bite, Headbutt, FaceStrike.
 
