@@ -10,10 +10,12 @@ der Schalter injuries an ist (dort wirken sie auf Techniken und Tempo).
 
 Schalter wie in C# (Settings.Defaults, config/*.yaml): erweiterter Katalog, Stärken pro Stil und die sechs
 Realismus-Erweiterungen sind Standard. Settings.classic() rechnet wie vor Dezember 2026 und zieht dieselben
-Zufallszahlen in derselben Reihenfolge wie die alte Python-Version.
+Zufallszahlen in derselben Reihenfolge wie die alte Python-Version. Seit 11.12.2026 runden die Zeitzähler wie C# auf
+float (siehe _f32); ältere Python-Ergebnisse lassen sich darum nur mit dem Code-Stand von damals genau nachrechnen.
 """
 import math
 import random
+import struct
 from dataclasses import dataclass
 
 from . import calibration as cal
@@ -113,6 +115,18 @@ def _logistic(x):
 
 
 LYING_MARGIN = 1.0
+
+
+_F32 = struct.Struct("f")
+
+
+def _f32(x):
+    """Auf float (32 Bit) runden, wie C# (Unity) rechnet. Nötig bei den Zeitzählern (Dauer einer Technik, Betäubung,
+    Angreifer am Boden, Spielzeit): In C# braucht eine Technik mit 0.3 s wegen der Rundung 16 statt 15 Ticks à 0.02 s
+    und verpasst damit eine ganze Entscheidung (0.1 s). Ohne diese Rundung war Python bei Schlägen mit 0.3 s Dauer
+    (Haken, Leberhaken, Ellbogen) deutlich zu optimistisch (Abgleich: python/abgleich_spur.py, 11.12.2026)."""
+    return _F32.unpack(_F32.pack(x))[0]
+
 DEF_RADIUS = 0.28
 _STAND_UP = INDEX["StandUp"]
 
@@ -361,19 +375,19 @@ class CombatSimulation:
     def tick(self, dt):
         if self.done:
             return
-        self.time += dt
+        self.time = _f32(_f32(self.time) + _f32(dt))
         if self.freeze_left > 0:
-            self.freeze_left = max(0.0, self.freeze_left - dt)
+            self.freeze_left = max(0.0, _f32(_f32(self.freeze_left) - _f32(dt)))
         if self.can_move and self._pending_move != Move.Stay:
             self._move_defender(self._pending_move, dt)
         if self.def_busy > 0:
-            self.def_busy -= dt
+            self.def_busy = _f32(_f32(self.def_busy) - _f32(dt))  # wie C# (float): siehe _f32
             if self.def_busy <= 0:
                 self.def_busy = 0.0
                 self._resolve(self.def_technique)
                 self.def_technique = 0
         if self.def_guard > 0:
-            self.def_guard -= dt
+            self.def_guard = _f32(_f32(self.def_guard) - _f32(dt))
         self.def_stamina = _clamp01(self.def_stamina + 0.05 * dt)
 
         self._update_attacker(dt)
@@ -525,12 +539,12 @@ class CombatSimulation:
     def _update_attacker(self, dt):
         self.att_balance = min(1.0, self.att_balance + 0.25 * dt * self.ap.balance_recovery)
         if self.att_down > 0:
-            self.att_down -= dt
+            self.att_down = _f32(_f32(self.att_down) - _f32(dt))
             if self.att_down <= 0:
                 self.att_down, self.att_balance = 0.0, 0.7
             return
         if self.att_stun > 0:
-            self.att_stun -= dt
+            self.att_stun = _f32(_f32(self.att_stun) - _f32(dt))
             self.grip_strength = _clamp01(self.grip_strength - 0.4 * dt)
             if self.grip != Grip.None_ and self.grip_strength <= 0:
                 self._release_grip()
@@ -550,7 +564,7 @@ class CombatSimulation:
             self.ax, self.az = self._clamp(self.ax + (self.dx - self.ax) / d * speed * dt,
                                            self.az + (self.dz - self.az) / d * speed * dt, self.att_radius)
 
-        self._att_timer -= dt
+        self._att_timer = _f32(_f32(self._att_timer) - _f32(dt))
         if self._att_timer > 0:
             return
         self._att_timer = self.R(0.4, 0.8)
