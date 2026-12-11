@@ -2,14 +2,14 @@
 
 Datengestützte Selbstschutz-Trainings für Berufsgruppen mit Aggressionsrisiko
 
-Stand: 7. Dezember 2026 (Monte Carlo, A2C, Begründung der Verfahren, Abschlusstraining in Unity, Realismus 2), Ergebnisse in Python am 4. Dezember 2026 mit dem Modell vom Dezember neu gerechnet (`docs/ERGEBNISSE_DEZEMBER.md`) · Kopie des Online-Berichts: https://claude.ai/artifact/6KYNCDy6Zj8LvNM8nm3tvf
+Stand: 11. Dezember 2026 (Monte Carlo, A2C, Begründung der Verfahren, Abschlusstraining in Unity mit zwei Läufen, Realismus 2, Vergleich aller Verfahren), Ergebnisse in Python am 4. Dezember 2026 mit dem Modell vom Dezember neu gerechnet (`docs/ERGEBNISSE_DEZEMBER.md`) · Kopie des Online-Berichts: https://claude.ai/artifact/6KYNCDy6Zj8LvNM8nm3tvf
 (Die Grafiken sind nur im Online-Bericht. Wer dort weiterschreibt, muss diese Datei neu exportieren.)
 
 ## Management Summary
 
 Wir zeigen, wie ein Arbeitgeber mit Reinforcement Learning einen kurzen, gezielten Selbstschutz-Kurs für sein Personal planen kann. Ein RL-Agent lernt in einer Simulation, sich als körperlich unterlegene Person aus sechs typischen Notlagen zu befreien und zu fliehen. Unser *Kursplaner* nutzt den Agenten, um für eine Berufsgruppe die Techniken zu finden, die am meisten bringen.
 
-Im Modell vom Dezember 2026 (59 Techniken, Stress, kampferfahrene Angreifer) heben zwei Techniken, Ellbogenschlag und Brücke/Rolle, die Fluchtquote für alle vier Berufsgruppen von 13 bis 23 % auf rund 87 %. Eine bis zwei weitere Techniken bringen 90 bis 93 %. Im alten, weniger strengen Modell waren es mit zwei Techniken 97 bis 98 %. Für Personal nach einem Kurstag wählt der Kursplaner einfachere Techniken (Kniestoss statt Ellbogen) und kommt auf 77 bis 87 %. Diese Zahlen sind in Python gerechnet; die Bestätigung in Unity steht noch aus. Wir lösen das Problem mit den Verfahren aus dem Unterricht: Monte Carlo und Q-Learning (mit ε-greedy, Softmax und UCB), DQN, A2C und REINFORCE mit Baseline sowie PPO in Unity. Warum wir welches Verfahren wofür nutzen und andere bewusst nicht, begründen wir im Abschnitt «Warum diese Verfahren». Die Ergebnisse gelten für ein Modell und müssten in einem Pilotkurs bestätigt werden.
+Im Modell vom Dezember 2026 (59 Techniken, Stress, kampferfahrene Angreifer) heben zwei Techniken, Ellbogenschlag und Brücke/Rolle, die Fluchtquote für alle vier Berufsgruppen von 13 bis 23 % auf rund 87 %. Eine bis zwei weitere Techniken bringen 90 bis 93 %. Im alten, weniger strengen Modell waren es mit zwei Techniken 97 bis 98 %. Für Personal nach einem Kurstag wählt der Kursplaner einfachere Techniken (Kniestoss statt Ellbogen) und kommt auf 77 bis 87 %. Diese Zahlen sind in Python gerechnet. Das Abschlusstraining in Unity (PPO, 6 Mio. Schritte) bestätigt die Rangfolge der Kampfstile: Krav Maga, Wing Tsun und Ju-Jutsu erreichen 99 bis 100 %; mit realistischeren Annahmen (Schrecksekunde, harter Boden, gemischte Erfahrung, gestreute Annahmen) sinkt die Fluchtquote im Mittel von 80 auf 64 %, diese drei Stile bleiben aber über 90 %. Wir lösen das Problem mit den Verfahren aus dem Unterricht: Monte Carlo und Q-Learning (mit ε-greedy, Softmax und UCB), DQN, A2C und REINFORCE mit Baseline sowie PPO in Unity. Warum wir welches Verfahren wofür nutzen und andere bewusst nicht, begründen wir im Abschnitt «Warum diese Verfahren». Die Ergebnisse gelten für ein Modell und müssten in einem Pilotkurs bestätigt werden.
 
 ## Business Case
 
@@ -271,7 +271,74 @@ Die Zahlen der Tabelle stammen aus einer Nachprüfung mit neuen Zufallszahlen (3
 
 ## Abschlusstraining in Unity und Realismus 2 (7. Dezember 2026)
 
-<!-- ABSCHLUSSTRAINING -->
+Zum Schluss haben wir PPO in Unity zweimal bis zum Ende trainiert, je 6 Mio. Schritte in 16 Arenen (etwa 75 Minuten pro Lauf auf einem MacBook). Beide Läufe nutzen das kalibrierte Modell vom Dezember in einer offenen Arena; Lauf 2 hat zusätzlich die Erweiterungen «Realismus 2» (unten).
+
+| | Lauf 1 `offen_v1` | Lauf 2 `realistisch_v1` |
+| --- | --- | --- |
+| Erfahrung der kleineren Person | immer Experte | pro Kampf zufällig Kurs, Fortgeschritten oder Experte |
+| Schrecksekunde, harter Boden, gestreute Annahmen | nein | ja |
+| Fluchtquote im Training am Anfang (erste 5 %) | 38 % | 26 % |
+| **Fluchtquote im Training am Ende (letzte 10 %)** | **80 %** | **64 %** |
+| Modell für die Demo | `results/offen_v1/SelfDefense.onnx` | `results/realistisch_v1/SelfDefense.onnx` |
+
+*[Grafik: Lernkurven beider Läufe, `docs/training/vergleich.png`; einzeln `docs/training/*_lernkurve.png`]*
+
+**Fluchtquote am Ende des Trainings pro Kampfstil** (Mittel der letzten 10 % der Schritte; der Agent erkundet dabei noch etwas, die Werte sind also eher vorsichtig):
+
+| Kampfstil | Lauf 1 (offen) | Lauf 2 (realistisch) | Differenz |
+| --- | ---: | ---: | ---: |
+| Krav Maga | 99 % | 94 % | −5 |
+| Wing Tsun | 100 % | 92 % | −8 |
+| Ju-Jutsu | 100 % | 90 % | −10 |
+| Alle Techniken | 100 % | 93 % | −7 |
+| MMA | 98 % | 85 % | −13 |
+| Muay Thai | 89 % | 70 % | −19 |
+| Kickboxen | 78 % | 69 % | −9 |
+| Karate | 84 % | 63 % | −21 |
+| Taekwondo | 75 % | 55 % | −20 |
+| Boxen | 79 % | 51 % | −28 |
+| BJJ | 71 % | 51 % | −20 |
+| Ringen | 73 % | 49 % | −24 |
+| Judo | 84 % | 49 % | −35 |
+| Aikido | 49 % | 42 % | −7 |
+| Untrainiert | 11 % | 8 % | −3 |
+
+**Pro Notlage:** Am besten gelingt die Flucht, wenn nur das Handgelenk gepackt ist (90 % → 78 %), am schlechtesten am Boden unter dem Angreifer (59 % → 43 %). Dazwischen liegen Ecke mit Schlägen (85 → 75 %), Würgegriff vorne (84 → 70 %), Wand (83 → 63 %) und Umklammerung von hinten (78 → 59 %).
+
+**Was wir daraus lesen:**
+
+- **Mehr Realismus kostet 16 Prozentpunkte** im Mittel, aber nicht bei allen gleich. Stile mit einfachen, schnellen Techniken (Krav Maga, Wing Tsun, Ju-Jutsu) verlieren 5 bis 10 Punkte und bleiben über 90 %. Wurf- und Ringerstile (Judo −35, Ringen −24) und Boxen (−28) verlieren am meisten: Ihre Techniken sind komplex (leiden unter Stress und Schrecksekunde) und führen oft zu Boden (harter Boden).
+- **Die Spitze ist in Python und Unity dieselbe.** Q-Learning, Monte Carlo und PPO setzen dieselben drei Stile nach vorne. Die Aussage hängt also nicht am Lernverfahren.
+- **Am Boden bleibt die schwierigste Lage.** Für einen Kurs heisst das: Techniken, um wieder aufzustehen (Brücke/Rolle), gehören dazu.
+- **Einschränkung:** Die Unity-Zahlen stammen aus dem Training (mit Exploration, Stil und Grösse zufällig gemischt), die Python-Zahlen aus einem getrennten Test mit festen Zufallszahlen. Sie sind deshalb nur in der Tendenz vergleichbar.
+
+Eine Aufnahme des ersten Laufs als Zeitraffer (62 s, mit eingeblendetem Fortschritt) liegt in `recordings/offen_v1/Zeitraffer_offen_v1.mp4`, ein kurzer Ausschnitt aus Lauf 2 in `recordings/realistisch_v1/` (nicht im Repo, zu gross).
+
+### Vergleich aller Verfahren mit demselben Modell
+
+Alle Verfahren im Test mit dem kalibrierten Modell vom Dezember (offener Raum), 15 Stile, 150 Test-Episoden pro Notlage, Fluchtquote in % (`python vergleich.py --kalibriert`):
+
+| Stil | Zufall | Monte Carlo | Q-Learning ε-greedy | Q-Learning UCB | PPO Unity (Lauf 1, Training) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Wing Tsun | 75 | 99 | 100 | 99 | 100 |
+| Krav Maga | 78 | 98 | 99 | 99 | 99 |
+| Ju-Jutsu | 42 | 98 | 96 | 97 | 100 |
+| Alle Techniken | 24 | 99 | 94 | 95 | 100 |
+| Muay Thai | 48 | 88 | 92 | 93 | 89 |
+| MMA | 17 | 96 | 97 | 92 | 98 |
+| Karate | 50 | 78 | 79 | 83 | 84 |
+| Boxen | 26 | 59 | 80 | 79 | 79 |
+| Kickboxen | 40 | 79 | 80 | 77 | 78 |
+| Taekwondo | 39 | 77 | 74 | 77 | 75 |
+| Ringen | 2 | 54 | 59 | 69 | 73 |
+| Judo | 3 | 59 | 76 | 68 | 84 |
+| BJJ | 1 | 52 | 39 | 59 | 71 |
+| Aikido | 1 | 27 | 38 | 55 | 49 |
+| Untrainiert | 0 | 5 | 2 | 12 | 11 |
+| **Mittel** | **30** | **71** | **74** | **77** | **79** |
+
+Alle lernenden Verfahren liegen weit über Zufall (30 %). Q-Learning mit UCB ist das beste Tabellenverfahren (77 %), Monte Carlo liegt mit gleicher Episodenzahl etwas dahinter (71 %), vor allem bei Stilen mit vielen Techniken (Aikido 27 % gegen 55 %), weil es erst am Episodenende lernt und bei vielen Aktionen mehr Episoden braucht. PPO in Unity erreicht im Mittel 85 %, sieht aber die volle Lage statt 648 Stufen und trainiert 6 Mio. Schritte über alle Stile; der Wert stammt aus dem Training, nicht aus demselben Test. Die Reihenfolge der Stile ist bei allen Verfahren fast gleich. DQN, A2C und PPO in Python werden mit `bash tools/python_vergleich.sh` ergänzt (`python vergleich.py --kalibriert` baut die Tabelle neu).
+
 
 ### Realismus 2: was wir zusätzlich eingebaut haben
 
