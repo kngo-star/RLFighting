@@ -235,9 +235,14 @@ Die Figuren sind prozedural animiert (keine Motion-Capture-Animationen wie in EA
 `tools/QLearning.cs` lernt pro Kampfstil eine Q-Tabelle direkt auf dem Kampfmodell, mit derselben Update-Regel wie in der
 FrozenLake-Übung (ε-greedy, α fällt von 0.2 auf 0.02, γ = 0.99). Zustand: 756 diskrete Zustände, 32 Aktionen.
 
+Die Ergebnisse in `analysis/results/` stammen vom Code-Stand `ergebnisse-2026-11-11` (Commit `1589fe6`) (altes Modell). Zum Nachrechnen
+zuerst diesen Stand auschecken (`git checkout 1589fe6`) und dort ohne die drei `Calibration`-Dateien
+kompilieren (die gab es damals noch nicht). Mit dem aktuellen Stand rechnet `QLearning.cs` das Modell vom Dezember:
+
 ```bash
 S=Assets/SelfDefenseRL/Scripts
-mcs -out:qlearn.exe tools/QLearning.cs $S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs
+mcs -out:qlearn.exe tools/QLearning.cs $S/Enums.cs $S/TechniqueLibrary.cs $S/CombatSimulation.cs \
+    $S/Calibration.cs $S/CalibrationData.Ufc.cs $S/CalibrationData.Mocap.cs
 mono qlearn.exe analysis/results/qlearning_seed1 100000 x 0 1        # Standard, Seed 1
 mono qlearn.exe analysis/results/qlearning_dirty_seed1 100000 dirty 0 1   # Strassen-Tricks für alle
 mono qlearn.exe analysis/results/qlearning_floor06_seed1 100000 x 0.6 1   # Sensitivität

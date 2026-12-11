@@ -1,5 +1,7 @@
 # Ergebnisse Q-Learning
 
+> **Reproduzieren:** gerechnet mit dem Code-Stand `ergebnisse-2026-11-11` (Commit `1589fe6`) (Git-Tag, altes Modell), Befehle im README («Q-Learning ohne Unity»).
+
 Mittel über 3 Trainingsläufe (Seeds), Auswertung je Lauf: 6 Notlagen × 5 Grössen × 200 Episoden pro Stil.
 
 ## Rangliste (Erfolgsrate über alle Notlagen und Grössen)
