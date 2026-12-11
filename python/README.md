@@ -8,7 +8,7 @@ Unity zeigt sie als Demo. So wie in der Coding-Session (Woche 10): `reset()`, `s
 ```bash
 cd ~/RLFighting/python
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-lock.txt   # getestete Versionen; requirements.txt nennt nur Mindestversionen
 ```
 
 ## Was wo liegt
