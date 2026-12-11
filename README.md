@@ -236,7 +236,7 @@ Die Figuren sind prozedural animiert (keine Motion-Capture-Animationen wie in EA
 FrozenLake-Übung (ε-greedy, α fällt von 0.2 auf 0.02, γ = 0.99). Zustand: 756 diskrete Zustände, 32 Aktionen.
 
 Die Ergebnisse in `analysis/results/` stammen vom Code-Stand `ergebnisse-2026-11-11` (Commit `1589fe6`) (altes Modell). Zum Nachrechnen
-zuerst diesen Stand auschecken (`git checkout ergebnisse-2026-11-11`) und dort ohne die drei `Calibration`-Dateien
+zuerst diesen Stand auschecken (`git checkout 1589fe6`) und dort ohne die drei `Calibration`-Dateien
 kompilieren (die gab es damals noch nicht). Mit dem aktuellen Stand rechnet `QLearning.cs` das Modell vom Dezember:
 
 ```bash

@@ -2,7 +2,7 @@
 
 > **Reproduzieren:** Diese Zahlen entstanden mit dem Code-Stand `ergebnisse-2026-12-04` (Commit `ac1086c`) (Git-Tag, Modell mit engem Gang).
 > Am 7.12.2026 wurde der enge Gang entfernt; mit dem aktuellen Stand ergeben dieselben Befehle andere Zahlen.
-> Nachrechnen: `git checkout ergebnisse-2026-12-04`, Befehle wie unten, danach `git checkout main`.
+> Nachrechnen: `git checkout ac1086c`, Befehle wie unten, danach `git checkout main`.
 
 Neu gerechnet am 4. Dezember 2026 mit `python/` (Gymnasium), Modell **standard** = Stand Dezember 2026, gleiche Schalter
 wie `Settings.Defaults` in Unity und `config/*.yaml`:
