@@ -2,14 +2,14 @@
 
 Datengestützte Selbstschutz-Trainings für Berufsgruppen mit Aggressionsrisiko
 
-Stand: 11. Dezember 2026 (Monte Carlo, A2C, Begründung der Verfahren, Abschlusstraining in Unity mit zwei Läufen, Realismus 2, Vergleich aller Verfahren), Ergebnisse in Python am 4. Dezember 2026 mit dem Modell vom Dezember neu gerechnet (`docs/ERGEBNISSE_DEZEMBER.md`) · Kopie des Online-Berichts: https://claude.ai/artifact/6KYNCDy6Zj8LvNM8nm3tvf
+Stand: 11. Dezember 2026 (Monte Carlo, A2C, Begründung der Verfahren, Abschlusstraining in Unity mit zwei Läufen, Realismus 2, Vergleich aller Verfahren), Ergebnisse in Python am 4. Dezember 2026 mit dem Modell vom Dezember neu gerechnet (`docs/ERGEBNISSE_DEZEMBER.md`), Kursplan nach einem Kurstag am 11. Dezember mit dem aktuellen Code nachgeprüft (`docs/KURSPLAN_KURSTAG.md`) · Kopie des Online-Berichts: https://claude.ai/artifact/6KYNCDy6Zj8LvNM8nm3tvf
 (Die Grafiken sind nur im Online-Bericht. Wer dort weiterschreibt, muss diese Datei neu exportieren.)
 
 ## Management Summary
 
 Wir zeigen, wie ein Arbeitgeber mit Reinforcement Learning einen kurzen, gezielten Selbstschutz-Kurs für sein Personal planen kann. Ein RL-Agent lernt in einer Simulation, sich als körperlich unterlegene Person aus sechs typischen Notlagen zu befreien und zu fliehen. Unser *Kursplaner* nutzt den Agenten, um für eine Berufsgruppe die Techniken zu finden, die am meisten bringen.
 
-Im Modell vom Dezember 2026 (59 Techniken, Stress, kampferfahrene Angreifer) heben zwei Techniken, Ellbogenschlag und Brücke/Rolle, die Fluchtquote für alle vier Berufsgruppen von 13 bis 23 % auf rund 87 %. Eine bis zwei weitere Techniken bringen 90 bis 93 %. Im alten, weniger strengen Modell waren es mit zwei Techniken 97 bis 98 %. Für Personal nach einem Kurstag wählt der Kursplaner einfachere Techniken (Kniestoss statt Ellbogen) und kommt auf 77 bis 87 %. Diese Zahlen sind in Python gerechnet. Das Abschlusstraining in Unity (PPO, 6 Mio. Schritte) bestätigt die Rangfolge der Kampfstile: Krav Maga, Wing Tsun und Ju-Jutsu erreichen 99 bis 100 %; mit realistischeren Annahmen (Schrecksekunde, harter Boden, gemischte Erfahrung, gestreute Annahmen) sinkt die Fluchtquote im Mittel von 80 auf 64 %, diese drei Stile bleiben aber über 90 %. Wir lösen das Problem mit den Verfahren aus dem Unterricht: Monte Carlo und Q-Learning (mit ε-greedy, Softmax und UCB), DQN, A2C und REINFORCE mit Baseline sowie PPO in Unity. Warum wir welches Verfahren wofür nutzen und andere bewusst nicht, begründen wir im Abschnitt «Warum diese Verfahren». Die Ergebnisse gelten für ein Modell und müssten in einem Pilotkurs bestätigt werden.
+Im Modell vom Dezember 2026 (59 Techniken, Stress, kampferfahrene Angreifer) heben zwei Techniken, Ellbogenschlag und Brücke/Rolle, die Fluchtquote für alle vier Berufsgruppen von 13 bis 23 % auf rund 87 %. Eine bis zwei weitere Techniken bringen 90 bis 93 %. Im alten, weniger strengen Modell waren es mit zwei Techniken 97 bis 98 %. Für Personal nach einem Kurstag wählt der Kursplaner einfachere Techniken (Kniestoss statt Ellbogen). Mit dem aktuellen Code nachgeprüft bringen Kniestoss und Brücke/Rolle allein 80 bis 89 % (untrainiert 14 bis 26 %), mehr als alle 53 erlaubten Techniken zusammen (73 bis 83 %). Diese Zahlen sind in Python gerechnet. Das Abschlusstraining in Unity (PPO, 6 Mio. Schritte) bestätigt die Rangfolge der Kampfstile: Krav Maga, Wing Tsun und Ju-Jutsu erreichen 99 bis 100 %; mit realistischeren Annahmen (Schrecksekunde, harter Boden, gemischte Erfahrung, gestreute Annahmen) sinkt die Fluchtquote im Mittel von 80 auf 64 %, diese drei Stile bleiben aber über 90 %. Wir lösen das Problem mit den Verfahren aus dem Unterricht: Monte Carlo und Q-Learning (mit ε-greedy, Softmax und UCB), DQN, A2C und REINFORCE mit Baseline sowie PPO in Unity. Warum wir welches Verfahren wofür nutzen und andere bewusst nicht, begründen wir im Abschnitt «Warum diese Verfahren». Die Ergebnisse gelten für ein Modell und müssten in einem Pilotkurs bestätigt werden.
 
 ## Business Case
 
@@ -281,7 +281,18 @@ Fünf Beobachtungen:
 
 **Kehlkopfstoss und Verhältnismässigkeit:** Für drei Berufsgruppen wählt der Kursplaner einen Stoss gegen den Kehlkopf. Er kann lebensgefährlich sein und gehört nach unserer eigenen Begründung (siehe Ethik, Punkt 2) wohl auf die Ausschlussliste. Ohne ihn kommt der Kurs Ellbogen, Brücke/Rolle, Shiho-Nage, Clinch-Knie für alle vier Berufsgruppen ebenfalls auf 93 % in der Nachprüfung, mit einer Technik mehr (`python kursplaner.py --ohne FaceStrike,ThroatStrike`). Ob der Kehlkopfstoss ausgeschlossen wird, entscheidet der Selbstschutz-Trainer (Punkt 4).
 
-**Nach einem Kurstag statt als Experte:** Die Tabelle rechnet wie Unity mit der Erfahrung «Experte». Mit der Erfahrung «Kurs» (`--erfahrung Kurs`) ändert sich der Kurs deutlich. Der Ellbogen bringt allein nur noch 54 % statt 87 %; vorne liegen einfache Techniken gegen empfindliche Ziele, Kehlkopfstoss und Kniestoss (je rund 75 %). Der Kurs Kehlkopfstoss, Brücke/Rolle, Nikyo, Kimura gegen Umklammerung kommt in der Nachprüfung auf 77 bis 87 %. Ohne Kehlkopfstoss ist der Kurs Kniestoss, Brücke/Rolle, Finger aufhebeln, Würgegriff aufreissen gleich gut (77 bis 87 %). Mit allen Techniken sind es nur 65 bis 81 %. Schwach bleiben die Umklammerung von hinten und der Boden (je rund 50 %). Weil Kniestoss und Kehlkopfstoss in Python und Unity gleich rechnen, hängt dieser Kurs nicht an der offenen Abweichung beim Ellbogen. Für den Kunden ist das die passendere Rechnung, weil sein Personal einen Kurstag hat, keine Jahre Training.
+**Nach einem Kurstag statt als Experte:** Die Tabelle rechnet wie Unity mit der Erfahrung «Experte». Mit der Erfahrung «Kurs» (`--erfahrung Kurs`) ändert sich der Kurs deutlich. Der Ellbogen bringt allein nur noch 54 % statt 87 %; vorne liegen einfache Techniken gegen empfindliche Ziele, Kehlkopfstoss und Kniestoss (je rund 75 %). Der Kurs Kehlkopfstoss, Brücke/Rolle, Nikyo, Kimura gegen Umklammerung kommt in der Nachprüfung auf 77 bis 87 %. Ohne Kehlkopfstoss ist der Kurs Kniestoss, Brücke/Rolle, Finger aufhebeln, Würgegriff aufreissen gleich gut (77 bis 87 %). Mit allen Techniken sind es nur 65 bis 81 %. Schwach bleiben die Umklammerung von hinten und der Boden (je rund 50 %).
+
+**Nachprüfung mit dem aktuellen Code (11.12., offener Raum, ohne Kehlkopfstoss, Erfahrung «Kurs»):** Dies ist unsere Empfehlung für den Kunden.
+
+| Kurs | Pflege | ÖV | Security | Detailhandel |
+|---|---:|---:|---:|---:|
+| Kniestoss + Brücke/Rolle | 87 % | 86 % | 80 % | 89 % |
+| + Finger aufhebeln + Würgegriff aufreissen | 88 % | 87 % | 82 % | 89 % |
+| alle 53 erlaubten Techniken | 83 % | 81 % | 73 % | 82 % |
+| untrainiert | 26 % | 21 % | 14 % | 25 % |
+
+Zwei Techniken genügen: Die zwei weiteren bringen nur 0 bis 2 Prozentpunkte, weniger als die Streuung (±5). Sie helfen aber gezielt bei der Umklammerung von hinten (50 → 68 %). Der Boden bleibt die schwächste Notlage (rund 50 %). Ein kleiner Kurs schlägt alle Techniken, weil der Agent mit wenigen Techniken schneller eine gute Strategie lernt. Auch der Kursplaner selbst wählt mit dem aktuellen Code im ersten Schritt wieder den Kniestoss (Pflege 16 → 78 %). Details und Befehl: `docs/KURSPLAN_KURSTAG.md`. Weil Kniestoss und Kehlkopfstoss in Python und Unity gleich rechnen, hängt dieser Kurs nicht an der offenen Abweichung beim Ellbogen. Für den Kunden ist das die passendere Rechnung, weil sein Personal einen Kurstag hat, keine Jahre Training.
 
 **Passende Kampfstile:** Für alle vier Berufsgruppen liegen Krav Maga, Wing Tsun und Ju-Jutsu vorne (95 bis 98 %; Q-Learning mit UCB, gewichtet nach den Notlagen jeder Berufsgruppe). Diese Stile haben Techniken für alle Notlagen, auch am Boden. Dahinter folgen Karate und Muay Thai (88 bis 95 %). Untrainiert kommt der Agent auf 12 bis 24 %. Die Spitze ist dieselbe wie im alten Modell.
 
@@ -484,7 +495,7 @@ Alle Zufallsstarts sind fest (Seeds in den Skripten). Mit demselben Code-Stand u
 | Ergebnis im Bericht | Code-Stand | Befehl | Dauer |
 | --- | --- | --- | --- |
 | Vergleich aller Verfahren (kalibriert, offener Raum) | aktueller Stand | `bash tools/python_vergleich.sh` | 1–1.5 h |
-{KURSPLAN_ZEILE}
+| Kursplan für Personal nach einem Kurstag, ohne Kehlkopfstoss (Nachprüfung) | aktueller Stand | `python kursplan_nachpruefung.py --erfahrung Kurs --ohne FaceStrike,ThroatStrike --kurs KneeGroin,BridgeRoll --kurs KneeGroin,BridgeRoll,FingerPeel,ChokeDefense` → `docs/KURSPLAN_KURSTAG.md` | 3 Min. |
 | Abschlusstraining in Unity (`offen_v1`, `realistisch_v1`) | Configs `config/selfdefense_ppo_offen.yaml`, `config/selfdefense_ppo_realistisch.yaml` | `bash tools/abschlusstraining.sh` bzw. `bash tools/abschlusstraining.sh realistisch_v1 config/selfdefense_ppo_realistisch.yaml` | je ca. 75 Min. |
 | Realismus 2 (Tabelle «Wirkung») | Commit `d1bece1` | `python realismus2_vergleich.py` | – |
 | Monte Carlo gegen Q-Learning nach Grösse | Commit `fd0f735` | `python montecarlo.py --vergleich --calibrated --seeds 2` | – |
@@ -492,7 +503,7 @@ Alle Zufallsstarts sind fest (Seeds in den Skripten). Mit demselben Code-Stand u
 | Kursplan in C#, altes Modell | Tag `ergebnisse-2026-11-26` | `mono kursplaner.exe alle 5 FaceStrike` | 20–30 Min. |
 | Rangliste der Stile mit 3 Seeds, altes Modell (`analysis/results/`) | Tag `ergebnisse-2026-11-11` | `mono qlearn.exe analysis/results/qlearning_seed1 100000 x 0 1` (Seeds 1–3) | mehrere Stunden |
 
-**Selbst nachgeprüft (11.12.2026):** `python qlearning.py --style Karate --explore ucb --calibrated` ergibt mit dem aktuellen Stand 50 % → 83 %, wie in der Tabelle «Vergleich aller Verfahren». `python qlearning.py --style Karate --explore epsilon` ergibt mit dem Tag `ergebnisse-2026-12-04` 52 % → 82 %, wie in `docs/ERGEBNISSE_DEZEMBER.md`; mit dem aktuellen Stand 57 % → 93 % (offener Raum statt enger Gang). Alle Python-Verfahren (Q-Learning, Monte Carlo, DQN, A2C, PPO) laufen mit `requirements-lock.txt` unter Python 3.10.12.
+**Selbst nachgeprüft (11.12.2026):** `python qlearning.py --style Karate --explore ucb --calibrated` ergibt mit dem aktuellen Stand 50 % → 83 %, wie in der Tabelle «Vergleich aller Verfahren». `python qlearning.py --style Karate --explore epsilon` ergibt mit dem Tag `ergebnisse-2026-12-04` 52 % → 82 %, wie in `docs/ERGEBNISSE_DEZEMBER.md`; mit dem aktuellen Stand 57 % → 93 % (offener Raum statt enger Gang). Die Nachprüfung des Kursplans nach einem Kurstag ergibt bei zwei Läufen dieselben Zahlen. Alle Python-Verfahren (Q-Learning, Monte Carlo, DQN, A2C, PPO) laufen mit `requirements-lock.txt` unter Python 3.10.12.
 
 **Nicht exakt reproduzierbar:** Das PPO-Training in Unity läuft mit 16 Arenen parallel; die Reihenfolge der Erfahrungen und damit die Zahlen schwanken leicht zwischen Läufen. Die trainierten Modelle (`.onnx`) sind deshalb das eigentliche Ergebnis und gehören ins Repo (`models/`).
 
@@ -521,6 +532,7 @@ Alle Zufallsstarts sind fest (Seeds in den Skripten). Mit demselben Code-Stand u
 | `python/` | dieselbe Simulation als Gymnasium-Umgebung, Q-Learning, DQN, PPO, Kursplaner |
 | `tools/python_vergleich.sh` | rechnet die Tabelle «Vergleich aller Verfahren» komplett neu |
 | `python/requirements-lock.txt` | getestete Paketversionen für reproduzierbare Ergebnisse |
+| `python/kursplan_nachpruefung.py`, `docs/KURSPLAN_KURSTAG.md` | Nachprüfung fester Kurse in 3 Minuten; Kursplan für Personal nach einem Kurstag |
 | `tools/zeichne_entscheidungsbaum.py` | Entscheidungsbaum als Grafik (`docs/entscheidungsbaum.png`, `.svg`) |
 | `docs/MODELL.md`, `docs/KALIBRIERUNG.md` | Modellannahmen und Datenquellen |
 
