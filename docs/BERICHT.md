@@ -316,7 +316,7 @@ Eine Aufnahme des ersten Laufs als Zeitraffer (62 s, mit eingeblendetem Fortschr
 
 ### Vergleich aller Verfahren mit demselben Modell
 
-Alle Verfahren im Test mit dem kalibrierten Modell vom Dezember (offener Raum), 15 Stile, 150 Test-Episoden pro Notlage, Fluchtquote in % (`python vergleich.py --kalibriert`):
+Alle Verfahren im Test mit dem kalibrierten Modell vom Dezember (offener Raum), 15 Stile, 150 Test-Episoden pro Notlage, Fluchtquote in % (`python vergleich.py --kalibriert`, Tabelle und Grafik in `docs/vergleich_verfahren/`):
 
 | Stil | Zufall | Monte Carlo | Q-Learning ε-greedy | Q-Learning UCB | PPO Unity (Lauf 1, Training) |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -439,6 +439,8 @@ Die Demo erzählt die Geschichte eines Kunden in etwa 7 Minuten: «Ein Spital fr
 | `tools/Kursplaner.cs` | Business-Anwendung: Kursplan pro Berufsgruppe |
 | `python/` | dieselbe Simulation als Gymnasium-Umgebung, Q-Learning, DQN, PPO, Kursplaner |
 | `docs/MODELL.md`, `docs/KALIBRIERUNG.md` | Modellannahmen und Datenquellen |
+| `docs/REPRODUZIERBARKEIT.md` | Versionen, Seeds und Befehl für jedes Ergebnis in diesem Bericht |
+| `models/` | die zwei trainierten Unity-Modelle (`offen_v1.onnx`, `realistisch_v1.onnx`) mit ihrer Config |
 
 **Befehle** (im Ordner `RLFighting`):
 

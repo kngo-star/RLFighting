@@ -1,0 +1,268 @@
+default_settings: null
+behaviors:
+  SelfDefense:
+    trainer_type: ppo
+    hyperparameters:
+      batch_size: 512
+      buffer_size: 10240
+      learning_rate: 0.0003
+      beta: 0.005
+      epsilon: 0.2
+      lambd: 0.95
+      num_epoch: 3
+      shared_critic: false
+      learning_rate_schedule: linear
+      beta_schedule: linear
+      epsilon_schedule: linear
+    checkpoint_interval: 500000
+    network_settings:
+      normalize: false
+      hidden_units: 256
+      num_layers: 2
+      vis_encode_type: simple
+      memory: null
+      goal_conditioning_type: hyper
+      deterministic: false
+    reward_signals:
+      extrinsic:
+        gamma: 0.99
+        strength: 1.0
+        network_settings:
+          normalize: false
+          hidden_units: 128
+          num_layers: 2
+          vis_encode_type: simple
+          memory: null
+          goal_conditioning_type: hyper
+          deterministic: false
+    init_path: null
+    keep_checkpoints: 5
+    even_checkpoints: false
+    max_steps: 6000000
+    time_horizon: 128
+    summary_freq: 20000
+    threaded: false
+    self_play: null
+    behavioral_cloning: null
+env_settings:
+  env_path: null
+  env_args: null
+  base_port: 5005
+  num_envs: 1
+  num_areas: 1
+  timeout_wait: 60
+  seed: -1
+  max_lifetime_restarts: 10
+  restarts_rate_limit_n: 1
+  restarts_rate_limit_period_s: 60
+engine_settings:
+  width: 84
+  height: 84
+  quality_level: 5
+  time_scale: 20
+  target_frame_rate: -1
+  capture_frame_rate: 60
+  no_graphics: false
+  no_graphics_monitor: false
+environment_parameters:
+  style:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3204
+          value: -1
+      name: style
+      completion_criteria: null
+  scenario:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3205
+          value: -1
+      name: scenario
+      completion_criteria: null
+  mass_ratio:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3206
+          value: -1
+      name: mass_ratio
+      completion_criteria: null
+  mass_ratio_max:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3207
+          value: 1.8
+      name: mass_ratio_max
+      completion_criteria: null
+  strength_ratio:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3208
+          value: -1
+      name: strength_ratio
+      completion_criteria: null
+  mass_scaling_floor:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3209
+          value: 0
+      name: mass_scaling_floor
+      completion_criteria: null
+  strength_scaling_floor:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3210
+          value: 0
+      name: strength_scaling_floor
+      completion_criteria: null
+  dirty_tricks:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3211
+          value: 0
+      name: dirty_tricks
+      completion_criteria: null
+  extended_techniques:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3212
+          value: 1
+      name: extended_techniques
+      completion_criteria: null
+  style_skills:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3213
+          value: 1
+      name: style_skills
+      completion_criteria: null
+  force_data:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3214
+          value: 1
+      name: force_data
+      completion_criteria: null
+  stress:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3215
+          value: 1
+      name: stress
+      completion_criteria: null
+  experience:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3216
+          value: -1
+      name: experience
+      completion_criteria: null
+  attacker_types:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3217
+          value: 1
+      name: attacker_types
+      completion_criteria: null
+  injuries:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3218
+          value: 1
+      name: injuries
+      completion_criteria: null
+  environment_variation:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3219
+          value: 1
+      name: environment_variation
+      completion_criteria: null
+  calibrated:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3220
+          value: 1
+      name: calibrated
+      completion_criteria: null
+  strength_composition:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3221
+          value: 1
+      name: strength_composition
+      completion_criteria: null
+  freeze:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3222
+          value: 1
+      name: freeze
+      completion_criteria: null
+  hard_ground:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3223
+          value: 1
+      name: hard_ground
+      completion_criteria: null
+  parameter_noise:
+    curriculum:
+    - value:
+        sampler_type: constant
+        sampler_parameters:
+          seed: 3224
+          value: 0.3
+      name: parameter_noise
+      completion_criteria: null
+checkpoint_settings:
+  run_id: realistisch_v1
+  initialize_from: null
+  load_model: false
+  resume: false
+  force: true
+  train_model: false
+  inference: false
+  results_dir: results
+torch_settings:
+  device: null
+debug: false
