@@ -69,6 +69,26 @@ RL passt, weil es keine Trainingsdaten mit «richtigen Antworten» gibt, wohl ab
 - **Kein Modell nötig:** Der Agent kennt die Regeln der Simulation nicht und lernt modellfrei (Woche 3/4).
 - **Was Supervised Learning nicht kann:** Es könnte nur nachahmen, was Trainer heute schon lehren. RL kann Kombinationen finden, an die niemand gedacht hat, und sie messbar vergleichen.
 
+## Entscheidungsbaum: Wie wir zu unserem Vorgehen gekommen sind
+
+![Entscheidungsbaum](entscheidungsbaum.png)
+
+Ausgangspunkt ist der Pain des Kunden: *Welche Techniken gehören in einen kurzen Selbstschutz-Kurs?* Sechs Fragen führen von diesem Problem zu unseren Verfahren. Bei jeder Frage steht, welchen Weg wir gewählt und welche Alternative wir verworfen haben, mit Begründung.
+
+| # | Frage | Antwort | Folge für das Projekt | Verworfen, weil … |
+|---|---|---|---|---|
+| 1 | Gibt es Daten mit «richtigen Antworten» (echte Notlagen mit Ausgang pro Technik)? | Nein | **Reinforcement Learning**: Der Agent lernt durch Ausprobieren, belohnt wird die Flucht. | *Supervised Learning* braucht gelabelte Beispiele; zu echten Notlagen gibt es keine. |
+| 2 | Darf man es real ausprobieren? | Nein | **Eigene Simulation**, kalibriert mit Studien (Kraft, Schlagkraft, Stress), UFC-Statistik und Motion Capture. | Ein *Feldexperiment* mit echten Übergriffen ist ethisch unmöglich. |
+| 3 | Ist das Modell P(s′\|s,a) bekannt? | Nein | **Modellfreie Verfahren**: Der Agent lernt nur aus Erfahrung (Woche 3/4). | *Value und Policy Iteration* (Woche 6) brauchen ein vollständiges Übergangsmodell. |
+| 4 | Sind die Aktionen diskret oder stetig? | Diskret | **Verfahren für diskrete Aktionen** mit Action Masking: 59 Techniken, pro Kampfstil nur die erlaubten. | *SAC, DDPG* sind für stetige Aktionen gebaut und passen nicht zur Maske. |
+| 5 | Soll der Angreifer mitlernen? | Nein | **Angreifer bleibt ein Skript** mit Werten aus UFC-Daten und Studien. Ziel ist Flucht, nicht Gewalt. | *Multi-Agent RL* würde einen Angreifer darauf trainieren, Gewalt zu optimieren. |
+| 6 | Wofür brauchen wir das Ergebnis? | (a) für Trainer nachvollziehbar | **Q-Tabelle** (648 Zustände): Q-Learning und Monte Carlo, Exploration mit ε-greedy, Softmax und UCB → **Kursplaner** pro Berufsgruppe. | – |
+|   |   | (b) beste Leistung, Demo | **Neuronales Netz** (47 Werte): DQN, A2C, PPO → Endmodell in Unity und Demo. | – |
+
+Frage 6 hat zwei Antworten, weil wir beides brauchen: Eine Q-Tabelle kann ein Trainer lesen («in dieser Lage diese Technik»), ein neuronales Netz sieht die volle Lage und lernt besser, ist aber nicht direkt lesbar.
+
+Die Grafik lässt sich mit `python tools/zeichne_entscheidungsbaum.py` neu erzeugen.
+
 ## Systemaufbau
 
 Im Zentrum steht eine Kampfsimulation in reinem C# (`CombatSimulation.cs`). Alle drei Lernwege nutzen dieselbe Simulation und dieselben Rewards: PPO in Unity, Q-Learning ohne Unity und der Kursplaner.
@@ -438,6 +458,7 @@ Die Demo erzählt die Geschichte eines Kunden in etwa 7 Minuten: «Ein Spital fr
 | `tools/QLearningEinfach.cs` | einfaches Q-Learning zum Erklären (ε-greedy, Softmax, UCB) |
 | `tools/Kursplaner.cs` | Business-Anwendung: Kursplan pro Berufsgruppe |
 | `python/` | dieselbe Simulation als Gymnasium-Umgebung, Q-Learning, DQN, PPO, Kursplaner |
+| `tools/zeichne_entscheidungsbaum.py` | Entscheidungsbaum als Grafik (`docs/entscheidungsbaum.png`, `.svg`) |
 | `docs/MODELL.md`, `docs/KALIBRIERUNG.md` | Modellannahmen und Datenquellen |
 
 **Befehle** (im Ordner `RLFighting`):
