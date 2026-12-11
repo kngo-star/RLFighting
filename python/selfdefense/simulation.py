@@ -1,17 +1,28 @@
-"""Die Kampfsimulation = die Umgebung (übersetzt aus CombatSimulation.cs).
+"""Die Kampfsimulation = die Umgebung (übersetzt aus CombatSimulation.cs, Stand Dezember 2026).
 
 Eine kleinere Person startet in einer Notlage. Ein skriptgesteuerter, grösserer Angreifer hält fest,
 schlägt, drückt an die Wand oder bringt zu Boden. Die kleinere Person wählt Techniken und Bewegungen.
 Ziel: Griff lösen und mindestens 3 m Abstand gewinnen (Flucht).
 
-Gleiche Regeln wie in Unity. Weggelassen ist nur, was in Unity der Darstellung dient (Trefferanimationen).
+Gleiche Regeln wie in Unity. Weggelassen ist nur, was in Unity der Darstellung dient (Trefferanimationen,
+Verletzungsfarben des Angreifers). Die Verletzungen der kleineren Person an Armen und Beinen werden nur geführt, wenn
+der Schalter injuries an ist (dort wirken sie auf Techniken und Tempo).
+
+Schalter wie in C# (Settings.Defaults, config/*.yaml): erweiterter Katalog, Stärken pro Stil und die sechs
+Realismus-Erweiterungen sind Standard. Settings.classic() rechnet wie vor Dezember 2026 und zieht dieselben
+Zufallszahlen in derselben Reihenfolge wie die alte Python-Version.
 """
 import math
 import random
 from dataclasses import dataclass
 
 from . import calibration as cal
-from .techniques import (INDEX, TECHNIQUES, Context, Grip, Move, Region, Scenario, Style, allowed)
+from .techniques import (ATTACKER_PROFILES, CLOTHING_CHANCE, CLOTHING_RELEASE_FACTOR, CORRIDOR_CHANCE,
+                         CORRIDOR_HALF_WIDTH, INDEX, INJURY_EFFECT, INJURY_SPEED, TECHNIQUES, AttackerKind, BodyPart,
+                         Context, Defense, Experience, Grip, Move, Region, Scenario, Style, TechniqueClass,
+                         accuracy_penalty, allowed, class_of, defense_of, draw_attacker, force_damage,
+                         force_skill_factor, is_strike_class, predictability, skill_accuracy, skill_effect,
+                         skill_level, skill_scale)
 
 
 @dataclass
@@ -33,6 +44,40 @@ class Settings:
     dirty_tricks_for_all: bool = False
     calibrated: bool = False         # True = Zahlen aus echten Daten (siehe calibration.py)
     strength_composition: float = 1.0
+    # ---- Dezember 2026 (Standard an, wie Settings.Defaults in CombatSimulation.cs)
+    extended_techniques: bool = True  # voller Technik-Katalog pro Stil
+    style_skills: bool = True         # Stärken und Verteidigung pro Stil (MODELL.md 3b)
+    force_data: bool = True           # Schaden aus gemessenen Kraftverhältnissen (3c)
+    stress: bool = True               # Angst/Adrenalin: komplexe Techniken gelingen schlechter
+    experience: Experience = Experience.Experte
+    attacker_types: bool = True       # Angreifer untrainiert / betrunken / kampferfahren
+    injuries: bool = True             # verletzte Arme/Beine schwächen Techniken und Tempo
+    environment_variation: bool = True  # enger Gang, Griff in die Kleidung
+
+    @classmethod
+    def classic(cls, **kw):
+        """Modell vor Dezember 2026 (ursprünglicher Katalog, keine Stärken, kein Realismus)."""
+        base = dict(extended_techniques=False, style_skills=False)
+        base.update(cls.norealism_flags())
+        base.update(kw)
+        return cls(**base)
+
+    @staticmethod
+    def norealism_flags():
+        return dict(force_data=False, stress=False, experience=Experience.Experte, attacker_types=False,
+                    injuries=False, environment_variation=False)
+
+    def describe(self):
+        if not self.extended_techniques and not self.style_skills and not self.any_realism():
+            return "ursprüngliches Modell (classic)"
+        on = [n for n in ("force_data", "stress", "attacker_types", "injuries", "environment_variation") if getattr(self, n)]
+        return (f"Katalog {'voll' if self.extended_techniques else 'ursprünglich'}, "
+                f"Stärken pro Stil {'an' if self.style_skills else 'aus'}, Realismus: {', '.join(on) or 'aus'}, "
+                f"Erfahrung {Experience(self.experience).name}")
+
+    def any_realism(self):
+        return (self.force_data or self.stress or self.attacker_types or self.injuries or self.environment_variation
+                or self.experience != Experience.Experte)
 
 
 @dataclass
@@ -52,8 +97,18 @@ def _clamp01(v):
     return 0.0 if v < 0 else (1.0 if v > 1 else v)
 
 
+def _logit(p):
+    p = min(0.99, max(0.01, p))
+    return math.log(p / (1 - p))
+
+
+def _logistic(x):
+    return 1.0 / (1.0 + math.exp(-x))
+
+
 LYING_MARGIN = 1.0
 DEF_RADIUS = 0.28
+_STAND_UP = INDEX["StandUp"]
 
 
 class CombatSimulation:
@@ -61,6 +116,7 @@ class CombatSimulation:
         self.rng = random.Random(seed)
         self.S = settings or Settings()
         self.done = True
+        self.half_x = self.half_z = self.S.arena_half_size
 
     def R(self, a=0.0, b=1.0):
         return a + (b - a) * self.rng.random()
@@ -71,11 +127,12 @@ class CombatSimulation:
 
     # ------------------------------------------------------------------ Reset
     def reset(self, scenario: Scenario, style: Style, mass_ratio: float, strength_ratio: float):
+        S = self.S
         self.scenario, self.style = Scenario(scenario), Style(style)
         self.mass_ratio = max(1.0, mass_ratio)
-        if self.S.calibrated:
-            self.strength_upper = cal.strength_ratio(self.mass_ratio, Region.Upper, self.S.strength_composition)
-            self.strength_lower = cal.strength_ratio(self.mass_ratio, Region.Lower, self.S.strength_composition)
+        if S.calibrated:
+            self.strength_upper = cal.strength_ratio(self.mass_ratio, Region.Upper, S.strength_composition)
+            self.strength_lower = cal.strength_ratio(self.mass_ratio, Region.Lower, S.strength_composition)
             self.strength_ratio = self.strength_upper
         else:
             self.strength_ratio = self.strength_upper = self.strength_lower = max(1.0, strength_ratio)
@@ -87,6 +144,9 @@ class CombatSimulation:
         self.decisive_technique = 0
         self._last_effective = 0
         self._resolving = 0
+        self._skill_scale = skill_scale(S.experience)
+        self.defense = defense_of(self.style, self._skill_scale) if S.style_skills else Defense()
+        self.def_part_damage = [0.0] * len(BodyPart)
 
         self.def_health, self.def_stamina, self.def_grounded = 1.0, 1.0, False
         self.def_busy, self.def_technique, self.def_guard = 0.0, 0, 0.0
@@ -98,7 +158,15 @@ class CombatSimulation:
         self._hit_roll = 1.0
         self._grip_dir = (0.0, 1.0)
 
-        h = self.S.arena_half_size
+        # Angreifer-Typ und Umgebung (nur ziehen, wenn eingeschaltet → sonst gleiche Zufallsfolge wie vorher)
+        self.attacker = draw_attacker(self.R()) if S.attacker_types else AttackerKind.Untrainiert
+        self.ap = ATTACKER_PROFILES[self.attacker]
+        self.corridor = S.environment_variation and self.R() < CORRIDOR_CHANCE
+        self.clothing_grip = S.environment_variation and self.R() < CLOTHING_CHANCE
+        self.half_z = S.arena_half_size
+        self.half_x = min(S.arena_half_size, CORRIDOR_HALF_WIDTH) if self.corridor else S.arena_half_size
+
+        h, hx = S.arena_half_size, self.half_x
         jx, jz = self.R(-1, 1), self.R(-1, 1)
         sc = self.scenario
         if sc == Scenario.WristGrab:
@@ -123,8 +191,11 @@ class CombatSimulation:
             self.def_grounded = True
             self._set_grip(Grip.Mount, self.R(0.8, 1.0))
         else:  # CorneredStrikes
-            self.dx, self.dz = -h + 0.4, -h + 0.4
+            self.dx, self.dz = -hx + 0.4, -h + 0.4
             self.ax, self.az = self.dx + 1.0 + self.R(0, 0.3), self.dz + 1.0 + self.R(0, 0.3)
+        if self.corridor:
+            self.dx, self.dz = self._clamp(self.dx, self.dz, LYING_MARGIN if self.def_grounded else DEF_RADIUS)
+            self.ax, self.az = self._clamp(self.ax, self.az, self.att_radius)
 
     def _set_grip(self, g, strength):
         if self.grip == Grip.None_ and g != Grip.None_:
@@ -167,7 +238,7 @@ class CombatSimulation:
         if self.done or self.def_busy > 0:
             return False
         t = TECHNIQUES[index]
-        if not allowed(t, self.style, self.S.dirty_tricks_for_all):
+        if not allowed(t, self.style, self.S.dirty_tricks_for_all, self.S.extended_techniques):
             return False
         ctx = self.context()
         if not (t.contexts & ctx):
@@ -182,12 +253,12 @@ class CombatSimulation:
         vx, vz = self.dx - self.ax, self.dz - self.az
         n = math.hypot(vx, vz)
         if n < 1e-4:
-            return self.S.arena_half_size
+            return self.half_z
         vx, vz = vx / n, vz / n
-        h = self.S.arena_half_size
+        hx, h = self.half_x, self.half_z
         best = 2 * h
-        if vx > 1e-4: best = min(best, (h - self.dx) / vx)
-        if vx < -1e-4: best = min(best, (-h - self.dx) / vx)
+        if vx > 1e-4: best = min(best, (hx - self.dx) / vx)
+        if vx < -1e-4: best = min(best, (-hx - self.dx) / vx)
         if vz > 1e-4: best = min(best, (h - self.dz) / vz)
         if vz < -1e-4: best = min(best, (-h - self.dz) / vz)
         return max(0.0, best)
@@ -198,6 +269,55 @@ class CombatSimulation:
 
     def _base_accuracy(self, t):
         return cal.accuracy(t, self.context()) if self.S.calibrated else t.accuracy
+
+    # ------------------------------------------------------------------ Stärken, Stress, Verletzungen
+    def skilled_accuracy(self, t):
+        """Trefferquote mit Stärke des Stils, Erfahrung, Stress, Verletzungen und Anpassung des Angreifers."""
+        S = self.S
+        p = skill_accuracy(self._base_accuracy(t), self.style, t, self._skill_scale) if S.style_skills else self._base_accuracy(t)
+        pen = accuracy_penalty(t, S.experience, S.stress)
+        if pen > 0:
+            p = _logistic(_logit(p) - pen)
+        if S.injuries:
+            p *= self.injury_factor(t)
+        if S.attacker_types:
+            p *= predictability(self.uses[INDEX[t.name]])
+        return p
+
+    def skill_effect(self, t):
+        return skill_effect(self.style, t, self._skill_scale) if self.S.style_skills else 1.0
+
+    def damage_skill(self, t):
+        """Faktor auf den Schaden: bei Schlägen/Tritten aus Kraftmessungen trainiert vs. Anfänger (force_data)."""
+        if self.S.style_skills and self.S.force_data and is_strike_class(class_of(t)):
+            return force_skill_factor(skill_level(self.style, t) * self._skill_scale)
+        return self.skill_effect(t)
+
+    def base_damage(self, t):
+        return force_damage(t) if self.S.force_data else t.damage
+
+    def injury_factor(self, t):
+        d = self.def_part_damage
+        arms = 0.5 * (d[BodyPart.ArmL] + d[BodyPart.ArmR])
+        legs = 0.5 * (d[BodyPart.LegL] + d[BodyPart.LegR])
+        c = class_of(t)
+        if c == TechniqueClass.Kick:
+            injury = legs
+        elif c in (TechniqueClass.Throw, TechniqueClass.Ground):
+            injury = 0.5 * (arms + legs)
+        elif c == TechniqueClass.None_:
+            injury = 0.0
+        else:
+            injury = arms
+        return 1.0 - INJURY_EFFECT * injury
+
+    def _execution(self, t):
+        """Ausführungsqualität für Techniken ohne Trefferwurf (Lösen, Unterhaken): Stress und Erfahrung."""
+        pen = accuracy_penalty(t, self.S.experience, self.S.stress)
+        q = _logistic(_logit(0.8) - pen) / 0.8 if pen > 0 else 1.0
+        if self.S.injuries:
+            q *= self.injury_factor(t)
+        return q
 
     # ------------------------------------------------------------------ Entscheidung der kleineren Person
     def apply_decision(self, move: Move, technique: int):
@@ -256,17 +376,23 @@ class CombatSimulation:
         mx, mz = {Move.Away: (vx, vz), Move.Toward: (-vx, -vz),
                   Move.StrafeLeft: (-vz, vx), Move.StrafeRight: (vz, -vx)}.get(m, (0.0, 0.0))
         speed = self.S.defender_speed * (0.7 + 0.3 * self.def_stamina) * (0.6 + 0.4 * self.def_health)
+        if self.S.injuries:
+            d = self.def_part_damage
+            speed *= 1.0 - INJURY_SPEED * 0.5 * (d[BodyPart.LegL] + d[BodyPart.LegR])
         self.dx, self.dz = self._clamp(self.dx + mx * speed * dt, self.dz + mz * speed * dt, DEF_RADIUS)
 
     # ------------------------------------------------------------------ Technik auswerten
     def _resolve(self, index):
+        S = self.S
         t = TECHNIQUES[index]
         ctx = self.context()
         if not (t.contexts & ctx):
             return  # Lage hat sich geändert -> verpufft
         eff = 0.5 + 0.5 * self.def_stamina
-        power = (1.0 / self.mass_ratio) ** max(t.mass_scaling, self.S.mass_scaling_floor)
+        power = (1.0 / self.mass_ratio) ** max(t.mass_scaling, S.mass_scaling_floor)
         stunned = self.att_stun > 0 or self.att_down > 0
+        skill = self.skill_effect(t)  # Stärke des Stils (1 = keine)
+        exe = self._execution(t) if (S.stress or S.injuries or S.experience != Experience.Experte) else 1.0
         if t.is_stand_up:
             self.def_grounded = False
             return
@@ -276,16 +402,16 @@ class CombatSimulation:
 
         hit = True
         if t.damage > 0 or t.balance > 0:
-            acc = self._base_accuracy(t) * eff * (1.3 if stunned else 1.0)
+            acc = self.skilled_accuracy(t) * eff * (1.3 if stunned else 1.0)
             hit = self._hit_roll < min(0.95, acc)
             if hit:
                 ground_penalty = 0.6 if self.def_grounded else 1.0
                 if t.damage > 0:
-                    dmg = t.damage * power * eff * ground_penalty * self.R(0.7, 1.2)
+                    dmg = self.base_damage(t) * self.damage_skill(t) * power * eff * ground_penalty * self.R(0.7, 1.2)
                     self.att_damage = _clamp01(self.att_damage + dmg)
                     if t.self_damage > 0:
                         self._hurt(t.self_damage)
-                    stun = t.stun_factor * dmg * 6
+                    stun = t.stun_factor * dmg * 6 * self.ap.stun  # betrunken: weniger schmerzempfindlich
                     self.att_stun = max(self.att_stun, stun)
                     if stun > 0.5:
                         self._last_effective = index
@@ -293,7 +419,7 @@ class CombatSimulation:
                     if self.grip != Grip.None_ and stun > 1.2 and self.R() < 0.6:
                         self._release_grip()
                 if t.balance > 0:
-                    self.att_balance -= t.balance * power * eff * self.R(0.7, 1.2)
+                    self.att_balance -= t.balance * skill * power * eff * self.R(0.7, 1.2) * self.ap.balance_loss
                     if self.att_balance <= 0:
                         self._knock_down()
                 if not self.att_incapacitated and self.att_damage >= 0.9:
@@ -305,15 +431,18 @@ class CombatSimulation:
 
         # Griff lösen (bei Schlägen nur nach Treffer)
         if hit and t.grip_break > 0 and self.grip != Grip.None_:
-            chance = (t.grip_break
-                      * (1.0 / self.strength_for(t.region)) ** max(t.strength_scaling, self.S.strength_scaling_floor)
-                      * (1.5 - self.grip_strength) * eff * (1.8 if stunned else 1.0))
+            chance = (t.grip_break * skill
+                      * (1.0 / self.strength_for(t.region)) ** max(t.strength_scaling, S.strength_scaling_floor)
+                      * (1.5 - self.grip_strength) * eff * (1.8 if stunned else 1.0) * exe)
+            if self.clothing_grip and self.grip in (Grip.Wrist, Grip.FrontPin):
+                chance *= CLOTHING_RELEASE_FACTOR
             if self.R() < min(0.95, chance):
                 self._release_grip()
 
         # Unterhaken: Position drehen, danach steht der Angreifer an der Wand
         if t.turns_off_wall and self.grip in (Grip.FrontPin, Grip.Choke):
-            chance = t.accuracy * (1.0 / self.strength_for(Region.Whole)) ** 0.5 * eff * (1.3 - 0.5 * self.grip_strength)
+            chance = (t.accuracy * skill * (1.0 / self.strength_for(Region.Whole)) ** 0.5 * eff
+                      * (1.3 - 0.5 * self.grip_strength) * exe)
             if self.R() < min(0.9, chance):
                 self._turn_off_wall(index)
 
@@ -364,7 +493,7 @@ class CombatSimulation:
 
     # ------------------------------------------------------------------ Angreifer (Skript)
     def _update_attacker(self, dt):
-        self.att_balance = min(1.0, self.att_balance + 0.25 * dt)
+        self.att_balance = min(1.0, self.att_balance + 0.25 * dt * self.ap.balance_recovery)
         if self.att_down > 0:
             self.att_down -= dt
             if self.att_down <= 0:
@@ -386,7 +515,7 @@ class CombatSimulation:
         if self.grip != Grip.None_:
             self._follow_defender(dt)
         elif self.distance > 0.8:
-            speed = self.S.attacker_speed * (1 - 0.5 * self.att_damage)
+            speed = self.S.attacker_speed * (1 - 0.5 * self.att_damage) * self.ap.speed
             d = self.distance
             self.ax, self.az = self._clamp(self.ax + (self.dx - self.ax) / d * speed * dt,
                                            self.az + (self.dz - self.az) / d * speed * dt, self.att_radius)
@@ -399,7 +528,8 @@ class CombatSimulation:
 
     def _attacker_decide(self):
         r = self.R()
-        td = cal.takedown_chance() if self.S.calibrated else self.S.takedown_chance
+        td_keep = 1.0 - self.defense.takedown  # Takedown-Abwehr des Stils (1 = keine)
+        td = (cal.takedown_chance() if self.S.calibrated else self.S.takedown_chance) * td_keep * self.ap.takedown
         g = self.grip
         if g == Grip.Mount:
             if r < 0.6:
@@ -408,7 +538,7 @@ class CombatSimulation:
                 self.grip_strength = min(1.0, self.grip_strength + 0.1)
         elif g == Grip.Choke:
             self.grip_strength = min(1.0, self.grip_strength + 0.08)
-            if r < (td * (0.1 / 0.12) if self.S.calibrated else 0.1):
+            if r < (td * (0.1 / 0.12) if self.S.calibrated else 0.1 * td_keep * self.ap.takedown):
                 self._takedown()
         elif g == Grip.BearHug:
             if r < td * 1.3:
@@ -441,11 +571,11 @@ class CombatSimulation:
                 self._attacker_strike(1.0, 0.0)
 
     def _try_grab(self):
-        chance = 0.55 * self.att_balance + (0.15 if self.def_busy > 0 else 0.0)
+        chance = (0.55 * self.att_balance + (0.15 if self.def_busy > 0 else 0.0)) * (1 - self.defense.grab) * self.ap.grab
         if self.R() >= chance:
             return
-        h = self.S.arena_half_size
-        near_wall = min(h - self.dx, self.dx + h, h - self.dz, self.dz + h) < 0.8
+        hx, h = self.half_x, self.half_z
+        near_wall = min(hx - self.dx, self.dx + hx, h - self.dz, self.dz + h) < 0.8
         r = self.R()
         if near_wall:
             g = Grip.FrontPin if r < 0.7 else Grip.Choke
@@ -473,11 +603,25 @@ class CombatSimulation:
         guard = 0.25 if self.def_guard > 0 else 0.0
         base = (cal.attacker_hit_chance(self.grip, self.def_grounded) if self.S.calibrated
                 else self.S.attacker_base_hit_chance + hit_bonus)
-        if self.R() >= base + exposure - guard:
+        evade = self.defense.ground if (self.def_grounded or self.grip == Grip.Mount) else self.defense.strike
+        if self.R() >= base + exposure - guard - evade + self.ap.hit_bonus:
             return
         dmg = (self.S.attacker_strike_damage * damage_mult * math.sqrt(self.strength_for(Region.Upper))
                * (1 - 0.5 * self.att_damage) * (0.4 if self.def_guard > 0 else 1.0) * self.R(0.7, 1.3))
         self._hurt(dmg)
+        if self.S.injuries:
+            # getroffener Körperteil wie in C#: Deckung → Arme; am Boden Kopf/Rumpf; stehend Kopf/Rumpf/Beine
+            if self.def_guard > 0:
+                part = BodyPart.ArmL if self.R() < 0.5 else BodyPart.ArmR
+            elif self.def_grounded:
+                part = BodyPart.Head if self.R() < 0.7 else BodyPart.Torso
+            elif self.R() < 0.6:
+                part = BodyPart.Head
+            elif self.R() < 0.75:
+                part = BodyPart.Torso
+            else:
+                part = BodyPart.LegL if self.R() < 0.5 else BodyPart.LegR
+            self.def_part_damage[part] = _clamp01(self.def_part_damage[part] + dmg * 3)
 
     def _hurt(self, amount):
         self.def_health -= amount
@@ -499,8 +643,33 @@ class CombatSimulation:
             self.dx, self.dz = self._clamp(self.ax - gx * off, self.az - gz * off, margin)
 
     def _clamp(self, x, z, margin):
-        h = self.S.arena_half_size - margin
-        return max(-h, min(h, x)), max(-h, min(h, z))
+        hx = max(0.0, self.half_x - margin)
+        hz = self.half_z - margin
+        return max(-hx, min(hx, x)), max(-hz, min(hz, z))
+
+
+MODELS = ("standard", "classic", "norealism")
+
+
+def make_settings(model="standard", calibrated=False, experience=None, **overrides):
+    """Settings für ein benanntes Modell.
+    standard  = Stand Dezember 2026 (voller Katalog, Stärken pro Stil, alle Realismus-Schalter, wie config/*.yaml)
+    classic   = ursprüngliches Modell vor Dezember 2026 (rechnet genau wie die alte Python-Version)
+    norealism = voller Katalog und Stärken pro Stil, aber ohne die Realismus-Schalter (SimCheck "norealism")
+    experience: 0/1/2 oder "Kurs"/"Fortgeschritten"/"Experte" (Standard Experte)."""
+    if model == "classic":
+        s = Settings.classic(calibrated=calibrated)
+    elif model == "norealism":
+        s = Settings(calibrated=calibrated, **Settings.norealism_flags())
+    elif model == "standard":
+        s = Settings(calibrated=calibrated)
+    else:
+        raise ValueError(f"unbekanntes Modell {model!r}, erlaubt: {', '.join(MODELS)}")
+    if experience is not None:
+        s.experience = Experience[experience] if isinstance(experience, str) else Experience(experience)
+    for k, v in overrides.items():
+        setattr(s, k, v)
+    return s
 
 
 def default_strength_ratio(mass_ratio):
@@ -508,4 +677,5 @@ def default_strength_ratio(mass_ratio):
     return mass_ratio ** 1.3 * 1.1
 
 
-__all__ = ["CombatSimulation", "Settings", "Events", "default_strength_ratio", "INDEX"]
+__all__ = ["CombatSimulation", "Settings", "Events", "default_strength_ratio", "make_settings", "MODELS", "INDEX",
+           "Experience"]
